@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel do meu Instagram · Matheus Oliveira</title>
+<meta name="description" content="Painel interativo do perfil @maatthz_: evolução de seguidores, engajamento por tema e por ano e todos os posts, atualizado toda semana por um agente de IA.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://maatths.github.io/materiais/painel-instagram/">
+<meta property="og:title" content="Painel do meu Instagram · dados, automação e IA">
+<meta property="og:description" content="Seguidores, engajamento por tema e por ano e todos os posts, com coleta semanal automática por agente de IA.">
+<meta property="og:image" content="https://maatths.github.io/materiais/painel-instagram/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+/* Visual neon escuro, escolhido de propósito: um tema só */
+:root {
+  color-scheme: dark;
+  --color-bg: #06070c; --color-panel: #0f121b; --color-fg: #e9edf7; --color-fg-muted: #98a2b6;
+  --color-border-line: #212738; --color-ok: #2f80ff; --color-warn: #f5a524; --color-bad: #ff2d55;
+  --font-anthropic-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-anthropic-serif: "Orbitron", "Inter", system-ui, sans-serif;
+  --cds-font-size-caption: 12px; --cds-font-size-body: 14px; --cds-font-size-heading: 17px; --cds-font-size-title: 28px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-gap-xl: 28px;
+  --cds-pad-xs: 6px; --cds-pad-sm: 10px; --cds-pad-md: 14px; --cds-pad-lg: 18px; --cds-pad-xl: 24px;
+  --cds-radius: 10px;
+  --cds-chart-muted: #5a6479; --cds-chart-grid: #1a1f2d; --cds-chart-axis: #2b3247; --cds-chart-reference: #6b7488;
+  --cds-text-secondary: #98a2b6; --cds-surface-popover: #121624; --cds-border: #2b3247; --cds-shadow-popover: 0 8px 24px rgba(0,0,0,.5);
+}
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: 14px; }
+body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
+#dash-root { max-width: 1200px; margin: 0 auto; }
+.dash-select { font: inherit; font-size: 13px; color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 6px 10px; }
+.ig .tile .v, .ig .card .big { font-family: var(--font-anthropic-serif); font-size: 1.7rem; }
+.voltar { max-width: 1200px; margin: 0 auto 12px; font-size: 13px; } .voltar a, .rodape a { color: var(--color-ok); text-decoration: none; } .voltar a:hover, .rodape a:hover { text-decoration: underline; }
+.rodape { max-width: 1200px; margin: 32px auto 0; color: var(--color-fg-muted); font-size: 12px; }
+</style>
+<script>
+// Motor mínimo que imita o painel do Claude, com os dados embutidos neste arquivo.
+window.dash = (() => {
+  const files = {}, calcs = {}, cache = {}, draws = [];
+  let params = { tema: '', metrica: 'curtidas' };
+  const parse = (id) => { const el = document.getElementById('csv-' + id); return el ? d3.csvParse(el.textContent.trim()) : null; };
+  function data(id) {
+    if (!(id in files)) files[id] = parse(id);
+    if (files[id]) return { status: 'ok', data: files[id], columns: files[id].columns };
+    if (calcs[id]) {
+      if (!(id in cache)) cache[id] = calcs[id].fn(...calcs[id].inputs.map((i) => data(i).data));
+      return { status: 'ok', data: cache[id] };
+    }
+    return { status: 'missing', data: [] };
+  }
+  function runOne(d) { document.querySelectorAll(`[data-draw="${d.name}"]`).forEach((el) => { try { d.fn(el); } catch (e) { console.error(d.name, e); } }); }
+  function runAll() { draws.forEach(runOne); }
+  let timer;
+  window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(runAll, 150); });
+  return {
+    data,
+    calc: (id, def) => { calcs[id] = def; },
+    loader: () => {},
+    draw: (name, fn) => {
+      if (fn) { const f = typeof fn === 'function' ? fn : (el) => fn.update(el, fn.mount && fn.mount(el)); draws.push({ name, fn: f }); }
+      else draws.filter((d) => d.name === name).forEach(runOne);
+    },
+    onData: (fn) => fn(),
+    params: () => ({ ...params }),
+    setParams: (p) => { params = { ...params, ...p }; Object.keys(params).forEach((k) => params[k] == null && delete params[k]); runAll(); },
+    resetParams: () => { params = { tema: '', metrica: 'curtidas' }; runAll(); },
+    colors: ['#2f80ff', '#ff2d55', '#7fb2ff', '#ff8aa0'],
+    refresh: () => {}, setLink: () => {},
+    __start: runAll,
+  };
+})();
+</script>
+</head>
+<body>
+<div id="dash-root"><p class="voltar"><a href="../../">← Voltar ao portfólio</a></p>
+<meta name="dash-one-writer">
+<style>
+/* Paleta pessoal: preto, azul, vermelho — tons médios que funcionam no tema claro e no escuro */
+.ig { --ig-black: #05060a; --ig-blue: #2f80ff; --ig-blue-soft: #7fb2ff; --ig-red: #ff2d55;
+  --ig-glow-b: rgba(47,128,255,.55); --ig-glow-r: rgba(255,45,85,.55); }
+.ig header#topo { position: relative; overflow: hidden; background:
+    linear-gradient(rgba(47,128,255,.07) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(90deg, rgba(47,128,255,.07) 1px, transparent 1px) 0 0 / 22px 100%,
+    radial-gradient(120% 140% at 0% 0%, rgba(255,45,85,.22), transparent 55%),
+    radial-gradient(120% 140% at 100% 100%, rgba(47,128,255,.28), transparent 55%),
+    var(--ig-black);
+  color: #fff; border-radius: var(--cds-radius); padding: var(--cds-pad-xl); border: 1px solid rgba(47,128,255,.45);
+  box-shadow: 0 0 0 1px rgba(255,45,85,.15), 0 0 28px -6px var(--ig-glow-b), inset 0 0 40px -20px var(--ig-glow-r); }
+.ig header#topo::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--ig-red), var(--ig-blue), var(--ig-red)); background-size: 200% 100%; box-shadow: 0 0 12px var(--ig-glow-b); }
+.ig header#topo h1 { color: #fff; text-transform: uppercase; letter-spacing: .08em; text-shadow: 0 0 6px rgba(127,178,255,.9), 0 0 22px var(--ig-glow-b); }
+.ig header#topo .lead, .ig header#topo .sub { color: rgba(225,235,255,.75); position: relative; }
+.ig header#topo b { color: var(--ig-blue-soft); text-shadow: 0 0 10px var(--ig-glow-b); }
+@media (prefers-reduced-motion: no-preference) {
+  .ig header#topo::before { animation: ig-flow 6s linear infinite; }
+  .ig header#topo h1 { animation: ig-flicker 7s infinite; }
+}
+@keyframes ig-flow { to { background-position: 200% 0; } }
+@keyframes ig-flicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .55; } 94% { opacity: 1; } 96% { opacity: .75; } }
+.ig { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.ig h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.ig h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.ig .lead { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; max-width: 70ch; }
+.ig .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.ig .bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 3; background: var(--color-bg); padding-block: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.ig .group { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); align-items: center; }
+.ig .group > .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-right: 4px; }
+.ig .pill { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; transition: background .15s, border-color .15s; }
+.ig .pill:hover { border-color: var(--color-fg-muted); }
+.ig .pill[aria-pressed="true"] { background: var(--ig-blue); color: #fff; border-color: var(--ig-blue); box-shadow: 0 0 12px var(--ig-glow-b), inset 0 0 6px rgba(255,255,255,.25); }
+.ig .pill:hover { box-shadow: 0 0 10px -2px var(--ig-glow-b); }
+.ig h2 { letter-spacing: .03em; }
+.ig h2::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 2px; background: var(--ig-red); box-shadow: 0 0 8px var(--ig-glow-r); vertical-align: 2px; }
+.ig .pill:focus-visible, .ig th button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.ig .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.ig .tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-top: 3px solid var(--ig-blue); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.ig .tile .k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ig .tile .v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ig .tile .n { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ig .tile { transition: box-shadow .25s, transform .25s; box-shadow: 0 -6px 14px -10px var(--ig-glow-b); }
+.ig .tile:hover { box-shadow: 0 0 18px -4px var(--ig-glow-b); }
+.ig .tile .v { text-shadow: 0 0 14px rgba(47,128,255,.35); }
+.ig .warn { color: var(--ig-red); }
+.ig .tile:has(.warn) { border-top-color: var(--ig-red); box-shadow: 0 -6px 14px -10px var(--ig-glow-r); }
+.ig .tile:has(.warn):hover { box-shadow: 0 0 18px -4px var(--ig-glow-r); }
+.ig .tile:has(.warn) .v { text-shadow: 0 0 14px rgba(255,45,85,.35); }
+.ig .chart rect.b { filter: drop-shadow(0 0 4px var(--ig-glow-b)); }
+.ig .chart .ref { stroke: var(--ig-red); opacity: .8; filter: drop-shadow(0 0 3px var(--ig-glow-r)); }
+.ig .card:hover { box-shadow: 0 0 18px -4px var(--ig-glow-b); border-color: var(--ig-blue); }
+.ig .card .big { text-shadow: 0 0 12px var(--ig-glow-b); }
+.ig tbody tr.hi { box-shadow: inset 3px 0 0 var(--ig-blue), inset 0 0 18px -8px var(--ig-glow-b) !important; }
+.ig .chip.arquivar { box-shadow: 0 0 8px -2px var(--ig-glow-r); }
+.ig .chip.fixar { box-shadow: 0 0 8px -2px var(--ig-glow-b); }
+.ig .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+.ig section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.ig .chart { position: relative; min-height: 200px; }
+.ig .chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.ig .chart .axis path, .ig .chart .axis line { stroke: var(--cds-chart-axis); }
+.ig .chart .grid line { stroke: var(--cds-chart-grid); }
+.ig .chart .ref { stroke: var(--cds-chart-reference); stroke-dasharray: 4 4; }
+.ig .chart circle, .ig .chart rect.b { cursor: pointer; transition: opacity .2s, r .15s; }
+.ig .chart rect.b:hover { opacity: .8; }
+.ig .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 240px; z-index: 2; }
+.ig .tip b { display: block; color: var(--color-fg); }
+.ig .tip span { color: var(--cds-text-secondary); }
+.ig .legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ig .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.ig .podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cds-gap-md); }
+.ig .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 4px; min-width: 0; text-decoration: none; color: inherit; transition: transform .15s, border-color .15s; }
+.ig .card:hover { border-color: var(--color-fg-muted); }
+.ig .card .pos { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ig .card:first-child { border-top: 3px solid var(--ig-red); }
+.ig .card .big { color: var(--ig-blue); font-family: var(--font-anthropic-serif); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.ig .card .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ig .tablewrap { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.ig table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+.ig th, .ig td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.ig thead th { position: sticky; top: 0; background: var(--color-panel); z-index: 1; }
+.ig td.leg { white-space: normal; min-width: 200px; }
+.ig th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.ig th button { all: unset; cursor: pointer; }
+.ig th button::after { content: " ↕"; opacity: .4; }
+.ig th[aria-sort="ascending"] button::after { content: " ↑"; opacity: 1; }
+.ig th[aria-sort="descending"] button::after { content: " ↓"; opacity: 1; }
+.ig td.num, .ig th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ig tbody tr { transition: background .3s; cursor: pointer; }
+.ig tbody tr:hover { background: var(--color-panel); }
+.ig tbody tr.hi { background: var(--color-panel); box-shadow: inset 3px 0 0 var(--ig-blue); }
+.ig td a { color: var(--color-fg-muted); }
+.ig .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); }
+.ig .chip.arquivar { color: var(--ig-red); border-color: var(--ig-red); }
+.ig .chip.fixar { color: var(--ig-blue); border-color: var(--ig-blue); }
+.ig .chip.desafixar { color: var(--color-warn); border-color: var(--color-warn); }
+.ig .chip.manter { color: var(--color-fg-muted); }
+.ig .controls { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.ig [data-dash-source-state=refreshing] { opacity: .5; }
+.ig details { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ig details p { max-width: 70ch; }
+</style>
+
+<div class="ig" data-read lang="pt-BR">
+  <header id="topo">
+    <h1>Instagram @maatthz_</h1>
+    <p class="lead">Média de <b data-draw="media" data-source="por_tema" data-field="media_curtidas" data-where="tema=Todos">—</b> curtidas por post. O tema que mais engaja é <b data-draw="melhor" data-source="resumo" data-field="melhor_tema" data-row="0">—</b>, e você segue <b data-draw="razao" data-source="resumo" data-field="razao_seguindo" data-row="0">—</b>× mais contas do que te seguem.</p>
+    <p class="sub">Retrato de <span data-draw="dataperfil" data-source="perfil" data-field="data" data-row="0">—</span>. Clique em um tema, ponto, barra ou linha para explorar.</p>
+  </header>
+
+  <div class="bar" id="filtros">
+    <div class="group" role="group" aria-label="Tema">
+      <span class="lbl">Tema</span>
+      <span class="group" data-draw="chips" data-source="por_tema"></span>
+    </div>
+    <div class="group" role="group" aria-label="Métrica">
+      <span class="lbl">Métrica</span>
+      <button type="button" class="pill" data-metrica="curtidas" aria-pressed="true">Curtidas</button>
+      <button type="button" class="pill" data-metrica="comentarios" aria-pressed="false">Comentários</button>
+    </div>
+  </div>
+
+  <div class="tiles" id="numeros">
+    <div class="tile"><span class="k">Seguidores</span><span class="v" data-draw="seguidores" data-source="evolucao" data-field="seguidores" data-row="0">—</span><span class="n" data-draw="delta" data-source="evolucao" data-field="variacao_seguidores" data-row="0">—</span></div>
+    <div class="tile"><span class="k">Seguindo</span><span class="v" data-draw="seguindo" data-source="evolucao" data-field="seguindo" data-row="0">—</span><span class="n warn">ideal: perto do nº de seguidores</span></div>
+    <div class="tile"><span class="k">Posts no filtro</span><span class="v" data-draw="kposts" data-source="por_tema" data-field="posts">—</span><span class="n" data-draw="ktema">—</span></div>
+    <div class="tile"><span class="k">Curtidas por post</span><span class="v" data-draw="kcurt" data-source="por_tema" data-field="media_curtidas">—</span><span class="n">média no filtro</span></div>
+    <div class="tile"><span class="k">Comentários por post</span><span class="v" data-draw="kcom" data-source="por_tema" data-field="media_comentarios">—</span><span class="n">média no filtro</span></div>
+    <div class="tile"><span class="k">Engajamento</span><span class="v" data-draw="keng" data-source="por_tema" data-field="engajamento_pct">—</span><span class="n">(curtidas + comentários) ÷ seguidores</span></div>
+  </div>
+
+  <section id="evolucao">
+    <h2>Evolução do perfil</h2>
+    <p class="sub">Um ponto por atualização semanal. Passe o mouse para ver os números.</p>
+    <div class="legend"><span><i style="background: var(--ig-blue)"></i>Seguidores</span><span><i style="background: var(--ig-red)"></i>Seguindo</span></div>
+    <div class="chart" data-draw="evol" data-source="perfil"></div>
+  </section>
+
+  <section id="destaques">
+    <h2>Top 3 do filtro</h2>
+    <p class="sub">Os posts com mais <span data-draw="metricaNome">—</span>. Clique para abrir no Instagram.</p>
+    <div class="podium" data-draw="top" data-source="posts"></div>
+  </section>
+
+  <section id="linha-do-tempo">
+    <h2>Cada post ao longo do tempo</h2>
+    <div class="legend"><span><i style="background: var(--cds-chart-muted)"></i>Post</span><span><i style="background: var(--ig-blue)"></i>Fixado no perfil</span><span>– – média do filtro</span></div>
+    <div class="chart" data-draw="timeline" data-source="posts por_tema"></div>
+  </section>
+
+  <div class="grid2">
+    <section id="por-tema">
+      <h2>Média por tema</h2>
+      <p class="sub">Número de posts entre parênteses. Clique numa barra para filtrar.</p>
+      <div class="chart" data-draw="temas" data-source="por_tema"></div>
+    </section>
+    <section id="por-ano">
+      <h2>Média por ano</h2>
+      <p class="sub">Todos os temas. Número de posts entre parênteses.</p>
+      <div class="chart" data-draw="anos" data-source="por_ano"></div>
+    </section>
+  </div>
+
+  <section id="posts">
+    <div class="controls">
+      <h2>Todos os posts</h2>
+    </div>
+    <p class="sub">Clique nos títulos das colunas para ordenar.</p>
+    <div class="tablewrap">
+      <table data-source="posts" data-row-key="codigo">
+        <thead><tr>
+          <th data-field="data" data-sort="data" aria-sort="descending"><button type="button">Data</button></th>
+          <th data-field="legenda">Legenda</th>
+          <th data-field="tema" data-sort="tema"><button type="button">Tema</button></th>
+          <th class="num" data-field="curtidas" data-sort="curtidas"><button type="button">Curtidas</button></th>
+          <th class="num" data-field="comentarios" data-sort="comentarios"><button type="button">Coment.</button></th>
+          <th>Post</th>
+        </tr></thead>
+        <tbody data-draw="tabela"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="notas">
+    <summary>Como estes números foram coletados</summary>
+    <p>Uma tarefa agendada com um agente de IA (Claude) abre o perfil toda segunda-feira em modo somente leitura, lê os números do cabeçalho e as curtidas e comentários de cada post do grid, faz backup e acrescenta um ponto à evolução. Os temas foram atribuídos pela IA a partir das legendas.</p>
+  </details>
+</div>
+
+<script>
+window.igNum = (v) => +String(v ?? '').replace(/[^\d.-]/g, '') || 0;
+window.igFmt = (n) => d3.format(',.0f')(n).replace(/,/g, '.');
+window.igDec = (n) => String(n).replace('.', ',');
+window.igState = { sort: 'data', dir: -1, hi: null, first: {} };
+window.igMetric = () => dash.params().metrica === 'comentarios' ? 'comentarios' : 'curtidas';
+window.igTema = () => dash.params().tema || '';
+window.igMotion = () => window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+window.igSetTema = (t) => { window.igState.hi = null; dash.setParams({ tema: t && t !== window.igTema() ? t : '' }); };
+
+dash.calc('resumo', {
+  inputs: ['posts', 'perfil'],
+  title: 'Resumo do perfil',
+  description: 'Tema com a maior média de curtidas (com 3 posts ou mais) e razão seguindo ÷ seguidores.',
+  fn: (posts, perfil) => {
+    const n = (v) => +String(v ?? '').replace(/[^\d.-]/g, '') || 0;
+    if (!posts.length || !perfil.length) return [];
+    const p = perfil[perfil.length - 1];
+    const temas = {};
+    posts.forEach((r) => { (temas[r.tema] ||= []).push(n(r.curtidas)); });
+    const melhor = Object.entries(temas).filter(([, v]) => v.length >= 3).map(([t, v]) => [t, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1])[0];
+    return [{ melhor_tema: melhor ? melhor[0] : '', razao_seguindo: +(n(p.seguindo) / n(p.seguidores)).toFixed(1) }];
+  }
+});
+
+dash.calc('por_tema', {
+  inputs: ['posts', 'perfil'],
+  title: 'Médias por tema',
+  description: 'Para cada tema e para todos juntos: número de posts, médias de curtidas e comentários e engajamento por seguidor.',
+  fn: (posts, perfil) => {
+    const n = (v) => +String(v ?? '').replace(/[^\d.-]/g, '') || 0;
+    if (!posts.length || !perfil.length) return [];
+    const seg = n(perfil[perfil.length - 1].seguidores);
+    const g = { Todos: posts };
+    posts.forEach((r) => { (g[r.tema] ||= []).push(r); });
+    return Object.entries(g).map(([tema, rs]) => {
+      const c = rs.reduce((s, r) => s + n(r.curtidas), 0) / rs.length;
+      const m = rs.reduce((s, r) => s + n(r.comentarios), 0) / rs.length;
+      return { tema, posts: rs.length, media_curtidas: Math.round(c), media_comentarios: +m.toFixed(1), engajamento_pct: +(((c + m) / seg) * 100).toFixed(1) };
+    }).sort((a, b) => (a.tema === 'Todos') - (b.tema === 'Todos') || b.media_curtidas - a.media_curtidas);
+  }
+});
+
+dash.calc('evolucao', {
+  inputs: ['perfil'],
+  title: 'Retrato mais recente e variação',
+  description: 'Seguidores e seguindo no retrato mais recente e a variação em relação ao retrato anterior.',
+  fn: (perfil) => {
+    const n = (v) => +String(v ?? '').replace(/[^\d.-]/g, '') || 0;
+    if (!perfil.length) return [];
+    const rs = perfil.slice().sort((a, b) => String(a.data).localeCompare(String(b.data)));
+    const u = rs[rs.length - 1], p = rs.length > 1 ? rs[rs.length - 2] : null;
+    return [{ data: u.data, seguidores: n(u.seguidores), seguindo: n(u.seguindo), variacao_seguidores: p ? n(u.seguidores) - n(p.seguidores) : null, data_anterior: p ? p.data : null }];
+  }
+});
+
+dash.calc('por_ano', {
+  inputs: ['posts'],
+  title: 'Médias por ano',
+  description: 'Número de posts e médias de curtidas e comentários de cada ano.',
+  fn: (posts) => {
+    const n = (v) => +String(v ?? '').replace(/[^\d.-]/g, '') || 0;
+    const g = {};
+    posts.forEach((r) => { (g[String(r.data).slice(0, 4)] ||= []).push(r); });
+    return Object.entries(g).map(([ano, rs]) => ({ ano, posts: rs.length, media_curtidas: Math.round(rs.reduce((s, r) => s + n(r.curtidas), 0) / rs.length), media_comentarios: +(rs.reduce((s, r) => s + n(r.comentarios), 0) / rs.length).toFixed(1) })).sort((a, b) => a.ano.localeCompare(b.ano));
+  }
+});
+</script>
+
+<script>
+const ptn = (v) => window.igFmt(window.igNum(v));
+function simple(src, field, f) {
+  return (el) => {
+    const d = dash.data(src);
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    el.textContent = f(d.data[d.data.length - 1][field]);
+  };
+}
+dash.draw('melhor', simple('resumo', 'melhor_tema', String));
+dash.draw('razao', simple('resumo', 'razao_seguindo', window.igDec));
+dash.draw('seguidores', simple('evolucao', 'seguidores', ptn));
+dash.draw('seguindo', simple('evolucao', 'seguindo', ptn));
+dash.draw('dataperfil', simple('evolucao', 'data', (v) => d3.utcFormat('%d/%m/%Y')(new Date(v + 'T00:00:00Z'))));
+dash.draw('delta', (el) => {
+  const d = dash.data('evolucao');
+  const r = d.status === 'ok' && d.data.length ? d.data[0] : null;
+  if (!r) { el.textContent = '—'; return; }
+  if (r.variacao_seguidores === null) { el.textContent = 'primeiro retrato'; el.style.color = ''; return; }
+  const v = r.variacao_seguidores;
+  el.textContent = (v > 0 ? '+' : '') + window.igFmt(v) + ' desde ' + d3.utcFormat('%d/%m')(new Date(r.data_anterior + 'T00:00:00Z'));
+  el.style.color = v > 0 ? 'var(--ig-blue)' : v < 0 ? 'var(--ig-red)' : '';
+});
+dash.draw('media', (el) => {
+  const d = dash.data('por_tema');
+  const r = d.status === 'ok' ? d.data.find((x) => x.tema === 'Todos') : null;
+  el.textContent = r ? ptn(r.media_curtidas) : '—';
+});
+
+function temaRow() {
+  const d = dash.data('por_tema');
+  if (d.status !== 'ok') return null;
+  const t = window.igTema() || 'Todos';
+  return d.data.find((x) => x.tema === t) || d.data.find((x) => x.tema === 'Todos');
+}
+function kpi(field, f) {
+  return (el) => {
+    const r = temaRow();
+    if (!r) { el.textContent = '—'; return; }
+    el.setAttribute('data-where', 'tema=' + encodeURIComponent(r.tema));
+    el.textContent = f(r[field]);
+  };
+}
+dash.draw('kposts', kpi('posts', String));
+dash.draw('kcurt', kpi('media_curtidas', ptn));
+dash.draw('kcom', kpi('media_comentarios', window.igDec));
+dash.draw('keng', kpi('engajamento_pct', (v) => window.igDec(v) + '%'));
+dash.draw('ktema', (el) => { el.textContent = window.igTema() ? 'tema ' + window.igTema() : 'todos os temas'; });
+dash.draw('metricaNome', (el) => { el.textContent = window.igMetric() === 'comentarios' ? 'comentários' : 'curtidas'; });
+
+dash.draw('chips', (el) => {
+  const d = dash.data('por_tema');
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const cur = window.igTema();
+  const mk = (label, val) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.textContent = label;
+    b.setAttribute('aria-pressed', String(cur === val));
+    b.onclick = () => window.igSetTema(val);
+    return b;
+  };
+  el.replaceChildren(mk('Todos', ''), ...d.data.filter((r) => r.tema !== 'Todos').map((r) => mk(r.tema, r.tema)));
+});
+</script>
+
+<script>
+window.igTip = (el) => {
+  let tip = el.querySelector('.tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.appendChild(tip); }
+  return {
+    show(ev, title, sub) {
+      tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: title }), Object.assign(document.createElement('span'), { textContent: sub }));
+      tip.hidden = false;
+      const r = el.getBoundingClientRect();
+      let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+      if (x + 240 > r.width) x = Math.max(0, ev.clientX - r.left - 252);
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    },
+    hide() { tip.hidden = true; }
+  };
+};
+window.igOpen = (code, formato) => 'https://www.instagram.com/' + (formato === 'Reel' ? 'reel' : 'p') + '/' + code + '/';
+
+dash.draw('top', (el) => {
+  const d = dash.data('posts');
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const m = window.igMetric(), t = window.igTema();
+  const rows = d.data.filter((r) => !t || r.tema === t).slice().sort((a, b) => window.igNum(b[m]) - window.igNum(a[m])).slice(0, 3);
+  el.replaceChildren(...rows.map((r, i) => {
+    const a = document.createElement('a');
+    a.className = 'card'; a.href = window.igOpen(r.codigo, r.formato); a.target = '_blank'; a.rel = 'noopener';
+    const pos = Object.assign(document.createElement('span'), { className: 'pos', textContent: ['1º', '2º', '3º'][i] + ' · ' + r.tema + ' · ' + d3.utcFormat('%m/%Y')(new Date(r.data + 'T00:00:00Z')) });
+    const big = Object.assign(document.createElement('span'), { className: 'big', textContent: r[m] });
+    big.setAttribute('data-source', 'posts'); big.setAttribute('data-field', m); big.setAttribute('data-where', 'codigo=' + encodeURIComponent(r.codigo));
+    const cap = Object.assign(document.createElement('span'), { className: 'cap', textContent: r.legenda });
+    a.append(pos, big, cap);
+    return a;
+  }));
+});
+
+dash.draw('timeline', (el) => {
+  const d = dash.data('posts');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Falha ao carregar' : '—'; return; }
+  el.replaceChildren();
+  const m = window.igMetric(), t = window.igTema(), st = window.igState;
+  const rows = d.data.map((r) => ({ ...r, dt: new Date(r.data + 'T00:00:00Z'), y: window.igNum(r[m]) }));
+  const W = el.clientWidth || 600, H = 270, mg = { t: 14, r: 30, b: 28, l: 40 };
+  const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.dt)).range([mg.l, W - mg.r]);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.y) || 1]).nice().range([H - mg.b, mg.t]);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `${m} de cada post por data de publicação`);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - mg.l - mg.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - mg.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%m/%Y')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5)).call((g) => g.select('.domain').remove());
+  const tr = dash.data('por_tema');
+  const avgRow = tr.status === 'ok' ? tr.data.find((r) => r.tema === (t || 'Todos')) : null;
+  if (avgRow) {
+    const av = avgRow[m === 'comentarios' ? 'media_comentarios' : 'media_curtidas'];
+    svg.append('line').attr('class', 'ref').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y(av)).attr('y2', y(av));
+    svg.append('text').attr('x', W - mg.r).attr('y', y(av) - 4).attr('text-anchor', 'end').text('média ' + window.igDec(av));
+  }
+  const col = (r) => r.sugestao === 'arquivar' ? 'var(--ig-red)' : (r.fixado === 'sim' && r.sugestao !== 'desafixar') || r.sugestao === 'fixar' ? 'var(--ig-blue)' : 'var(--cds-chart-muted)';
+  const tip = window.igTip(el);
+  const anim = window.igMotion() && !st.first.timeline;
+  st.first.timeline = true;
+  const dots = svg.append('g').selectAll('circle').data(rows.sort((a, b) => (!t || a.tema === t) - (!t || b.tema === t))).join('circle')
+    .attr('cx', (r) => x(r.dt)).attr('cy', (r) => y(r.y)).attr('r', anim ? 0 : (r) => r.codigo === st.hi ? 8 : 5.5)
+    .style('fill', col).style('stroke', (r) => r.codigo === st.hi ? 'var(--color-fg)' : 'var(--color-bg)').style('stroke-width', (r) => r.codigo === st.hi ? 2 : 1)
+    .style('opacity', (r) => !t || r.tema === t ? 1 : 0.15)
+    .style('filter', (r) => { const c = col(r); return c.includes('red') ? 'drop-shadow(0 0 5px var(--ig-glow-r))' : c.includes('blue') ? 'drop-shadow(0 0 5px var(--ig-glow-b))' : 'none'; })
+    .on('pointerenter', function () { d3.select(this).attr('r', 8); })
+    .on('pointermove', (ev, r) => tip.show(ev, r.legenda, `${d3.utcFormat('%d/%m/%Y')(r.dt)} · ${r.curtidas} curtidas · ${r.comentarios} coment. · ${r.tema}`))
+    .on('pointerleave', function (ev, r) { tip.hide(); d3.select(this).attr('r', r.codigo === st.hi ? 8 : 5.5); })
+    .on('click', (ev, r) => { st.hi = r.codigo; dash.draw('timeline'); dash.draw('tabela'); });
+  if (anim) dots.transition().delay((r, i) => i * 25).duration(400).attr('r', 5.5);
+});
+
+dash.draw('evol', (el) => {
+  const d = dash.data('perfil');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Falha ao carregar' : '—'; return; }
+  el.replaceChildren();
+  const rows = d.data.map((r) => ({ dt: new Date(r.data + 'T00:00:00Z'), seg: window.igNum(r.seguidores), sgd: window.igNum(r.seguindo) })).sort((a, b) => a.dt - b.dt);
+  const W = el.clientWidth || 600, H = 220, mg = { t: 16, r: 54, b: 28, l: 48 };
+  const ext = d3.extent(rows, (r) => r.dt);
+  if (+ext[0] === +ext[1]) { ext[0] = d3.utcDay.offset(ext[0], -7); ext[1] = d3.utcDay.offset(ext[1], 7); }
+  const x = d3.scaleUtc().domain(ext).range([mg.l, W - mg.r]);
+  const lo = d3.min(rows, (r) => Math.min(r.seg, r.sgd)), hi = d3.max(rows, (r) => Math.max(r.seg, r.sgd));
+  const y = d3.scaleLinear().domain([Math.max(0, lo * 0.9), hi * 1.05]).nice().range([H - mg.b, mg.t]);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Seguidores e seguindo em cada atualização');
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - mg.l - mg.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - mg.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.min(rows.length + 1, Math.floor(W / 90)))).tickFormat(d3.utcFormat('%d/%m')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => window.igFmt(v))).call((g) => g.select('.domain').remove());
+  const tip = window.igTip(el);
+  [['seg', 'var(--ig-blue)', 'var(--ig-glow-b)', 'seguidores'], ['sgd', 'var(--ig-red)', 'var(--ig-glow-r)', 'seguindo']].forEach(([k, c, g, nome]) => {
+    if (rows.length > 1) svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.dt)).y((r) => y(r[k]))).style('fill', 'none').style('stroke', c).style('stroke-width', 2.5).style('filter', `drop-shadow(0 0 4px ${g})`);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.dt)).attr('cy', (r) => y(r[k])).attr('r', 5)
+      .style('fill', c).style('stroke', 'var(--color-bg)').style('filter', `drop-shadow(0 0 5px ${g})`)
+      .on('pointermove', (ev, r) => tip.show(ev, d3.utcFormat('%d/%m/%Y')(r.dt), `${window.igFmt(r.seg)} seguidores · ${window.igFmt(r.sgd)} seguindo`))
+      .on('pointerleave', () => tip.hide());
+    const u = rows[rows.length - 1];
+    svg.append('text').attr('x', x(u.dt) + 9).attr('y', y(u[k]) + 4).text(window.igFmt(u[k])).style('fill', c);
+  });
+});
+
+function bars(src, key, clickable) {
+  return (el) => {
+    const d = dash.data(src);
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const m = window.igMetric() === 'comentarios' ? 'media_comentarios' : 'media_curtidas';
+    const t = window.igTema();
+    const rows = d.data.filter((r) => r[key] !== 'Todos').slice().sort((a, b) => key === 'ano' ? a.ano.localeCompare(b.ano) : b[m] - a[m]);
+    const W = el.clientWidth || 320, bh = 28, mg = { t: 4, r: 44, b: 4, l: 4 };
+    const H = mg.t + mg.b + rows.length * bh;
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Média por ' + key);
+    const labels = svg.append('g').selectAll('text').data(rows).join('text').attr('x', mg.l).attr('y', (r, i) => mg.t + i * bh + bh / 2 + 4).text((r) => `${r[key]} (${r.posts})`);
+    let lw = 0; labels.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    const x0 = mg.l + lw + 10;
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r[m]) || 1]).range([0, Math.max(10, W - x0 - mg.r)]);
+    const tip = window.igTip(el);
+    const st = window.igState, fk = 'bars-' + src, anim = window.igMotion() && !st.first[fk];
+    st.first[fk] = true;
+    const rect = svg.append('g').selectAll('rect').data(rows).join('rect').attr('class', 'b')
+      .attr('x', x0).attr('y', (r, i) => mg.t + i * bh + 5).attr('height', bh - 10).attr('rx', 3)
+      .attr('width', anim ? 0 : (r) => x(r[m]))
+      .style('fill', (r) => clickable && t && r[key] === t ? 'var(--ig-red)' : 'var(--ig-blue)')
+      .style('opacity', (r) => clickable && t && r[key] !== t ? 0.35 : 1)
+      .on('pointermove', (ev, r) => tip.show(ev, String(r[key]), `${window.igDec(r.media_curtidas)} curtidas · ${window.igDec(r.media_comentarios)} coment. em média · ${r.posts} posts`))
+      .on('pointerleave', () => tip.hide());
+    if (clickable) rect.on('click', (ev, r) => window.igSetTema(r[key]));
+    if (anim) rect.transition().duration(600).ease(d3.easeCubicOut).attr('width', (r) => x(r[m]));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => x0 + x(r[m]) + 6).attr('y', (r, i) => mg.t + i * bh + bh / 2 + 4).text((r) => window.igDec(r[m]));
+  };
+}
+dash.draw('temas', bars('por_tema', 'tema', true));
+dash.draw('anos', bars('por_ano', 'ano', false));
+
+dash.draw('tabela', (tb) => {
+  const d = dash.data('posts');
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  const st = window.igState, t = window.igTema(), f = st.sug || '';
+  const isNum = st.sort === 'curtidas' || st.sort === 'comentarios';
+  const rows = d.data.filter((r) => (!f || r.sugestao === f) && (!t || r.tema === t)).slice()
+    .sort((a, b) => st.dir * (isNum ? window.igNum(a[st.sort]) - window.igNum(b[st.sort]) : String(a[st.sort]).localeCompare(String(b[st.sort]))));
+  let hiRow = null;
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', encodeURIComponent(r.codigo));
+    if (r.codigo === st.hi) { tr.className = 'hi'; hiRow = tr; }
+    const td = (txt, c) => { const e = document.createElement('td'); if (c) e.className = c; e.textContent = txt; return e; };
+    const s = document.createElement('td'); const chip = document.createElement('span'); chip.className = 'chip ' + r.sugestao; chip.textContent = r.sugestao; s.appendChild(chip);
+    const l = document.createElement('td'); const a = document.createElement('a'); a.href = window.igOpen(r.codigo, r.formato); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Abrir ↗'; a.onclick = (e) => e.stopPropagation(); l.appendChild(a);
+    tr.append(td(d3.utcFormat('%d/%m/%Y')(new Date(r.data + 'T00:00:00Z'))), td(r.legenda + (r.fixado === 'sim' ? ' 📌' : ''), 'leg'), td(r.tema), td(r.curtidas, 'num'), td(r.comentarios, 'num'), l);
+    tr.onclick = () => { st.hi = st.hi === r.codigo ? null : r.codigo; dash.draw('tabela'); dash.draw('timeline'); };
+    return tr;
+  }));
+  if (hiRow) requestAnimationFrame(() => hiRow.scrollIntoView({ block: 'nearest', behavior: window.igMotion() ? 'smooth' : 'auto' }));
+});
+</script>
+
+<script>
+document.querySelectorAll('[data-metrica]').forEach((b) => {
+  b.setAttribute('aria-pressed', String(b.getAttribute('data-metrica') === window.igMetric()));
+  b.addEventListener('click', () => {
+    const v = b.getAttribute('data-metrica');
+    document.querySelectorAll('[data-metrica]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    dash.setParams({ metrica: v });
+  });
+});
+document.querySelectorAll('#filtro').forEach((sel) => {
+  sel.addEventListener('change', () => { window.igState.sug = sel.value; dash.draw('tabela'); });
+});
+document.querySelectorAll('th[data-sort]').forEach((th) => {
+  th.addEventListener('click', () => {
+    const k = th.getAttribute('data-sort'), st = window.igState;
+    st.dir = st.sort === k ? -st.dir : (k === 'tema' || k === 'sugestao' ? 1 : -1);
+    st.sort = k;
+    document.querySelectorAll('th[data-sort]').forEach((o) => o.setAttribute('aria-sort', o === th ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'));
+    dash.draw('tabela');
+  });
+});
+</script>
+
+</div>
+<p class="rodape">Atualizado em 05/12/2026 com dados públicos do perfil <a href="https://www.instagram.com/maatthz_/" target="_blank" rel="noopener">@maatthz_</a>. Projeto de <a href="../../">Matheus Oliveira</a>.</p>
+<script type="text/plain" id="csv-posts">
+codigo,data,formato,legenda,tema,curtidas,comentarios,fixado
+DeNs_xYNEVm,2026-10-07,Post,"No silêncio, a evolução acontece",Evolução,23,0,não
+Ddc-5vtjU8a,2026-09-18,Post,"Meu estilo, minha máquina, meu caminho",Moto,48,0,não
+DdakaObjRzx,2026-09-17,Post,Black and black,Estilo,126,0,não
+DbMryuuDfdz,2026-07-24,Post,Noite paulista por aqui é nesse estilo,Estilo,129,0,não
+DVubgdJDZHK,2026-03-10,Post,Cada treino me aproxima da minha melhor versão,Treino,27,2,sim
+DVrOPfjlC2I,2026-03-09,Post,Reconstruindo uma nova versão,Evolução,52,1,não
+DQ4mMYZjnlM,2025-11-10,Post,Salmos 121,Fé,18,0,não
+DQ2EOfRjwVR,2025-11-09,Post,(sem legenda),Outro,38,2,não
+DPhhVFsDYE-,2025-10-07,Reel,Data Analitycs lifestyle,Trabalho,72,8,sim
+DMML1OANsd5,2025-07-16,Post,Extraindo a minha melhor versão,Treino,24,0,não
+DEfqaSESRu4,2025-01-06,Post,Vivendo em duas rodas,Moto,57,2,não
+DERTggCs1Wc,2024-12-31,Post,Welcome to new year,Datas,45,0,não
+DD-88KjuOYO,2024-12-24,Post,Braids,Estilo,43,2,não
+DDr0QhAOPcs,2024-12-17,Post,Always smile,Estilo,46,0,não
+DDXtpHsyU5Y,2024-12-09,Post,In search of my peace,Viagem,39,4,não
+DDVE8ZaSriF,2024-12-08,Post,Play em ilha bela,Viagem,51,0,não
+DAT2SY9yhEL,2024-09-24,Post,Trabalhar remoto não é sobre...,Trabalho,15,0,sim
+C_WujUsuXxo,2024-08-31,Post,"Ele acreditava que podia, então voou",Viagem,55,1,não
+C-7zniEuA4A,2024-08-21,Post,Vivendo as promessas de Deus sobre minha vida,Trabalho,90,14,não
+C7Dn77KufpK,2024-05-16,Post,"If one day the speed kills me, don't worry",Moto,33,2,não
+C2RPnOGsl9y,2024-01-18,Post,Deus escreveu minha história letra por letra,Fé,41,1,não
+C2OKNoSOmEz,2024-01-17,Post,The beginning of a dream,Viagem,35,2,não
+C2L3ES6IThc,2024-01-16,Post,Mais um dessa viagem incrível,Viagem,60,1,não
+C2IY300OxYZ,2024-01-15,Post,Arrasta pro ladinho,Viagem,30,0,não
+C1iqp4vO_vw,2023-12-31,Post,Hapy new year,Datas,58,2,não
+C1djyg7IZmr,2023-12-29,Post,Real style,Estilo,100,11,não
+C1BIz11Ifzw,2023-12-18,Post,Long live the aesthetics,Treino,33,2,não
+C0LK2JrIO72,2023-11-27,Post,Aesthetics naturals,Treino,44,0,não
+C0F1DAOIL_a,2023-11-25,Post,Sugary,Estilo,53,4,não
+CxvznPUueSt,2023-09-28,Post,Deus está escrevendo minha história,Fé,68,4,não
+Cxlow6FuFOv,2023-09-24,Post,Drip é o q não falta,Estilo,67,4,não
+Cws9kLUuD75,2023-09-02,Post,Eu to vendo tudo em slow mo,Estilo,68,8,não
+Cs4_o00og3o,2023-05-30,Post,Be your own motivation,Treino,58,1,não
+CrrW3iKOxTO,2023-04-30,Post,Seja a sua maior inspiração,Treino,28,1,não
+Cmo-sbwuzp6,2022-12-26,Post,I'm still in a Christmas mood,Datas,24,0,não
+CmmQtysOLss,2022-12-25,Post,Merry Christmas,Datas,15,2,não
+CmVUgMJj1kT,2022-12-18,Post,Believe forever✨🇺🇸,Estilo,31,0,não
+Cl7aDGuIibj,2022-12-08,Post,Tem que mudar né 💈🔥🇺🇸,Estilo,39,1,não
+Ck6wmmzOFD4,2022-11-13,Post,Só pra atualizar faz um tempo q não apareço por aqui,Estilo,40,5,não
+CiI4sF5u-tM,2022-09-05,Post,Smile forever✨,Estilo,34,0,não
+CiEhjkxjdt5,2022-09-03,Post,“Viver é melhor que sonhar.”🇺🇸✨❤️🔥,Evolução,38,3,não
+Cey7EIuOgIL,2022-06-14,Post,🇺🇸🔥,Estilo,45,10,não
+CdE_zi0j4m8,2022-05-02,Post,Enxergue cada dia como uma nova chance ✨🙏🏾❤️✨,Fé,29,0,não
+Cc1tVoojghz,2022-04-26,Post,✨🇺🇸Believe✝️🙏🏾❤️,Fé,19,0,não
+Cbq8YDZjBQa,2022-03-28,Post,May my gratitude to God not be limited to good times. ✝️🇺🇸❤️,Fé,26,0,não
+CboYJ-QjJRe,2022-03-27,Post,🇺🇸❤️✨,Estilo,43,3,não
+CblD5vRu0r4,2022-03-26,Post,"Don't be afraid to fail, that's the secret to success🏀🔥🇺🇸",Treino,32,1,não
+CblDV-6uyUH,2022-03-26,Post,I love basketball 🏀❤️🇺🇸,Treino,25,2,não
+CQpHnSEjr99,2021-06-27,Post,Tão natural quanto a luz do dia✨❤️🇺🇸,Estilo,18,0,não
+</script>
+<script type="text/plain" id="csv-perfil">
+data,seguidores,seguindo,posts,destaques
+2026-11-11,1540,5627,49,12
+2026-11-17,1538,5635,49,12
+2026-11-18,1539,5640,49,12
+2026-11-23,1543,5045,49,12
+2026-12-01,1549,4750,49,12
+2026-12-05,1549,4756,49,12
+</script>
+<script>window.dash.__start();</script>
+</body>
+</html>
