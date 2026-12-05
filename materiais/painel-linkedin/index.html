@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel LinkedIn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --li:#0A66C2; --li2:#378FE9; --li3:#70B5F9; --lid:#004182;
+  --cyan:#00E5FF; --green:#44D7A8; --gold:#E7A33E; --pink:#F06BA8; --violet:#9B7BFF;
+  --bg:#02060C; --bg2:#06111F; --panel:rgba(10,24,42,.62); --panel2:rgba(14,34,60,.55);
+  --border:rgba(112,181,249,.14); --border2:rgba(112,181,249,.32);
+  --text:#E8F1FB; --muted:#8CA3BF; --dim:#5B7290;
+  --r:18px; --glow:0 0 0 1px var(--border), 0 10px 40px -10px rgba(10,102,194,.35);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;overflow-x:hidden;
+  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(10,102,194,.28),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(0,229,255,.08),transparent 60%),linear-gradient(var(--bg),var(--bg2));background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(112,181,249,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(112,181,249,.045) 1px,transparent 1px);background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 80%)}
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
+a{color:var(--li3);text-decoration:none}
+::selection{background:var(--li);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#16324f;border-radius:8px}
+
+/* ---------- rail ---------- */
+.rail{position:fixed;left:0;top:0;bottom:0;width:76px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;
+  background:rgba(3,10,20,.72);backdrop-filter:blur(16px);border-right:1px solid var(--border)}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;
+  background:linear-gradient(135deg,var(--li),var(--lid));box-shadow:0 0 24px rgba(10,102,194,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.logo svg{width:24px;height:24px}
+.rail a{width:48px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted);position:relative;transition:.25s}
+.rail a svg{width:21px;height:21px}
+.rail a:hover{color:#fff;background:rgba(55,143,233,.12)}
+.rail a.on{color:#fff;background:rgba(10,102,194,.25)}
+.rail a.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--li3);box-shadow:0 0 12px var(--li3)}
+.rail a::after{content:attr(data-tip);position:absolute;left:58px;white-space:nowrap;background:#0b1b30;border:1px solid var(--border2);padding:6px 10px;border-radius:8px;font-size:12px;color:var(--text);opacity:0;pointer-events:none;transform:translateX(-6px);transition:.2s}
+.rail a:hover::after{opacity:1;transform:none}
+
+main{position:relative;z-index:1;margin-left:76px;padding:26px 32px 80px;max-width:1560px}
+@media (max-width:820px){
+  .rail{top:auto;width:100%;height:62px;flex-direction:row;justify-content:space-around;padding:0 6px;border-right:0;border-top:1px solid var(--border)}
+  .logo,.rail a::after{display:none}.rail a{width:40px}.rail a.on::before{left:8px;right:8px;top:auto;bottom:-6px;width:auto;height:3px}
+  main{margin-left:0;padding:18px 16px 90px}
+}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.crumb{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite}
+.dot.demo{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+@keyframes pulse{50%{opacity:.35}}
+.top .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);background:rgba(10,102,194,.12);color:var(--text);padding:9px 16px;border-radius:999px;font:600 13px Inter;cursor:pointer;transition:.2s}
+.btn:hover{background:rgba(10,102,194,.3);border-color:var(--li3);box-shadow:0 0 18px rgba(55,143,233,.4)}
+.btn.pri{background:linear-gradient(135deg,var(--li),var(--li2));border-color:transparent;color:#fff;box-shadow:0 6px 24px -6px rgba(10,102,194,.8)}
+.btn.pri:hover{filter:brightness(1.12)}
+.btn svg{width:16px;height:16px}
+.clock{font-family:var(--mono);font-size:12px;color:var(--dim)}
+
+/* ---------- cards ---------- */
+.card{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:20px;backdrop-filter:blur(14px);overflow:hidden;
+  transition:border-color .3s, box-shadow .3s, transform .3s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(55,143,233,.13),transparent 45%)}
+.card:hover{border-color:var(--border2)}
+.card:hover::before{opacity:1}
+.card h3{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.card h3 .tag{margin-left:auto;font:500 11px var(--mono);color:var(--li3);background:rgba(10,102,194,.15);border:1px solid var(--border);padding:3px 8px;border-radius:6px;text-transform:none;letter-spacing:0}
+.corner{position:absolute;width:14px;height:14px;border-color:var(--li3);opacity:.5}
+.corner.ctl{top:8px;left:8px;border-top:1.5px solid;border-left:1.5px solid}
+.corner.cbr{bottom:8px;right:8px;border-bottom:1.5px solid;border-right:1.5px solid}
+
+section{scroll-margin-top:20px;margin-top:34px}
+.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+.sec-h h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-h span{font:500 12px var(--mono);color:var(--li3);opacity:.8}
+.sec-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);align-self:center}
+
+.grid{display:grid;gap:16px}
+.g12{grid-template-columns:repeat(12,1fr)}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media (max-width:1180px){.c3{grid-column:span 6}.c4,.c5{grid-column:span 6}.c7,.c8{grid-column:span 12}}
+@media (max-width:720px){.g12>*{grid-column:span 12!important}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:28px}
+@media (max-width:900px){.hero{grid-template-columns:1fr;text-align:left}}
+.avatar{width:118px;height:118px;border-radius:50%;position:relative;display:grid;place-items:center;font:800 40px Orbitron;color:#fff;
+  background:radial-gradient(circle at 30% 25%,var(--li2),var(--lid) 70%)}
+.avatar::before,.avatar::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1.5px dashed rgba(112,181,249,.55);animation:spin 18s linear infinite}
+.avatar::after{inset:-16px;border:1px solid transparent;border-top-color:var(--cyan);border-right-color:var(--cyan);animation-duration:4s}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(10,102,194,.9),0 0 30px rgba(55,143,233,.6)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font-size:clamp(26px,3.2vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.1;
+  background:linear-gradient(90deg,#fff,var(--li3) 60%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .hl{color:#c9dbef;margin-top:8px;font-size:15px;line-height:1.5;max-width:780px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:12px;padding:5px 11px;border-radius:999px;background:rgba(10,102,194,.14);border:1px solid var(--border);color:#cfe2f7;display:inline-flex;gap:6px;align-items:center}
+.chip svg{width:13px;height:13px;color:var(--li3)}
+.score{position:relative;width:150px;height:150px}
+.score svg{width:100%;height:100%;transform:rotate(-90deg)}
+.score .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.score .v b{font:800 34px Orbitron;color:#fff;display:block}
+.score .v small{font:500 10px var(--mono);color:var(--muted);letter-spacing:.1em}
+
+/* ---------- KPIs ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:16px}
+.kpi{padding:16px 16px 14px;cursor:default;transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0))}
+.kpi .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(10,102,194,.18);color:var(--li3);margin-bottom:12px;border:1px solid var(--border)}
+.kpi .ic svg{width:18px;height:18px}
+.kpi .n{font:600 28px var(--mono);letter-spacing:-.02em;color:#fff}
+.kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+.kpi .d{font:500 11px var(--mono);color:var(--green);margin-top:8px}
+.kpi .d.neg{color:var(--pink)}
+.kpi .bar{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--li),var(--cyan));box-shadow:0 0 10px var(--cyan);width:0;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- misc components ---------- */
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:10px;padding:3px;margin-left:auto}
+.seg button{background:none;border:0;color:var(--muted);font:600 11px var(--mono);padding:5px 10px;border-radius:7px;cursor:pointer;text-transform:uppercase}
+.seg button.on{background:var(--li);color:#fff;box-shadow:0 0 12px rgba(10,102,194,.7)}
+.chart{position:relative;height:290px}
+.chart.sm{height:230px}
+.empty{color:var(--dim);font-size:13px;padding:30px 0;text-align:center;font-family:var(--mono)}
+
+#constel{width:100%;height:440px;display:block;cursor:crosshair}
+.tip{position:fixed;z-index:60;pointer-events:none;background:rgba(6,17,31,.95);border:1px solid var(--border2);border-radius:10px;padding:9px 12px;font-size:12.5px;opacity:0;transition:opacity .15s;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:260px}
+.tip b{color:#fff}.tip span{color:var(--li3);font-family:var(--mono)}
+
+/* timeline */
+.tl{position:relative;padding-left:28px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cyan),var(--li),transparent);box-shadow:0 0 10px var(--li)}
+.tl-i{position:relative;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1px solid transparent;cursor:pointer;transition:.25s}
+.tl-i:hover{background:rgba(10,102,194,.08);border-color:var(--border)}
+.tl-i::before{content:"";position:absolute;left:-25px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--li3);box-shadow:0 0 10px var(--li3)}
+.tl-i.now::before{background:var(--cyan);border-color:var(--cyan);animation:pulse 1.6s infinite}
+.tl-i h4{font-size:15px;font-weight:600}
+.tl-i .co{color:var(--li3);font-size:13.5px;margin-top:2px}
+.tl-i .pe{font:500 11.5px var(--mono);color:var(--muted);margin-top:4px}
+.tl-i .de{max-height:0;overflow:hidden;transition:max-height .4s ease;color:#b9cbe0;font-size:13px;line-height:1.6;white-space:pre-line}
+.tl-i.open .de{max-height:600px;margin-top:8px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.mini{background:rgba(0,0,0,.22);border:1px solid var(--border);border-radius:12px;padding:12px}
+.mini b{font:600 22px var(--mono);color:#fff;display:block}
+.mini small{font-size:11.5px;color:var(--muted)}
+
+/* skills */
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.sk{border:1px solid var(--border);background:rgba(10,102,194,.1);color:#d7e7f8;padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer;transition:.2s;display:inline-flex;gap:7px;align-items:center}
+.sk i{font:600 11px var(--mono);font-style:normal;color:var(--cyan);background:rgba(0,229,255,.1);padding:1px 6px;border-radius:6px}
+.sk:hover,.sk.on{background:var(--li);border-color:var(--li3);color:#fff;box-shadow:0 0 16px rgba(55,143,233,.6);transform:translateY(-2px)}
+.inp{background:rgba(0,0,0,.3);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 12px;font:14px Inter;outline:none;transition:.2s;width:100%}
+.inp:focus{border-color:var(--li3);box-shadow:0 0 0 3px rgba(55,143,233,.2)}
+
+/* list bars */
+.lb{display:flex;flex-direction:column;gap:9px}
+.lb-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px}
+.lb-r .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-r .v{font-family:var(--mono);color:var(--li3)}
+.lb-r .b{grid-column:1/-1;height:5px;background:rgba(255,255,255,.05);border-radius:5px;overflow:hidden}
+.lb-r .b>div{height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--li),var(--cyan));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+
+/* heatmap */
+.hm-wrap{overflow-x:auto;padding-bottom:6px}
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;width:max-content}
+.hm div{width:13px;height:13px;border-radius:3px;background:rgba(112,181,249,.06);transition:transform .15s}
+.hm div:hover{transform:scale(1.5);outline:1px solid #fff}
+.hm .l1{background:#0b3a66}.hm .l2{background:#0A66C2}.hm .l3{background:#378FE9;box-shadow:0 0 6px rgba(55,143,233,.6)}.hm .l4{background:#00E5FF;box-shadow:0 0 8px var(--cyan)}
+.legend{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--muted);margin-top:10px;font-family:var(--mono)}
+.legend div{width:11px;height:11px;border-radius:3px}
+
+/* terminal insights */
+.term{font-family:var(--mono);font-size:13px;line-height:1.75;color:#bfe9ff;min-height:230px}
+.term .ln{display:flex;gap:10px}
+.term .ln::before{content:"›";color:var(--cyan)}
+.term .cur{display:inline-block;width:8px;height:15px;background:var(--cyan);vertical-align:-2px;animation:pulse 1s steps(1) infinite}
+.term b{color:#fff;font-weight:600}
+
+/* table */
+.tbl-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tbl-tools .inp{flex:1;min-width:200px}
+.filt{display:none;align-items:center;gap:6px;background:var(--li);color:#fff;border-radius:999px;padding:6px 8px 6px 12px;font-size:12.5px}
+.filt button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap}
+.tbl th:hover{color:var(--li3)}
+.tbl td{padding:10px;border-bottom:1px solid rgba(112,181,249,.07)}
+.tbl tr{transition:background .2s}
+.tbl tbody tr:hover{background:rgba(10,102,194,.1)}
+.pp{display:flex;align-items:center;gap:10px}
+.av{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 12px Inter;color:#fff}
+.tbl .mut{color:var(--muted)}
+.tbl .co{color:var(--li3);cursor:pointer}
+.tbl .co:hover{text-decoration:underline}
+.tbl-scroll{overflow-x:auto}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font:500 12px var(--mono);color:var(--muted)}
+.pager div{display:flex;gap:6px}
+
+/* recommendations */
+.quote{font-size:15px;line-height:1.7;color:#d9e8f8;min-height:120px;transition:opacity .4s}
+.quote::before{content:"“";font:800 60px Orbitron;color:var(--li);line-height:0;vertical-align:-24px;margin-right:6px;opacity:.7}
+.qa{margin-top:14px;font-size:13px;color:var(--li3)}
+.dots{display:flex;gap:6px;margin-top:14px}
+.dots span{width:20px;height:3px;border-radius:3px;background:rgba(112,181,249,.2);cursor:pointer}
+.dots span.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 span{font-size:12px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:#c7d8ea}
+
+/* modal / drop */
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(1,5,10,.78);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.show{display:flex}
+.modal{max-width:620px;width:100%;padding:28px}
+.modal h2{font-size:22px;margin-bottom:6px}
+.modal p{color:var(--muted);font-size:14px;line-height:1.6}
+.steps{counter-reset:s;margin:18px 0;display:flex;flex-direction:column;gap:10px}
+.steps li{list-style:none;counter-increment:s;display:flex;gap:12px;font-size:14px;line-height:1.5;color:#d4e3f3}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 12px var(--mono);background:rgba(10,102,194,.25);color:var(--li3);border:1px solid var(--border2)}
+.drop{border:2px dashed var(--border2);border-radius:16px;padding:28px;text-align:center;color:var(--muted);transition:.2s;cursor:pointer}
+.drop:hover,.drop.hot{border-color:var(--cyan);background:rgba(0,229,255,.06);color:#fff}
+.drop b{color:var(--li3)}
+.dragcover{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(10,102,194,.2);border:3px dashed var(--cyan);font:800 26px Orbitron;color:#fff;text-shadow:0 0 20px var(--cyan);backdrop-filter:blur(4px)}
+.toast{position:fixed;right:20px;bottom:20px;z-index:95;background:#0b1b30;border:1px solid var(--border2);border-left:3px solid var(--cyan);padding:12px 16px;border-radius:10px;font-size:13.5px;transform:translateY(120%);opacity:0;transition:.35s;max-width:360px}
+.toast.show{transform:none;opacity:1}
+.loader{position:fixed;inset:0;z-index:99;display:none;place-items:center;background:rgba(1,5,10,.85);font:600 13px var(--mono);color:var(--li3)}
+.loader.show{display:grid}
+.ring{width:64px;height:64px;border-radius:50%;border:3px solid rgba(112,181,249,.15);border-top-color:var(--cyan);animation:spin 1s linear infinite;margin:0 auto 14px}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+footer{margin-top:50px;color:var(--dim);font:500 12px var(--mono);text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="bgfx"></canvas>
+
+<nav class="rail" id="rail">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="2.6" fill="#fff"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="12" cy="20.5" r="1.8"/><path d="M6 7l4 3.5M18 7l-4 3.5M12 14.6v4.1"/></svg></div>
+  <a href="#visao" data-tip="Visão geral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></a>
+  <a href="#rede" data-tip="Rede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.4.2 4 1.8 4.6 4.5"/></svg></a>
+  <a href="#carreira" data-tip="Carreira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg></a>
+  <a href="#competencias" data-tip="Competências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/></svg></a>
+  <a href="#atividade" data-tip="Atividade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></a>
+  <a href="#mensagens" data-tip="Mensagens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg></a>
+  <a href="#conexoes" data-tip="Conexões"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+</nav>
+
+<main>
+  <div class="top">
+    <div class="crumb"><span class="dot" id="statusDot"></span><span id="statusTxt">Carregando…</span></div>
+    <div class="sp"></div>
+    <span class="clock" id="clock"></span>
+    <button class="btn" id="btnHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 0c0 1.7-2.5 2-2.5 4M12 17h.01"/></svg>Como exportar</button>
+    <button class="btn" id="btnReset" style="display:none">Limpar dados</button>
+    <button class="btn pri" id="btnImport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Importar dados</button>
+    <input type="file" id="file" accept=".zip,.csv" multiple hidden>
+  </div>
+
+  <!-- HERO -->
+  <section id="visao" style="margin-top:0">
+    <div class="card hero reveal">
+      <span class="corner ctl"></span><span class="corner cbr"></span>
+      <div class="avatar" id="avatar">—</div>
+      <div>
+        <div class="crumb" style="margin-bottom:8px">// perfil profissional</div>
+        <h1 id="pName">—</h1>
+        <div class="hl" id="pHead"></div>
+        <div class="chips" id="pChips"></div>
+      </div>
+      <div class="score" title="Índice de força do perfil: combina rede, atividade, competências e recomendações">
+        <svg viewBox="0 0 120 120"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#0A66C2"/><stop offset="1" stop-color="#00E5FF"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="52" stroke="rgba(112,181,249,.12)" stroke-width="8" fill="none"/>
+          <circle id="scoreArc" cx="60" cy="60" r="52" stroke="url(#sg)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px #00E5FF)"/></svg>
+        <div class="v"><div><b id="scoreV">0</b><small>FORÇA DO PERFIL</small></div></div>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid g12" style="margin-top:16px">
+      <div class="card c7 reveal" id="insCard"><span class="corner ctl"></span><h3>Insights automáticos <span class="tag">IA · local</span></h3><div class="term" id="term"></div></div>
+      <div class="card c5 reveal" id="recCard"><h3>Recomendações recebidas <span class="tag" id="recTag">0</span></h3><div id="recBox"></div></div>
+    </div>
+  </section>
+
+  <!-- REDE -->
+  <section id="rede">
+    <div class="sec-h"><h2>Rede de conexões</h2><span>// network.graph</span></div>
+    <div class="grid g12">
+      <div class="card c8 reveal"><h3>Crescimento da rede
+        <div class="seg" id="growSeg"><button data-r="12">12M</button><button data-r="36">3A</button><button data-r="60">5A</button><button data-r="0" class="on">Tudo</button></div></h3>
+        <div class="chart"><canvas id="cGrowth"></canvas></div></div>
+      <div class="card c4 reveal"><h3>Senioridade da rede</h3><div class="chart"><canvas id="cSenior"></canvas></div></div>
+      <div class="card c7 reveal"><span class="corner ctl"></span><span class="corner cbr"></span><h3>Constelação de empresas <span class="tag">clique num nó para filtrar</span></h3><canvas id="constel"></canvas></div>
+      <div class="card c5 reveal"><h3>Top empresas na sua rede</h3><div class="lb" id="topCo"></div></div>
+      <div class="card c6 reveal"><h3>Cargos mais frequentes</h3><div class="chart sm"><canvas id="cRoles"></canvas></div></div>
+      <div class="card c6 reveal"><h3>Conexões por ano</h3><div class="chart sm"><canvas id="cYears"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- CARREIRA -->
+  <section id="carreira">
+    <div class="sec-h"><h2>Carreira & formação</h2><span>// career.timeline</span></div>
+    <div class="grid g12">
+      <div class="card c7 reveal"><h3>Experiência profissional <span class="tag">clique para expandir</span></h3>
+        <div class="stats3" id="carStats"></div><div class="tl" id="timeline"></div></div>
+      <div class="c5" style="display:flex;flex-direction:column;gap:16px">
+        <div class="card reveal"><h3>Formação acadêmica</h3><div class="tl" id="edu"></div></div>
+        <div class="card reveal"><h3>Certificações <span class="tag" id="certTag">0</span></h3><div class="lb" id="certs"></div></div>
+        <div class="card reveal" id="langCard"><h3>Idiomas</h3><div class="chips2" id="langs"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPETENCIAS -->
+  <section id="competencias">
+    <div class="sec-h"><h2>Competências</h2><span>// skills.matrix</span></div>
+    <div class="grid g12">
+      <div class="card c7 reveal" id="skCard"><h3>Competências & recomendações <span class="tag" id="skTag">0</span></h3>
+        <input class="inp" id="skSearch" placeholder="Filtrar competências…" style="margin-bottom:14px">
+        <div class="skills" id="skills"></div>
+        <div id="skDetail" style="margin-top:14px;font-size:13px;color:var(--muted)"></div></div>
+      <div class="card c5 reveal" id="skChartCard"><h3 id="skChartTitle">Top competências validadas</h3><div class="chart"><canvas id="cSkills"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ATIVIDADE -->
+  <section id="atividade">
+    <div class="sec-h"><h2>Atividade & conteúdo</h2><span>// activity.stream</span></div>
+    <div class="grid g12">
+      <div class="card c12 reveal"><h3>Mapa de calor de atividade <div class="seg" id="hmSeg"></div></h3>
+        <div class="hm-wrap"><div class="hm" id="hm"></div></div>
+        <div class="legend">menos <div style="background:rgba(112,181,249,.06)"></div><div style="background:#0b3a66"></div><div style="background:#0A66C2"></div><div style="background:#378FE9"></div><div style="background:#00E5FF"></div> mais <span style="margin-left:auto" id="hmTotal"></span></div></div>
+      <div class="card c8 reveal" id="engCard"><h3>Engajamento mensal <span class="tag">publicações · comentários · reações</span></h3><div class="chart"><canvas id="cContent"></canvas></div></div>
+      <div class="card c4 reveal" id="reactCard"><h3>Tipos de reação</h3><div class="chart"><canvas id="cReact"></canvas></div></div>
+      <div class="card c6 reveal" id="postsCard"><h3>Últimas publicações</h3><div id="posts" class="lb"></div></div>
+      <div class="card c6 reveal" id="radarCard"><h3>Radar de interesses</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Empresas seguidas recentemente</div><div class="chips2" id="follows"></div>
+        <div style="font-size:12px;color:var(--muted);margin:16px 0 8px">Buscas recentes</div><div class="chips2" id="searches"></div>
+        <div style="font-size:12px;color:var(--muted);margin:16px 0 8px">Aprendizado (LinkedIn Learning)</div><div class="chips2" id="learning"></div></div>
+    </div>
+  </section>
+
+  <!-- MENSAGENS -->
+  <section id="mensagens">
+    <div class="sec-h"><h2>Mensagens & convites</h2><span>// inbox.analytics</span></div>
+    <div class="grid g12">
+      <div class="card c4 reveal"><h3>Resumo</h3><div class="stats3" style="grid-template-columns:1fr 1fr" id="msgStats"></div><div class="chart sm" style="height:180px"><canvas id="cInv"></canvas></div></div>
+      <div class="card c4 reveal"><h3>Horário das mensagens</h3><div class="chart"><canvas id="cHour"></canvas></div></div>
+      <div class="card c4 reveal"><h3>Dia da semana</h3><div class="chart"><canvas id="cWd"></canvas></div></div>
+      <div class="card c6 reveal"><h3>Volume mensal de mensagens</h3><div class="chart sm"><canvas id="cMsgM"></canvas></div></div>
+      <div class="card c6 reveal"><h3>Contatos mais frequentes</h3><div class="lb" id="topMsg"></div></div>
+    </div>
+  </section>
+
+  <!-- CONEXOES -->
+  <section id="conexoes">
+    <div class="sec-h"><h2>Explorador de conexões</h2><span>// search.index</span></div>
+    <div class="card reveal">
+      <div class="tbl-tools">
+        <input class="inp" id="q" placeholder="Buscar por nome, cargo ou empresa…">
+        <span class="filt" id="filt"><span id="filtTxt"></span><button id="filtX">×</button></span>
+        <button class="btn" id="btnCsv">Exportar CSV</button>
+      </div>
+      <div class="tbl-scroll"><table class="tbl"><thead><tr><th data-k="n">Nome</th><th data-k="position">Cargo</th><th data-k="company">Empresa</th><th data-k="d">Conectado em ↓</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="pager"><span id="pgInfo"></span><div><button class="btn" id="pgPrev">‹ Anterior</button><button class="btn" id="pgNext">Próxima ›</button></div></div>
+    </div>
+  </section>
+
+  <footer>Os dados são processados 100% localmente no seu navegador · nada é enviado para servidores</footer>
+</main>
+
+<div class="overlay" id="modal"><div class="card modal">
+  <span class="corner ctl"></span><span class="corner cbr"></span>
+  <h2>Importe seus dados do LinkedIn</h2>
+  <p>O painel lê o arquivo oficial de exportação do LinkedIn. Tudo é processado no seu computador.</p>
+  <ol class="steps">
+    <li>No LinkedIn, abra <b>&nbsp;Eu → Configurações e privacidade → Privacidade de dados</b></li>
+    <li>Clique em <b>&nbsp;Obter uma cópia dos seus dados</b> e escolha <b>&nbsp;“O pacote completo”</b> (ou marque os itens desejados)</li>
+    <li>Em até 24h chega um e-mail com o link. Baixe o arquivo <b>&nbsp;.zip</b></li>
+    <li>Arraste o .zip (ou os .csv) aqui — pode soltar mais de um arquivo</li>
+  </ol>
+  <div class="drop" id="drop">Solte aqui o <b>.zip</b> ou os <b>.csv</b> do LinkedIn<br><small>ou clique para selecionar</small></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" id="modalX">Fechar</button></div>
+</div></div>
+<div class="dragcover" id="dragcover">SOLTE PARA IMPORTAR</div>
+<div class="loader" id="loader"><div><div class="ring"></div><div id="loadTxt">Processando dados…</div></div></div>
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => new Intl.NumberFormat('pt-BR').format(Math.round(n || 0));
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STORE = 'li-dash-model-v1';
+const charts = {};
+let M = null;
+
+/* ======================= DATE PARSING ======================= */
+const MON = {jan:0,feb:1,fev:1,mar:2,apr:3,abr:3,may:4,mai:4,jun:5,jul:6,aug:7,ago:7,sep:8,set:8,oct:9,out:9,nov:10,dec:11,dez:11};
+function pd(s){
+  if (!s) return null; s = String(s).trim(); if (!s) return null; let m;
+  if ((m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/)))
+    return (/utc|z$/i.test(s) ? Date.UTC : (...a) => new Date(...a).getTime())(+m[1], m[2]-1, +m[3], +(m[4]||0), +(m[5]||0), +(m[6]||0));
+  if ((m = s.match(/^(\d{1,2})[ \-]([A-Za-zçÇ]{3})[a-zç.]*[ \-](?:de )?(\d{4})/i)) && MON[m[2].toLowerCase()] != null) return new Date(+m[3], MON[m[2].toLowerCase()], +m[1]).getTime();
+  if ((m = s.match(/^([A-Za-zç]{3})[a-zç.]*\s+(?:de\s+)?(\d{4})$/i)) && MON[m[1].toLowerCase()] != null) return new Date(+m[2], MON[m[1].toLowerCase()], 1).getTime();
+  if ((m = s.match(/^(\d{4})$/))) return new Date(+m[1], 0, 1).getTime();
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s*(?:(\d{1,2}):(\d{2})\s*(AM|PM)?)?/i))) {
+    let y = +m[3]; if (y < 100) y += 2000; let h = +(m[4]||0); if (m[6]) { if (/pm/i.test(m[6]) && h < 12) h += 12; if (/am/i.test(m[6]) && h === 12) h = 0; }
+    return new Date(y, m[1]-1, +m[2], h, +(m[5]||0)).getTime();
+  }
+  const t = Date.parse(s); return isNaN(t) ? null : t;
+}
+const mkey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); };
+const dkey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const mlabel = k => { const [y, m] = k.split('-'); return MES[m-1] + '/' + y.slice(2); };
+const fdate = t => t ? new Date(t).toLocaleDateString('pt-BR', {day:'2-digit', month:'short', year:'numeric'}) : '—';
+const fmon = t => t ? MES[new Date(t).getMonth()] + ' ' + new Date(t).getFullYear() : '';
+function dur(a, b){ const mo = Math.max(1, Math.round(((b||Date.now()) - a) / 2629800000)); const y = Math.floor(mo/12), r = mo%12;
+  return [y ? y + (y>1?' anos':' ano') : '', r ? r + (r>1?' meses':' mês') : ''].filter(Boolean).join(' e '); }
+
+/* ======================= CSV / ZIP IMPORT ======================= */
+const HINTS = { connections:'first name', messages:'conversation id', invitations:'direction', endorsement_received_info:'skill name' };
+function parseCSV(text, hint){
+  text = text.replace(/^﻿/, '');
+  if (hint) { const lines = text.split(/\r?\n/), i = lines.findIndex(l => l.toLowerCase().includes(hint)); if (i > 0) text = lines.slice(i).join('\n'); }
+  return Papa.parse(text, {header:true, skipEmptyLines:true, transformHeader:h => h.trim().toLowerCase()}).data;
+}
+function keyOf(path){ return path.split('/').pop().replace(/\.csv$/i, '').replace(/_\d+$/, '').trim().toLowerCase(); }
+
+async function importFiles(fileList){
+  const raw = {};
+  const add = (name, text) => { const k = keyOf(name); const rows = parseCSV(text, HINTS[k]); (raw[k] = raw[k] || []).push(...rows); };
+  showLoader('Lendo arquivos…');
+  try {
+    for (const f of fileList) {
+      if (/\.zip$/i.test(f.name)) {
+        const zip = await JSZip.loadAsync(f);
+        const entries = Object.values(zip.files).filter(e => !e.dir && /\.csv$/i.test(e.name));
+        for (const e of entries) { setLoad('Lendo ' + e.name.split('/').pop()); add(e.name, await e.async('string')); }
+      } else if (/\.csv$/i.test(f.name)) add(f.name, await f.text());
+    }
+    if (!Object.keys(raw).length) throw new Error('Nenhum CSV reconhecido no arquivo.');
+    setLoad('Construindo modelo…');
+    const prev = M && !M.demo ? M : null;
+    M = build(raw, prev);
+    save(); renderAll();
+    toast('✓ ' + Object.keys(raw).length + ' arquivos importados com sucesso');
+    $('#modal').classList.remove('show');
+  } catch (err) { console.error(err); toast('⚠ Erro ao importar: ' + err.message); }
+  hideLoader();
+}
+
+function build(raw, prev){
+  const R = k => raw[k] || [];
+  const P = R('profile')[0] || {};
+  const m = {demo:false, at:Date.now()};
+  m.profile = {
+    name: [P['first name'], P['last name']].filter(Boolean).join(' ').trim(),
+    headline: P['headline'] || '', summary: P['summary'] || '', industry: P['industry'] || '',
+    location: P['geo location'] || P['location'] || P['address'] || '', websites: (P['websites'] || '').replace(/[\[\]]/g, '')
+  };
+  m.connections = R('connections').map(r => ({ n: ((r['first name']||'') + ' ' + (r['last name']||'')).trim(), company:(r['company']||'').trim(),
+    position:(r['position']||'').trim(), d:pd(r['connected on']), url:r['url']||'' })).filter(c => c.n || c.company);
+  m.positions = R('positions').map(r => ({ company:r['company name']||'', title:r['title']||'', desc:r['description']||'', loc:r['location']||'',
+    start:pd(r['started on']), end:pd(r['finished on']) })).sort((a,b) => (b.start||0) - (a.start||0));
+  m.education = R('education').map(r => ({ school:r['school name']||'', degree:r['degree name']||'', notes:r['notes']||'', start:pd(r['start date']), end:pd(r['end date']) }))
+    .sort((a,b) => (b.start||0) - (a.start||0));
+  m.skills = R('skills').map(r => r['name']).filter(Boolean);
+  m.endorse = R('endorsement_received_info').filter(r => !r['endorsement status'] || /accept|aceit/i.test(r['endorsement status']))
+    .map(r => ({ s:r['skill name'], d:pd(r['endorsement date']), who:((r['endorser first name']||'') + ' ' + (r['endorser last name']||'')).trim() }));
+  m.certs = R('certifications').map(r => ({ name:r['name'], auth:r['authority']||'', d:pd(r['started on']), url:r['url']||'' })).sort((a,b) => (b.d||0) - (a.d||0));
+  m.langs = R('languages').map(r => ({ name:r['name'], prof:r['proficiency']||'' }));
+  m.recs = R('recommendations_received').filter(r => !r['status'] || /visible|vis/i.test(r['status']))
+    .map(r => ({ who:((r['first name']||'') + ' ' + (r['last name']||'')).trim(), co:r['company']||'', title:r['job title']||'', text:r['text']||'', d:pd(r['creation date']) }));
+  m.recsGiven = R('recommendations_given').length;
+  m.shares = R('shares').map(r => ({ d:pd(r['date']), text:r['sharecommentary']||'', link:r['sharelink']||'' })).filter(x => x.d);
+  m.comments = R('comments').map(r => ({ d:pd(r['date']) })).filter(x => x.d);
+  m.reactions = R('reactions').map(r => ({ d:pd(r['date']), t:(r['type']||'LIKE').toUpperCase() })).filter(x => x.d);
+  m.follows = R('company follows').map(r => ({ o:r['organization'], d:pd(r['followed on']) })).sort((a,b) => (b.d||0) - (a.d||0));
+  m.searches = R('searchqueries').map(r => ({ q:r['search query'], d:pd(r['time']) })).filter(x => x.q).sort((a,b) => (b.d||0) - (a.d||0));
+  m.learning = R('learning').map(r => ({ t:r['content title'], done:!!r['content completed at'] && r['content completed at'] !== 'N/A' })).filter(x => x.t);
+
+  // messages (aggregate only)
+  const msgs = R('messages');
+  let me = m.profile.name;
+  if (msgs.length && !me) { const c = {}; msgs.forEach(r => c[r['from']] = (c[r['from']]||0) + 1); me = Object.entries(c).sort((a,b) => b[1]-a[1])[0][0]; }
+  const MS = {total:0, sent:0, recv:0, convs:0, byHour:Array(24).fill(0), byWd:Array(7).fill(0), byMonth:{}, top:{}, sentDays:{}};
+  const convs = new Set();
+  msgs.forEach(r => {
+    const t = pd(r['date']); if (!t) return; MS.total++; convs.add(r['conversation id']);
+    const d = new Date(t); MS.byHour[d.getHours()]++; MS.byWd[d.getDay()]++; const k = mkey(t); MS.byMonth[k] = (MS.byMonth[k]||0) + 1;
+    const mine = (r['from']||'').trim().toLowerCase() === (me||'').toLowerCase();
+    if (mine) { MS.sent++; const dk = dkey(t); MS.sentDays[dk] = (MS.sentDays[dk]||0) + 1; (r['to']||'').split(',').forEach(p => { p = p.trim(); if (p) MS.top[p] = (MS.top[p]||0) + 1; }); }
+    else { MS.recv++; const p = (r['from']||'').trim(); if (p) MS.top[p] = (MS.top[p]||0) + 1; }
+  });
+  MS.convs = convs.size; MS.top = Object.entries(MS.top).sort((a,b) => b[1]-a[1]).slice(0, 10);
+  m.msgs = MS;
+
+  const IV = {in:0, out:0, byMonth:{}};
+  R('invitations').forEach(r => { const t = pd(r['sent at']); const out = /out/i.test(r['direction']||''); out ? IV.out++ : IV.in++;
+    if (t) { const k = mkey(t); IV.byMonth[k] = IV.byMonth[k] || {in:0, out:0}; IV.byMonth[k][out ? 'out' : 'in']++; } });
+  m.inv = IV;
+
+  // merge with previously imported data for keys missing in this import (allows importing several zips in sequence)
+  if (prev) for (const k of Object.keys(m)) {
+    const v = m[k]; const empty = Array.isArray(v) ? !v.length : (k === 'msgs' ? !v.total : k === 'inv' ? !(v.in + v.out) : k === 'profile' ? !v.name : false);
+    if (empty && prev[k]) m[k] = prev[k];
+  }
+  if (prev && prev.stats) m.stats = prev.stats;
+  return m;
+}
+
+/* ======================= DEMO DATA ======================= */
+function demo(){
+  let s = 20261111; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const wpick = (a) => { const tot = a.reduce((x, y) => x + y[1], 0); let r = rnd() * tot; for (const [v, w] of a) { if ((r -= w) <= 0) return v; } return a[0][0]; };
+  const F = ['Ana','Bruno','Carla','Diego','Eduarda','Felipe','Gabriela','Henrique','Isabela','João','Karina','Lucas','Mariana','Nicolas','Olívia','Pedro','Rafaela','Samuel','Tatiana','Vinícius','Larissa','Gustavo','Beatriz','Rodrigo','Camila','Thiago','Juliana','André','Patrícia','Marcelo'];
+  const L = ['Silva','Souza','Oliveira','Santos','Pereira','Costa','Rodrigues','Almeida','Nascimento','Lima','Araújo','Fernandes','Carvalho','Gomes','Martins','Rocha','Ribeiro','Barbosa','Moreira','Cardoso'];
+  const CO = [['Vivo',90],['Claro',70],['TIM',65],['Anatel',55],['Telefônica',40],['Deloitte',35],['KPMG',30],['EY',28],['PwC',26],['Accenture',32],['Oi',25],['Algar Telecom',18],['Ericsson',22],['Nokia',18],['Huawei',20],['Itaú Unibanco',24],['Nubank',16],['Google',14],['Microsoft',15],['AWS',12],['Pinheiro Neto',14],['Mattos Filho',12],['Conexis Brasil Digital',10],['Ministério das Comunicações',12],['Embratel',16],['Sky Brasil',9],['Brisanet',8],['V.tal',11],['IBM',10],['Stefanini',9]];
+  const PO = [['Analista Regulatório',60],['Especialista em Regulação',45],['Gerente de Assuntos Regulatórios',30],['Coordenador Jurídico',20],['Advogado',35],['Diretor de Relações Institucionais',12],['Consultor Sênior',30],['Engenheiro de Telecomunicações',28],['Head of Compliance',10],['CEO',6],['Analista de Dados',25],['Product Manager',18],['Estagiário',15],['Superintendente',8],['Sócio',8],['Especialista em Políticas Públicas',14],['Gerente de Projetos',22],['Coordenador de Compliance',16]];
+  const end = new Date(2026, 10, 10).getTime(), st = new Date(2013, 2, 1).getTime();
+  const connections = [];
+  for (let i = 0; i < 1487; i++) { const n = pick(F) + ' ' + pick(L) + (rnd() < .3 ? ' ' + pick(L) : '');
+    connections.push({ n, company: rnd() < .05 ? '' : wpick(CO), position: wpick(PO), d: st + (end - st) * Math.pow(rnd(), .62), url: '' }); }
+  const shares = [], comments = [], reactions = [], RT = [['LIKE',60],['PRAISE',14],['EMPATHY',8],['INTEREST',9],['APPRECIATION',6],['ENTERTAINMENT',3]];
+  const POSTS = ['Grande dia no seminário sobre o novo Regulamento Geral de Direitos do Consumidor de Telecom. Debates riquíssimos!','5 aprendizados sobre a consulta pública de espectro 6 GHz e o que muda para as operadoras.','Orgulho de fazer parte deste time! Fechamos mais um ciclo regulatório com excelência.','Como a IA generativa está transformando a gestão de compliance regulatório.','Encerramos o ano com 100% das obrigações regulatórias cumpridas no prazo. 🚀','Reflexões sobre o futuro do 5G Standalone no Brasil.','Painel incrível sobre ESG e conectividade em áreas remotas.'];
+  for (let t = end - 3 * 365 * 864e5; t < end; t += 864e5) {
+    const wk = new Date(t).getDay(), act = (wk === 0 || wk === 6) ? .25 : 1, trend = .5 + (t - (end - 3 * 365 * 864e5)) / (3 * 365 * 864e5);
+    if (rnd() < .045 * act * trend) shares.push({ d: t + rnd() * 864e5 * .5, text: pick(POSTS), link: '' });
+    if (rnd() < .2 * act * trend) comments.push({ d: t });
+    const nr = Math.floor(rnd() * 3.2 * act * trend); for (let k = 0; k < nr; k++) reactions.push({ d: t, t: wpick(RT) });
+  }
+  const byHour = Array(24).fill(0).map((_, h) => Math.round(400 * Math.exp(-Math.pow(h - 10.5, 2) / 8) + 260 * Math.exp(-Math.pow(h - 16, 2) / 6) + 40 * Math.exp(-Math.pow(h - 21, 2) / 3) + rnd() * 20));
+  const byWd = [120, 820, 910, 880, 860, 690, 150];
+  const byMonth = {}, sentDays = {}; for (let t = end - 4 * 365 * 864e5; t < end; t += 864e5) { const k = mkey(t), v = Math.floor(rnd() * 9 * ((new Date(t).getDay() % 6) ? 1 : .2)); byMonth[k] = (byMonth[k]||0) + v; if (v > 4) sentDays[dkey(t)] = Math.floor(v / 2); }
+  const total = Object.values(byMonth).reduce((a, b) => a + b, 0);
+  const top = Array.from({length: 10}, (_, i) => [pick(F) + ' ' + pick(L), Math.round(320 / (i * .7 + 1) + rnd() * 20)]);
+  const invM = {}; for (let t = end - 3 * 365 * 864e5; t < end; t += 30 * 864e5) invM[mkey(t)] = { in: Math.floor(10 + rnd() * 25), out: Math.floor(3 + rnd() * 12) };
+  const inv = { in: Object.values(invM).reduce((a, b) => a + b.in, 0), out: Object.values(invM).reduce((a, b) => a + b.out, 0), byMonth: invM };
+  const SK = ['Regulação de Telecomunicações','Direito Regulatório','Compliance','Relações Governamentais','Gestão de Projetos','Análise de Impacto Regulatório','Políticas Públicas','Anatel','Negociação','Liderança','Power BI','Direito do Consumidor','Espectro de Radiofrequência','5G','Gestão de Riscos','Contratos','LGPD','Comunicação Executiva','Planejamento Estratégico','Excel Avançado'];
+  const endorse = []; SK.forEach((sk, i) => { const n = Math.max(0, Math.round(48 / (i * .45 + 1) + rnd() * 6 - 3)); for (let k = 0; k < n; k++) endorse.push({ s: sk, d: st + (end - st) * rnd(), who: pick(F) + ' ' + pick(L) }); });
+  const D = (y, mo) => new Date(y, mo, 1).getTime();
+  return {
+    demo: true, at: Date.now(),
+    profile: { name: 'Seu Nome Aqui', headline: 'Especialista em Regulação de Telecomunicações · Compliance · Relações Institucionais | Transformando normas em estratégia', summary: '', industry: 'Telecomunicações', location: 'São Paulo, Brasil', websites: '' },
+    connections,
+    positions: [
+      { company: 'Órbita Telecom', title: 'Gerente de Assuntos Regulatórios', desc: 'Liderança do time regulatório responsável por obrigações junto à Anatel.\nCondução de consultas públicas e análises de impacto regulatório.\nInterface com diretoria executiva e conselho.', loc: 'São Paulo, SP', start: D(2023, 2), end: null },
+      { company: 'Órbita Telecom', title: 'Especialista Regulatório Sênior', desc: 'Gestão de indicadores de qualidade e planos de ação de adequação normativa.', loc: 'São Paulo, SP', start: D(2020, 6), end: D(2023, 2) },
+      { company: 'Vértice Consultoria', title: 'Consultor Regulatório', desc: 'Projetos de compliance regulatório para operadoras e provedores regionais.', loc: 'Brasília, DF', start: D(2017, 1), end: D(2020, 6) },
+      { company: 'Nexo Advogados', title: 'Advogado Associado', desc: 'Contencioso administrativo e consultivo em telecomunicações.', loc: 'Brasília, DF', start: D(2014, 3), end: D(2017, 1) },
+      { company: 'Nexo Advogados', title: 'Estagiário', desc: '', loc: 'Brasília, DF', start: D(2012, 7), end: D(2014, 3) }],
+    education: [
+      { school: 'Fundação de Estudos Avançados', degree: 'MBA em Regulação e Políticas Públicas', start: D(2018, 2), end: D(2019, 11) },
+      { school: 'Universidade Federal', degree: 'Bacharelado em Direito', start: D(2010, 1), end: D(2014, 11) }],
+    skills: SK, endorse,
+    certs: [{ name: 'Certified Compliance Professional', auth: 'Instituto de Compliance', d: D(2024, 4) }, { name: 'Data Privacy Officer (LGPD)', auth: 'EXIN', d: D(2022, 8) }, { name: 'Gestão Ágil de Projetos', auth: 'PMI', d: D(2021, 3) }, { name: 'Power BI Data Analyst', auth: 'Microsoft', d: D(2023, 9) }],
+    langs: [{ name: 'Português', prof: 'Nativo' }, { name: 'Inglês', prof: 'Profissional completo' }, { name: 'Espanhol', prof: 'Profissional limitado' }],
+    recs: [
+      { who: 'Carla Mendes', co: 'Órbita Telecom', title: 'Diretora Jurídica', text: 'Profissional excepcional, com visão estratégica rara sobre o ambiente regulatório. Conduziu com maestria projetos críticos junto à agência reguladora.', d: D(2025, 3) },
+      { who: 'Rodrigo Alves', co: 'Vértice Consultoria', title: 'Sócio', text: 'Combina profundidade técnica com excelente comunicação executiva. Transformava normas complexas em planos de ação claros para os clientes.', d: D(2020, 7) },
+      { who: 'Juliana Prado', co: 'Nexo Advogados', title: 'Sócia', text: 'Dedicação, rigor e ética exemplares. Um dos talentos mais promissores com quem trabalhei.', d: D(2017, 2) }],
+    recsGiven: 7, shares, comments, reactions,
+    follows: ['Anatel','Conexis Brasil Digital','GSMA','Ministério das Comunicações','Vivo','TIM Brasil','Claro Brasil','ABRINT','TeleSíntese','Teletime'].map((o, i) => ({ o, d: end - i * 40 * 864e5 })),
+    searches: ['regulação 5G','consulta pública anatel','compliance telecom','gerente regulatório','RGC anatel','espectro 6GHz','LGPD telecom'].map((q, i) => ({ q, d: end - i * 9 * 864e5 })),
+    learning: [{ t: 'Fundamentos de Compliance', done: true }, { t: 'Comunicação para Executivos', done: true }, { t: 'IA Generativa para Profissionais', done: false }, { t: 'Negociação Estratégica', done: true }],
+    msgs: { total, sent: Math.round(total * .46), recv: Math.round(total * .54), convs: 612, byHour, byWd, byMonth, top, sentDays }, inv
+  };
+}
+
+/* ======================= STORAGE ======================= */
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(M)); } catch (e) { console.warn('Não foi possível salvar localmente', e); } }
+function load(){ try { const s = localStorage.getItem(STORE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+
+/* ======================= UI HELPERS ======================= */
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 4200); }
+function showLoader(t){ $('#loadTxt').textContent = t; $('#loader').classList.add('show'); }
+function setLoad(t){ $('#loadTxt').textContent = t; }
+function hideLoader(){ $('#loader').classList.remove('show'); }
+const tip = $('#tip');
+function showTip(html, x, y){ tip.innerHTML = html; tip.style.opacity = 1; const w = tip.offsetWidth; tip.style.left = Math.min(x + 14, innerWidth - w - 10) + 'px'; tip.style.top = (y + 14) + 'px'; }
+function hideTip(){ tip.style.opacity = 0; }
+function initials(n){ return (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
+function hue(s){ let h = 0; for (const c of s || '') h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function countUp(el, to, dur = 1600){
+  if (REDUCED) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(); const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(2, -10 * p); el.textContent = fmt(to * (p === 1 ? 1 : e)); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+function listBars(el, rows, opts = {}){
+  if (!rows.length) { el.innerHTML = '<div class="empty">sem dados</div>'; return; }
+  const max = Math.max(...rows.map(r => r[1]));
+  el.innerHTML = rows.map(([t, v, extra]) => `<div class="lb-r" ${opts.click ? `data-c="${esc(t)}" style="cursor:pointer"` : ''}><span class="t">${esc(t)}${extra ? ' <span style="color:var(--dim)">' + esc(extra) + '</span>' : ''}</span><span class="v">${fmt(v)}${opts.suffix || ''}</span><div class="b"><div data-w="${(v / max * 100).toFixed(1)}"></div></div></div>`).join('');
+  requestAnimationFrame(() => setTimeout(() => $$('.b>div', el).forEach(d => d.style.width = d.dataset.w + '%'), 60));
+  if (opts.click) $$('.lb-r', el).forEach(r => r.onclick = () => opts.click(r.dataset.c));
+}
+
+/* ======================= CHART DEFAULTS ======================= */
+Chart.defaults.color = '#8CA3BF'; Chart.defaults.font.family = 'Inter'; Chart.defaults.borderColor = 'rgba(112,181,249,.08)';
+Chart.defaults.plugins.legend.labels.usePointStyle = true; Chart.defaults.plugins.legend.labels.boxWidth = 8;
+Object.assign(Chart.defaults.plugins.tooltip, { backgroundColor: 'rgba(6,17,31,.95)', borderColor: 'rgba(112,181,249,.32)', borderWidth: 1, padding: 10, titleColor: '#fff', bodyColor: '#cfe2f7', cornerRadius: 10, displayColors: true, boxPadding: 4 });
+Chart.defaults.animation.duration = REDUCED ? 0 : 1200;
+const PAL = ['#0A66C2','#00E5FF','#70B5F9','#44D7A8','#9B7BFF','#E7A33E','#F06BA8','#378FE9','#5B7290'];
+function mk(id, cfg){ if (charts[id]) charts[id].destroy(); const c = document.getElementById(id); if (!c) return; charts[id] = new Chart(c, cfg); return charts[id]; }
+function grad(ctx, a, b){ const g = ctx.createLinearGradient(0, 0, 0, ctx.canvas.clientHeight || 300); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+const noGrid = { grid: { display: false } };
+
+/* ======================= RENDER ======================= */
+function renderAll(){
+  const demoMode = M.demo;
+  $('#statusDot').classList.toggle('demo', demoMode);
+  $('#statusTxt').textContent = demoMode ? 'Modo demonstração · importe seus dados' : 'Dados reais · atualizado em ' + fdate(M.at);
+  $('#btnReset').style.display = demoMode ? 'none' : '';
+  renderHero(); renderKPIs(); renderInsights(); renderRecs();
+  renderGrowth(+($('#growSeg .on')?.dataset.r || 0)); renderSenior(); renderTopCo(); renderRoles(); renderYears(); initConstel();
+  renderCareer(); renderSkills(); renderHeatmap(); renderContent(); renderRadar(); renderMsgs();
+  tbl.page = 0; tbl.co = null; renderTable();
+  layoutForData();
+}
+
+/* Esconde blocos sem dados (só com dados reais) e reorganiza a grade */
+function layoutForData(){
+  const real = !M.demo;
+  const show = (sel, on) => { const el = $(sel); if (el) el.style.display = on ? '' : 'none'; };
+  const span = (sel, full) => { const el = $(sel); if (el) el.style.gridColumn = full ? 'span 12' : ''; };
+  const hasRecs = !real || M.recs.some(r => r.text), hasLangs = !real || M.langs.length,
+    hasRadar = !real || (M.follows.length + M.searches.length + M.learning.length) > 0,
+    hasReact = !real || M.reactions.length > 0, hasEng = !real || (M.shares.length + M.comments.length + M.reactions.length) > 0,
+    hasPosts = !real || M.shares.length > 0, hasMsgs = !real || (M.msgs.total + M.inv.in + M.inv.out) > 0;
+  show('#recCard', hasRecs); span('#insCard', !hasRecs);
+  show('#langCard', hasLangs);
+  show('#reactCard', hasReact); show('#engCard', hasEng); span('#engCard', !hasReact);
+  show('#radarCard', hasRadar); show('#postsCard', hasPosts); span('#postsCard', !hasRadar); span('#radarCard', !hasPosts);
+  show('#mensagens', hasMsgs); show('.rail a[href="#mensagens"]', hasMsgs);
+  if (charts.cContent) charts.cContent.resize();
+}
+
+function renderHero(){
+  const p = M.profile;
+  $('#pName').textContent = p.name || 'Seu perfil';
+  const av = $('#avatar'); av.textContent = initials(p.name || 'LI');
+  if (!M.demo) { const img = new Image(); img.alt = p.name || ''; img.onload = () => { av.textContent = ''; av.appendChild(img); };
+    img.onerror = () => { if (!img._fb) { img._fb = 1; img.src = 'foto-perfil.jpg'; } };
+    img.src = window.LINKEDIN_PHOTO || p.photo || 'foto-perfil.jpg'; }
+  $('#pHead').textContent = p.headline || 'Importe o arquivo Profile.csv para ver seu título profissional.';
+  const cur = M.positions.find(x => !x.end);
+  const ic = { pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>',
+    ind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V9l6 4V9l6 4V5l6 4v12z"/></svg>',
+    web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>' };
+  $('#pChips').innerHTML = [
+    cur && `<span class="chip">${ic.bag}${esc(cur.title)} · ${esc(cur.company)}</span>`,
+    p.location && `<span class="chip">${ic.pin}${esc(p.location)}</span>`,
+    p.industry && `<span class="chip">${ic.ind}${esc(p.industry)}</span>`,
+    p.websites && `<span class="chip">${ic.web}${esc(p.websites.split(',')[0].replace(/^[A-Z_]+:/, ''))}</span>`
+  ].filter(Boolean).join('');
+  // profile strength score
+  const sc = Math.round(
+    Math.min(30, M.connections.length / 500 * 30) + Math.min(15, (M.shares.length + M.comments.length / 3) / 40 * 15) +
+    Math.min(15, M.skills.length / 15 * 15) + Math.min(10, M.endorse.length / 100 * 10) + Math.min(10, M.recs.length / 3 * 10) +
+    (p.headline ? 5 : 0) + (M.positions.length ? 5 : 0) + (M.education.length ? 5 : 0) + Math.min(5, M.certs.length * 2));
+  countUp($('#scoreV'), sc, 2000);
+  setTimeout(() => $('#scoreArc').style.strokeDashoffset = 326.7 * (1 - sc / 100), 80);
+}
+
+const I = {
+  net:'<path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5M17 11a3 3 0 100-6M22 21c0-3-1.6-5-4-5.8"/>',
+  co:'<path d="M3 21V5a2 2 0 012-2h8a2 2 0 012 2v16M15 9h4a2 2 0 012 2v10M7 7h4M7 11h4M7 15h4M3 21h18"/>',
+  msg:'<path d="M4 5h16v11H8l-4 4z"/>', inv:'<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6"/>',
+  post:'<path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/>', heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',
+  com:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>', star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/>',
+  thumb:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 012 2v4h6a2 2 0 012 2.3l-1.2 7A2 2 0 0117.8 20H7"/>', rec:'<path d="M7 7h4v6H5V9a2 2 0 012-2zM15 7h4v6h-6V9a2 2 0 012-2zM5 13c0 3 1 4 3 5M13 13c0 3 1 4 3 5"/>',
+  cert:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>'
+};
+function renderKPIs(){
+  const now = Date.now(), y1 = now - 365 * 864e5, y2 = now - 730 * 864e5;
+  const last = M.connections.filter(c => c.d > y1).length, prev = M.connections.filter(c => c.d > y2 && c.d <= y1).length;
+  const delta = prev ? Math.round((last - prev) / prev * 100) : null;
+  const cos = new Set(M.connections.map(c => c.company).filter(Boolean)).size;
+  const K = [
+    ['net', 'Conexões', M.connections.length, last ? `+${fmt(last)} em 12 meses` + (delta != null ? ` (${delta >= 0 ? '+' : ''}${delta}%)` : '') : '', delta != null && delta < 0],
+    ['co', 'Empresas na rede', cos, ''], ['msg', 'Mensagens', M.msgs.total, M.msgs.convs ? fmt(M.msgs.convs) + ' conversas' : ''],
+    ['inv', 'Convites', M.inv.in + M.inv.out, M.inv.in + M.inv.out ? `${fmt(M.inv.in)} recebidos · ${fmt(M.inv.out)} enviados` : ''],
+    ['post', 'Publicações', M.shares.length, ''], ['com', 'Comentários', M.comments.length, ''], ['heart', 'Reações dadas', M.reactions.length, ''],
+    ['star', 'Competências', M.skills.length, ''], ['thumb', 'Validações', M.endorse.length, ''], ['rec', 'Recomendações', M.recs.length, M.recsGiven ? fmt(M.recsGiven) + ' dadas' : ''],
+    ['cert', 'Certificações', M.certs.length, '']
+  ];
+  if (M.stats) { const S = M.stats; K.splice(1, 0,
+    ['net', 'Seguidores', S.followers || 0, ''], ['star', 'Visualizações do perfil', S.profileViews || 0, 'últimos 90 dias'],
+    ['post', 'Impressões', S.impressions || 0, 'últimos 7 dias' + (S.impressionsDelta ? ' (' + S.impressionsDelta + ')' : '')], ['co', 'Aparições em buscas', S.searches || 0, 'última semana']); }
+  if (!M.demo) for (let i = K.length - 1; i > 0; i--) if (!K[i][2]) K.splice(i, 1);
+  const max = Math.max(...K.map(k => k[2]));
+  $('#kpis').innerHTML = K.map(([ic, l, n, d, neg]) => `<div class="card kpi reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></div>
+    <div class="n" data-n="${n}">0</div><div class="l">${l}</div>${d ? `<div class="d ${neg ? 'neg' : ''}">${d}</div>` : ''}<div class="bar" data-w="${Math.max(4, Math.sqrt(n / (max || 1)) * 100)}"></div></div>`).join('');
+  $$('#kpis .kpi').forEach((el, i) => { setTimeout(() => { countUp($('.n', el), +$('.n', el).dataset.n); $('.bar', el).style.width = $('.bar', el).dataset.w + '%'; }, i * 70); });
+  bindCards(); observeReveal();
+}
+
+function insights(){
+  const out = [], C = M.connections;
+  if (C.length) {
+    const mm = {}; C.forEach(c => c.d && (mm[mkey(c.d)] = (mm[mkey(c.d)] || 0) + 1));
+    const best = Object.entries(mm).sort((a, b) => b[1] - a[1])[0];
+    if (best) out.push(`Seu mês de maior expansão foi <b>${mlabel(best[0])}</b>, com <b>${fmt(best[1])}</b> novas conexões.`);
+    const co = topCompanies(1)[0]; if (co) out.push(`<b>${esc(co[0])}</b> é a empresa mais presente na sua rede: <b>${(co[1] / C.length * 100).toFixed(1)}%</b> das conexões.`);
+    const sen = seniority(); const lead = (sen['C-Level / Sócio'] || 0) + (sen['Diretoria / Head'] || 0) + (sen['Gerência'] || 0);
+    out.push(`<b>${(lead / C.length * 100).toFixed(0)}%</b> da sua rede ocupa cargos de liderança (gerência ou acima).`);
+    const ycount = {}; C.forEach(c => c.d && (ycount[new Date(c.d).getFullYear()] = (ycount[new Date(c.d).getFullYear()] || 0) + 1));
+    const firstYear = Math.min(...Object.keys(ycount).filter(y => ycount[y] >= 3).map(Number));
+    const first = Math.min(...C.filter(c => c.d && new Date(c.d).getFullYear() >= firstYear).map(c => c.d)); if (isFinite(first)) out.push(`Você constrói sua rede há <b>${dur(first)}</b> — média de <b>${(C.length / Math.max(1, (Date.now() - first) / 31557600000)).toFixed(0)}</b> conexões por ano.`);
+  }
+  if (M.endorse.length) { const s = skillCounts()[0]; out.push(`Sua competência mais validada é <b>${esc(s[0])}</b>, com <b>${s[1]}</b> recomendações.`); }
+  if (M.msgs.total) { const h = M.msgs.byHour.indexOf(Math.max(...M.msgs.byHour)), w = M.msgs.byWd.indexOf(Math.max(...M.msgs.byWd)); out.push(`Pico de mensagens às <b>${h}h</b>; dia mais ativo: <b>${DIAS[w]}</b>.`); }
+  if (M.reactions.length + M.comments.length) out.push(`Você interagiu <b>${fmt(M.reactions.length + M.comments.length)}</b> vezes com conteúdos (reações + comentários).`);
+  if (M.positions.length) { const f = M.positions[M.positions.length - 1]; if (f.start) out.push(`Trajetória profissional registrada: <b>${dur(f.start)}</b> em <b>${new Set(M.positions.map(p => p.company)).size}</b> empresas.`); }
+  if (!out.length) out.push('Importe seus dados para gerar insights.');
+  return out;
+}
+let termTimer;
+function renderInsights(){
+  clearTimeout(termTimer); const el = $('#term'); el.innerHTML = ''; const lines = insights();
+  if (REDUCED) { el.innerHTML = lines.map(l => `<div class="ln"><span>${l}</span></div>`).join(''); return; }
+  let i = 0;
+  const next = () => {
+    if (i >= lines.length) { el.insertAdjacentHTML('beforeend', '<div class="ln"><span class="cur"></span></div>'); return; }
+    const html = lines[i++], div = document.createElement('div'); div.className = 'ln'; const sp = document.createElement('span'); div.appendChild(sp); el.appendChild(div);
+    const tmp = document.createElement('div'); tmp.innerHTML = html; const plain = tmp.textContent; let c = 0;
+    const type = () => { c += 2; sp.textContent = plain.slice(0, c); if (c < plain.length) termTimer = setTimeout(type, 14); else { sp.innerHTML = html; termTimer = setTimeout(next, 260); } };
+    type();
+  };
+  next();
+}
+
+let recI = 0, recT;
+function renderRecs(){
+  const R = M.recs.filter(r => r.text); $('#recTag').textContent = R.length; const box = $('#recBox'); clearInterval(recT);
+  if (!R.length) { box.innerHTML = '<div class="empty">nenhuma recomendação encontrada</div>'; return; }
+  box.innerHTML = `<div class="quote" id="qt"></div><div class="qa" id="qa"></div><div class="dots">${R.map((_, i) => `<span data-i="${i}"></span>`).join('')}</div>`;
+  const show = i => { recI = (i + R.length) % R.length; const r = R[recI], q = $('#qt'); q.style.opacity = 0;
+    setTimeout(() => { q.textContent = r.text.length > 420 ? r.text.slice(0, 420) + '…' : r.text; $('#qa').innerHTML = `<b style="color:#fff">${esc(r.who)}</b> · ${esc(r.title)}${r.co ? ' @ ' + esc(r.co) : ''}`; q.style.opacity = 1; }, 250);
+    $$('.dots span', box).forEach((d, j) => d.classList.toggle('on', j === recI)); };
+  $$('.dots span', box).forEach(d => d.onclick = () => { show(+d.dataset.i); clearInterval(recT); });
+  show(0); recT = setInterval(() => show(recI + 1), 7000);
+}
+
+/* ---- network ---- */
+function topCompanies(n = 10){ const c = {}; M.connections.forEach(x => x.company && (c[x.company] = (c[x.company] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n); }
+const SEN = [['C-Level / Sócio', /\b(ceo|cfo|cto|coo|cio|cmo|chief|founder|fundador|co-?founder|presidente|president|owner|s[óo]ci[oa]|partner)\b/i],
+  ['Diretoria / Head', /\b(diretor|diretora|director|vp|vice[- ]?president|head)\b/i], ['Gerência', /\b(gerente|manager|superintendente)\b/i],
+  ['Coordenação', /\b(coordenador|coordenadora|coordinator|lead|l[íi]der|supervisor|supervisora)\b/i],
+  ['Especialista / Sênior', /(especialista|specialist|s[êe]nior|\bsr\b|consultor|consultant|advogad|lawyer|engenheir|engineer|arquitet|architect|cientista|scientist)/i],
+  ['Analista / Pleno', /(analista|analyst|assistente|assistant|t[ée]cnic|associate|desenvolvedor|developer)/i],
+  ['Estágio / Trainee', /(estagi|intern|trainee|aprendiz|student|estudante)/i]];
+function seniority(){ const o = {}; M.connections.forEach(c => { const f = SEN.find(([, r]) => r.test(c.position)); const k = f ? f[0] : 'Outros'; o[k] = (o[k] || 0) + 1; }); return o; }
+
+function renderGrowth(range){
+  let C = M.connections.filter(c => c.d); if (!C.length) { mk('cGrowth', emptyCfg()); return; }
+  const yc = {}; C.forEach(c => { const yy = new Date(c.d).getFullYear(); yc[yy] = (yc[yy] || 0) + 1; });
+  const fy = Math.min(...Object.keys(yc).filter(k => yc[k] >= 3).map(Number)); if (isFinite(fy)) C = C.filter(c => new Date(c.d).getFullYear() >= fy);
+  const mm = {}; C.forEach(c => { const k = mkey(c.d); mm[k] = (mm[k] || 0) + 1; });
+  const ks = Object.keys(mm).sort(); const keys = []; let [y, m] = ks[0].split('-').map(Number); const [ey, em] = ks[ks.length - 1].split('-').map(Number);
+  while (y < ey || (y === ey && m <= em)) { keys.push(y + '-' + String(m).padStart(2, '0')); m++; if (m > 12) { m = 1; y++; } }
+  let cum = 0; const cumA = keys.map(k => cum += (mm[k] || 0)); const start = range ? Math.max(0, keys.length - range) : 0;
+  const K = keys.slice(start), N = K.map(k => mm[k] || 0), CU = cumA.slice(start);
+  const ctx = $('#cGrowth').getContext('2d');
+  mk('cGrowth', { data: { labels: K.map(mlabel), datasets: [
+    { type: 'line', label: 'Total acumulado', data: CU, yAxisID: 'y1', borderColor: '#00E5FF', borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5, tension: .35, fill: true, backgroundColor: grad(ctx, 'rgba(0,229,255,.22)', 'rgba(0,229,255,0)') },
+    { type: 'bar', label: 'Novas conexões', data: N, yAxisID: 'y', backgroundColor: grad(ctx, '#378FE9', 'rgba(10,102,194,.25)'), borderRadius: 4, maxBarThickness: 18 }] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top', align: 'end' } },
+      scales: { x: { ...noGrid, ticks: { maxTicksLimit: 12, maxRotation: 0 } }, y: { position: 'left', beginAtZero: true }, y1: { position: 'right', grid: { display: false }, beginAtZero: false } } } });
+}
+function emptyCfg(){ return { type: 'bar', data: { labels: [], datasets: [] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: 'sem dados', color: '#5B7290' } } } }; }
+function renderSenior(){
+  const o = seniority(); const order = [...SEN.map(s => s[0]), 'Outros'].filter(k => o[k]);
+  if (!order.length) { mk('cSenior', emptyCfg()); return; }
+  mk('cSenior', { type: 'doughnut', data: { labels: order, datasets: [{ data: order.map(k => o[k]), backgroundColor: PAL, borderColor: '#06111F', borderWidth: 3, hoverOffset: 10 }] },
+    options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 8 } } } } });
+}
+function renderTopCo(){ listBars($('#topCo'), topCompanies(10), { click: filterCompany }); }
+function renderRoles(){
+  const c = {}; M.connections.forEach(x => { const p = x.position.replace(/\s*[|@–-].*$/, '').trim(); if (p && p.length < 60) c[p] = (c[p] || 0) + 1; });
+  const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 10); if (!top.length) { mk('cRoles', emptyCfg()); return; }
+  const ctx = $('#cRoles').getContext('2d'); const g = ctx.createLinearGradient(0, 0, ctx.canvas.clientWidth || 500, 0); g.addColorStop(0, '#0A66C2'); g.addColorStop(1, '#00E5FF');
+  mk('cRoles', { type: 'bar', data: { labels: top.map(t => t[0].length > 30 ? t[0].slice(0, 29) + '…' : t[0]), datasets: [{ label: 'Conexões', data: top.map(t => t[1]), backgroundColor: g, borderRadius: 6, barThickness: 12 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }, y: { ...noGrid, ticks: { font: { size: 11 } } } } } });
+}
+function renderYears(){
+  const c = {}; M.connections.forEach(x => x.d && (c[new Date(x.d).getFullYear()] = (c[new Date(x.d).getFullYear()] || 0) + 1));
+  const ys = Object.keys(c).sort(); if (!ys.length) { mk('cYears', emptyCfg()); return; }
+  const max = Math.max(...ys.map(y => c[y]));
+  mk('cYears', { type: 'bar', data: { labels: ys, datasets: [{ label: 'Conexões', data: ys.map(y => c[y]), backgroundColor: ys.map(y => c[y] === max ? '#00E5FF' : 'rgba(55,143,233,.75)'), borderRadius: 6 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: noGrid, y: { beginAtZero: true } } } });
+}
+
+/* ---- constellation ---- */
+let CN = { nodes: [], raf: 0, hover: null };
+function initConstel(){
+  const cv = $('#constel'), ctx = cv.getContext('2d'); cancelAnimationFrame(CN.raf);
+  const top = topCompanies(24), max = top[0]?.[1] || 1;
+  CN.nodes = top.map(([name, n], i) => ({ name, n, ring: i < 6 ? 0 : i < 14 ? 1 : 2, a: (i * 2.399) % (Math.PI * 2), r: 5 + Math.sqrt(n / max) * 20,
+    sat: Array.from({ length: Math.min(10, Math.ceil(n / max * 10)) }, () => ({ a: Math.random() * 6.28, d: 1.4 + Math.random() * 1.2, s: .3 + Math.random() * .8 })) }));
+  let W, H, dpr;
+  const size = () => { dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); CN.size = size;
+  let t = 0;
+  const draw = () => {
+    t += REDUCED ? 0 : .0016; ctx.clearRect(0, 0, W, H); const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 30;
+    [.36, .66, .95].forEach((k, i) => { ctx.beginPath(); ctx.setLineDash([2, 6]); ctx.strokeStyle = 'rgba(112,181,249,' + (.16 - i * .03) + ')'; ctx.ellipse(cx, cy, R * k * (W > H ? 1.45 : 1), R * k, 0, 0, 7); ctx.stroke(); }); ctx.setLineDash([]);
+    CN.nodes.forEach((nd, i) => { const k = [.36, .66, .95][nd.ring], sp = [1, -.7, .5][nd.ring]; const ang = nd.a + t * sp;
+      nd.x = cx + Math.cos(ang) * R * k * (W > H ? 1.45 : 1); nd.y = cy + Math.sin(ang) * R * k; });
+    CN.nodes.forEach(nd => { const g = ctx.createLinearGradient(cx, cy, nd.x, nd.y); const hv = CN.hover === nd;
+      g.addColorStop(0, 'rgba(0,229,255,' + (hv ? .9 : .35) + ')'); g.addColorStop(1, 'rgba(10,102,194,' + (hv ? .8 : .08) + ')');
+      ctx.strokeStyle = g; ctx.lineWidth = hv ? 2 : 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nd.x, nd.y); ctx.stroke(); });
+    for (let i = 0; i < CN.nodes.length; i++) for (let j = i + 1; j < CN.nodes.length; j++) { const a = CN.nodes[i], b = CN.nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 110) { ctx.strokeStyle = 'rgba(112,181,249,' + (.12 * (1 - d / 110)) + ')'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
+    // packet travelling
+    CN.nodes.forEach((nd, i) => { const p = ((t * 60 + i * .37) % 1); const x = cx + (nd.x - cx) * p, y = cy + (nd.y - cy) * p; ctx.fillStyle = 'rgba(0,229,255,.8)'; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill(); });
+    CN.nodes.forEach(nd => { const hv = CN.hover === nd;
+      nd.sat.forEach(s => { const a = s.a + t * 8 * s.s; ctx.fillStyle = 'rgba(112,181,249,.55)'; ctx.beginPath(); ctx.arc(nd.x + Math.cos(a) * nd.r * s.d, nd.y + Math.sin(a) * nd.r * s.d, 1.2, 0, 7); ctx.fill(); });
+      const g = ctx.createRadialGradient(nd.x, nd.y, 0, nd.x, nd.y, nd.r * 2.4); g.addColorStop(0, hv ? 'rgba(0,229,255,.5)' : 'rgba(10,102,194,.45)'); g.addColorStop(1, 'rgba(10,102,194,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.r * 2.4, 0, 7); ctx.fill();
+      ctx.fillStyle = hv ? '#00E5FF' : '#0A66C2'; ctx.strokeStyle = hv ? '#fff' : '#70B5F9'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.r * (hv ? 1.15 : 1), 0, 7); ctx.fill(); ctx.stroke();
+      if (nd.r > 13 || hv) { ctx.fillStyle = '#E8F1FB'; ctx.font = (hv ? '600 ' : '500 ') + '11px Inter'; ctx.textAlign = 'center'; ctx.fillText(nd.name.length > 18 ? nd.name.slice(0, 17) + '…' : nd.name, nd.x, nd.y + nd.r + 14); } });
+    const pulse = 1 + Math.sin(t * 400) * .06; const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 60); g.addColorStop(0, 'rgba(0,229,255,.55)'); g.addColorStop(1, 'rgba(0,229,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 60, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 22 * pulse, 0, 7); ctx.fill(); ctx.fillStyle = '#004182'; ctx.font = '800 11px Orbitron'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('VOCÊ', cx, cy); ctx.textBaseline = 'alphabetic';
+    if (!CN.nodes.length) { ctx.fillStyle = '#5B7290'; ctx.font = '13px JetBrains Mono'; ctx.fillText('sem dados de empresas', cx, cy + 50); }
+    CN.raf = requestAnimationFrame(draw);
+  };
+  draw();
+  cv.onmousemove = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    CN.hover = CN.nodes.find(n => Math.hypot(n.x - x, n.y - y) < n.r + 4) || null; cv.style.cursor = CN.hover ? 'pointer' : 'crosshair';
+    if (CN.hover) showTip(`<b>${esc(CN.hover.name)}</b><br><span>${fmt(CN.hover.n)}</span> conexões · ${(CN.hover.n / M.connections.length * 100).toFixed(1)}%`, e.clientX, e.clientY); else hideTip(); };
+  cv.onmouseleave = () => { CN.hover = null; hideTip(); };
+  cv.onclick = () => CN.hover && filterCompany(CN.hover.name);
+}
+
+/* ---- career ---- */
+function renderCareer(){
+  const P = M.positions;
+  const first = P.length ? Math.min(...P.map(p => p.start || Infinity)) : null;
+  const tenure = P.filter(p => p.start).map(p => ((p.end || Date.now()) - p.start) / 31557600000);
+  $('#carStats').innerHTML = `<div class="mini"><b>${first && isFinite(first) ? ((Date.now() - first) / 31557600000).toFixed(1) : '—'}</b><small>anos de carreira</small></div>
+    <div class="mini"><b>${new Set(P.map(p => p.company)).size}</b><small>empresas</small></div><div class="mini"><b>${tenure.length ? (tenure.reduce((a, b) => a + b, 0) / tenure.length).toFixed(1) : '—'}</b><small>anos por cargo</small></div>`;
+  $('#timeline').innerHTML = P.length ? P.map(p => `<div class="tl-i ${p.end ? '' : 'now'}"><h4>${esc(p.title)}</h4><div class="co">${esc(p.company)}${p.loc ? ' <span style="color:var(--dim)">· ' + esc(p.loc) + '</span>' : ''}</div>
+    <div class="pe">${fmon(p.start)} — ${p.end ? fmon(p.end) : 'o momento'} · ${p.start ? dur(p.start, p.end) : ''}</div>${p.desc ? `<div class="de">${esc(p.desc)}</div>` : ''}</div>`).join('') : '<div class="empty">sem dados de cargos</div>';
+  $$('#timeline .tl-i').forEach(el => el.onclick = () => el.classList.toggle('open'));
+  $('#edu').innerHTML = M.education.length ? M.education.map(e => `<div class="tl-i"><h4>${esc(e.degree || e.school)}</h4><div class="co">${esc(e.degree ? e.school : '')}</div><div class="pe">${e.start ? new Date(e.start).getFullYear() : ''}${e.end ? ' — ' + new Date(e.end).getFullYear() : ''}</div></div>`).join('') : '<div class="empty">sem dados</div>';
+  $('#certTag').textContent = M.certs.length;
+  $('#certs').innerHTML = M.certs.length ? M.certs.slice(0, 8).map(c => `<div style="display:flex;gap:10px;align-items:center;font-size:13px"><span style="width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;background:rgba(231,163,62,.12);color:var(--gold);border:1px solid rgba(231,163,62,.3)">★</span><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</div><div style="color:var(--muted);font-size:12px">${esc(c.auth)}${c.d ? ' · ' + fmon(c.d) : ''}</div></div></div>`).join('') : '<div class="empty">sem certificações</div>';
+  $('#langs').innerHTML = M.langs.length ? M.langs.map(l => `<span>${esc(l.name)}${l.prof ? ' · <b style="color:var(--li3);font-weight:500">' + esc(l.prof.replace(/_/g, ' ').toLowerCase()) + '</b>' : ''}</span>`).join('') : '<span>sem dados</span>';
+}
+
+/* ---- skills ---- */
+function skillCounts(){ const c = {}; M.skills.forEach(s => c[s] = 0); M.endorse.forEach(e => e.s && (c[e.s] = (c[e.s] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
+function renderSkills(){
+  const sc = skillCounts(); $('#skTag').textContent = sc.length;
+  const draw = () => { const q = $('#skSearch').value.toLowerCase(); const f = sc.filter(s => s[0].toLowerCase().includes(q));
+    $('#skills').innerHTML = f.length ? f.map(([s, n]) => `<span class="sk" data-s="${esc(s)}" style="font-size:${12 + Math.min(5, Math.sqrt(n))}px">${esc(s)}${n ? `<i>${n}</i>` : ''}</span>`).join('') : '<div class="empty">nenhuma competência</div>';
+    $$('#skills .sk').forEach(el => el.onclick = () => { $$('#skills .sk').forEach(x => x.classList.remove('on')); el.classList.add('on');
+      const who = M.endorse.filter(e => e.s === el.dataset.s); $('#skDetail').innerHTML = who.length ? `<b style="color:#fff">${esc(el.dataset.s)}</b> — validada por ${who.slice(0, 12).map(w => esc(w.who)).join(', ')}${who.length > 12 ? ` e mais ${who.length - 12}` : ''}.` : `<b style="color:#fff">${esc(el.dataset.s)}</b> — ainda sem validações.`; }); };
+  $('#skSearch').oninput = draw; draw();
+  const top = sc.filter(s => s[1]).slice(0, 8);
+  $('#skChartTitle').textContent = top.length ? 'Top competências validadas' : 'Certificações por ano';
+  if (!top.length) {
+    const cy = {}; M.certs.forEach(c => c.d && (cy[new Date(c.d).getFullYear()] = (cy[new Date(c.d).getFullYear()] || 0) + 1));
+    const ys = Object.keys(cy).sort(); if (!ys.length) { mk('cSkills', emptyCfg()); return; }
+    const byY = y => M.certs.filter(c => c.d && new Date(c.d).getFullYear() == y).map(c => c.name);
+    mk('cSkills', { type: 'bar', data: { labels: ys, datasets: [{ label: 'Certificações', data: ys.map(y => cy[y]), backgroundColor: ys.map((y, i) => i === ys.length - 1 ? '#00E5FF' : 'rgba(55,143,233,.8)'), borderRadius: 8, maxBarThickness: 46 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: it => byY(it[0].label).map(n => '• ' + n) } } }, scales: { x: noGrid, y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+    return;
+  }
+  mk('cSkills', { type: 'radar', data: { labels: top.map(t => t[0].length > 22 ? t[0].slice(0, 21) + '…' : t[0]), datasets: [{ label: 'Validações', data: top.map(t => t[1]), borderColor: '#00E5FF', backgroundColor: 'rgba(0,229,255,.15)', pointBackgroundColor: '#00E5FF', borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { angleLines: { color: 'rgba(112,181,249,.12)' }, grid: { color: 'rgba(112,181,249,.12)' }, pointLabels: { color: '#cfe2f7', font: { size: 11 } }, ticks: { display: false }, beginAtZero: true } } } });
+}
+
+/* ---- activity ---- */
+function activityMap(){
+  const a = {}; const add = (t, n = 1) => { if (!t) return; const k = dkey(t); a[k] = (a[k] || 0) + n; };
+  M.shares.forEach(x => add(x.d, 3)); M.comments.forEach(x => add(x.d, 2)); M.reactions.forEach(x => add(x.d)); M.connections.forEach(x => add(x.d));
+  Object.entries(M.msgs.sentDays || {}).forEach(([k, v]) => a[k] = (a[k] || 0) + v); return a;
+}
+function renderHeatmap(year){
+  const A = activityMap(); const years = [...new Set(Object.keys(A).map(k => k.slice(0, 4)))].sort().slice(-5);
+  if (!years.length) { $('#hm').innerHTML = '<div class="empty" style="width:300px;height:auto">sem atividade</div>'; $('#hmSeg').innerHTML = ''; return; }
+  year = year || years[years.length - 1];
+  $('#hmSeg').innerHTML = years.map(y => `<button data-y="${y}" class="${y == year ? 'on' : ''}">${y}</button>`).join('');
+  $$('#hmSeg button').forEach(b => b.onclick = () => renderHeatmap(b.dataset.y));
+  const start = new Date(+year, 0, 1); start.setDate(start.getDate() - start.getDay()); const end = new Date(+year, 11, 31);
+  const vals = Object.entries(A).filter(([k]) => k.startsWith(year)).map(e => e[1]).sort((a, b) => a - b);
+  const q = p => vals[Math.floor(vals.length * p)] || 1; const [q1, q2, q3] = [q(.4), q(.7), q(.9)];
+  let html = '', tot = 0;
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const k = dkey(d.getTime()), v = d.getFullYear() == year ? (A[k] || 0) : -1; if (v > 0) tot += v;
+    const l = v <= 0 ? '' : v <= q1 ? 'l1' : v <= q2 ? 'l2' : v <= q3 ? 'l3' : 'l4';
+    html += `<div class="${l}" ${v < 0 ? 'style="visibility:hidden"' : `data-k="${k}" data-v="${v}"`}></div>`;
+  }
+  const hm = $('#hm'); hm.innerHTML = html; $('#hmTotal').textContent = fmt(tot) + ' interações em ' + year;
+  hm.onmousemove = e => { const c = e.target.closest('[data-k]'); if (!c) return hideTip(); const d = new Date(c.dataset.k + 'T12:00');
+    showTip(`<b>${d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</b><br><span>${c.dataset.v}</span> interações`, e.clientX, e.clientY); };
+  hm.onmouseleave = hideTip;
+}
+function renderContent(){
+  const keys = []; const now = new Date(); for (let i = 23; i >= 0; i--) keys.push(mkey(new Date(now.getFullYear(), now.getMonth() - i, 1).getTime()));
+  const cnt = arr => { const c = {}; arr.forEach(x => x.d && (c[mkey(x.d)] = (c[mkey(x.d)] || 0) + 1)); return keys.map(k => c[k] || 0); };
+  const any = M.shares.length + M.comments.length + M.reactions.length;
+  if (!any) mk('cContent', emptyCfg()); else
+  mk('cContent', { type: 'bar', data: { labels: keys.map(mlabel), datasets: [
+    { label: 'Reações', data: cnt(M.reactions), backgroundColor: 'rgba(10,102,194,.85)', borderRadius: 3, stack: 's' },
+    { label: 'Comentários', data: cnt(M.comments), backgroundColor: '#70B5F9', borderRadius: 3, stack: 's' },
+    { type: 'line', label: 'Publicações', data: cnt(M.shares), borderColor: '#00E5FF', backgroundColor: '#00E5FF', yAxisID: 'y1', tension: .35, pointRadius: 3, borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top', align: 'end' } },
+      scales: { x: { ...noGrid, stacked: true, ticks: { maxRotation: 0, maxTicksLimit: 12 } }, y: { stacked: true, beginAtZero: true }, y1: { position: 'right', grid: { display: false }, beginAtZero: true } } } });
+  const RN = { LIKE: 'Gostei', PRAISE: 'Parabéns', EMPATHY: 'Amei', INTEREST: 'Genial', APPRECIATION: 'Apoio', ENTERTAINMENT: 'Engraçado', MAYBE: 'Curioso' };
+  const rc = {}; M.reactions.forEach(r => rc[r.t] = (rc[r.t] || 0) + 1); const rk = Object.keys(rc).sort((a, b) => rc[b] - rc[a]);
+  if (!rk.length) mk('cReact', emptyCfg()); else
+  mk('cReact', { type: 'polarArea', data: { labels: rk.map(k => RN[k] || k), datasets: [{ data: rk.map(k => rc[k]), backgroundColor: PAL.map(c => c + 'CC'), borderColor: '#06111F', borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }, scales: { r: { ticks: { display: false }, grid: { color: 'rgba(112,181,249,.1)' } } } } });
+  const posts = [...M.shares].sort((a, b) => b.d - a.d).slice(0, 5);
+  $('#posts').innerHTML = posts.length ? posts.map(p => `<div style="padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.18)"><div style="font:500 11px var(--mono);color:var(--li3);margin-bottom:4px">${fdate(p.d)}</div><div style="font-size:13px;line-height:1.5;color:#d4e3f3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.text.replace(/<[^>]+>/g, '') || '(publicação sem texto)')}</div>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener" style="font-size:12px">ver publicação ↗</a>` : ''}</div>`).join('') : '<div class="empty">nenhuma publicação</div>';
+}
+function renderRadar(){
+  const ch = (el, arr) => $(el).innerHTML = arr.length ? arr.map(x => `<span>${x}</span>`).join('') : '<span>sem dados</span>';
+  ch('#follows', M.follows.slice(0, 14).map(f => esc(f.o)));
+  ch('#searches', M.searches.slice(0, 14).map(s => esc(s.q)));
+  ch('#learning', M.learning.slice(0, 12).map(l => (l.done ? '✓ ' : '◌ ') + esc(l.t)));
+}
+
+/* ---- messages ---- */
+function renderMsgs(){
+  const S = M.msgs;
+  $('#msgStats').innerHTML = [['Mensagens', S.total], ['Conversas', S.convs], ['Enviadas', S.sent], ['Recebidas', S.recv]].map(([l, v]) => `<div class="mini"><b data-n="${v}">0</b><small>${l}</small></div>`).join('');
+  $$('#msgStats b').forEach(b => countUp(b, +b.dataset.n));
+  if (M.inv.in + M.inv.out) mk('cInv', { type: 'doughnut', data: { labels: ['Convites recebidos', 'Convites enviados'], datasets: [{ data: [M.inv.in, M.inv.out], backgroundColor: ['#0A66C2', '#00E5FF'], borderColor: '#06111F', borderWidth: 3 }] },
+    options: { maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } } }); else mk('cInv', emptyCfg());
+  if (!S.total) { ['cHour', 'cWd', 'cMsgM'].forEach(id => mk(id, emptyCfg())); listBars($('#topMsg'), []); return; }
+  const mx = Math.max(...S.byHour);
+  mk('cHour', { type: 'bar', data: { labels: S.byHour.map((_, h) => h + 'h'), datasets: [{ label: 'Mensagens', data: S.byHour, backgroundColor: S.byHour.map(v => `rgba(${v === mx ? '0,229,255' : '55,143,233'},${.3 + .7 * v / mx})`), borderRadius: 4 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ...noGrid, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { beginAtZero: true } } } });
+  mk('cWd', { type: 'radar', data: { labels: DIAS, datasets: [{ label: 'Mensagens', data: S.byWd, borderColor: '#70B5F9', backgroundColor: 'rgba(10,102,194,.3)', pointBackgroundColor: '#00E5FF', borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { angleLines: { color: 'rgba(112,181,249,.12)' }, grid: { color: 'rgba(112,181,249,.12)' }, pointLabels: { color: '#cfe2f7' }, ticks: { display: false }, beginAtZero: true } } } });
+  const ks = Object.keys(S.byMonth).sort().slice(-36); const ctx = $('#cMsgM').getContext('2d');
+  mk('cMsgM', { type: 'line', data: { labels: ks.map(mlabel), datasets: [{ label: 'Mensagens', data: ks.map(k => S.byMonth[k]), borderColor: '#378FE9', backgroundColor: grad(ctx, 'rgba(55,143,233,.35)', 'rgba(55,143,233,0)'), fill: true, tension: .35, pointRadius: 0, pointHoverRadius: 5, borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, interaction: { mode: 'index', intersect: false }, scales: { x: { ...noGrid, ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { beginAtZero: true } } } });
+  listBars($('#topMsg'), S.top.slice(0, 8), { suffix: ' msgs' });
+}
+
+/* ---- table ---- */
+const tbl = { page: 0, per: 20, sort: 'd', dir: -1, co: null };
+function rows(){
+  const q = $('#q').value.trim().toLowerCase();
+  return M.connections.filter(c => (!tbl.co || c.company === tbl.co) && (!q || (c.n + ' ' + c.position + ' ' + c.company).toLowerCase().includes(q)))
+    .sort((a, b) => { const x = a[tbl.sort] ?? '', y = b[tbl.sort] ?? ''; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR')) * tbl.dir; });
+}
+function renderTable(){
+  const R = rows(), pages = Math.max(1, Math.ceil(R.length / tbl.per)); tbl.page = Math.min(tbl.page, pages - 1);
+  const slice = R.slice(tbl.page * tbl.per, (tbl.page + 1) * tbl.per);
+  $('#tb').innerHTML = slice.length ? slice.map(c => { const h = hue(c.n);
+    return `<tr><td><div class="pp"><span class="av" style="background:linear-gradient(135deg,hsl(${h} 70% 45%),hsl(${(h + 40) % 360} 70% 30%))">${esc(initials(c.n))}</span>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--text)">${esc(c.n)}</a>` : esc(c.n)}</div></td>
+    <td class="mut">${esc(c.position) || '—'}</td><td>${c.company ? `<span class="co" data-c="${esc(c.company)}">${esc(c.company)}</span>` : '<span class="mut">—</span>'}</td><td class="mut" style="font-family:var(--mono);font-size:12px;white-space:nowrap">${fdate(c.d)}</td></tr>`; }).join('')
+    : '<tr><td colspan="4"><div class="empty">nenhuma conexão encontrada</div></td></tr>';
+  $$('#tb .co').forEach(el => el.onclick = () => filterCompany(el.dataset.c, false));
+  $('#pgInfo').textContent = `${fmt(R.length)} conexões · página ${tbl.page + 1} de ${pages}`;
+  $('#pgPrev').disabled = tbl.page === 0; $('#pgNext').disabled = tbl.page >= pages - 1;
+  $('#filt').style.display = tbl.co ? 'inline-flex' : 'none'; $('#filtTxt').textContent = tbl.co || '';
+  $$('.tbl th').forEach(th => th.textContent = th.textContent.replace(/ [↑↓]$/, '') + (th.dataset.k === tbl.sort ? (tbl.dir > 0 ? ' ↑' : ' ↓') : ''));
+}
+function filterCompany(c, scroll = true){ tbl.co = c; tbl.page = 0; renderTable(); if (scroll) $('#conexoes').scrollIntoView({ behavior: 'smooth' }); toast('Filtrando conexões: ' + c); }
+
+/* ======================= INTERACTIONS ======================= */
+function bindCards(){
+  $$('.card').forEach(c => { if (c._b) return; c._b = 1;
+    c.addEventListener('mousemove', e => { const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      c.style.setProperty('--mx', x + 'px'); c.style.setProperty('--my', y + 'px');
+      if (c.classList.contains('kpi') && !REDUCED) { c.style.setProperty('--ry', ((x / r.width - .5) * 10) + 'deg'); c.style.setProperty('--rx', (-(y / r.height - .5) * 10) + 'deg'); } });
+    c.addEventListener('mouseleave', () => { c.style.setProperty('--rx', '0'); c.style.setProperty('--ry', '0'); }); });
+}
+let revObs;
+function observeReveal(){
+  revObs = revObs || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revObs.unobserve(e.target); } }), { threshold: .08 });
+  $$('.reveal:not(.in)').forEach(el => revObs.observe(el));
+}
+function wire(){
+  $('#btnImport').onclick = () => $('#modal').classList.add('show');
+  $('#btnHelp').onclick = () => $('#modal').classList.add('show');
+  $('#modalX').onclick = () => $('#modal').classList.remove('show');
+  $('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').classList.remove('show'); };
+  $('#drop').onclick = () => $('#file').click();
+  $('#file').onchange = e => { if (e.target.files.length) importFiles([...e.target.files]); e.target.value = ''; };
+  $('#btnReset').onclick = () => { if (!confirm('Remover os dados importados deste navegador e voltar ao modo demonstração?')) return; try { localStorage.removeItem(STORE); } catch (e) {} M = demo(); renderAll(); toast('Dados removidos'); };
+  let dc = 0; const cover = $('#dragcover');
+  addEventListener('dragenter', e => { e.preventDefault(); dc++; cover.style.display = 'flex'; });
+  addEventListener('dragleave', e => { dc--; if (dc <= 0) { dc = 0; cover.style.display = 'none'; } });
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => { e.preventDefault(); dc = 0; cover.style.display = 'none'; if (e.dataTransfer.files.length) importFiles([...e.dataTransfer.files]); });
+  $$('#growSeg button').forEach(b => b.onclick = () => { $$('#growSeg button').forEach(x => x.classList.remove('on')); b.classList.add('on'); renderGrowth(+b.dataset.r); });
+  let qt; $('#q').oninput = () => { clearTimeout(qt); qt = setTimeout(() => { tbl.page = 0; renderTable(); }, 150); };
+  $('#filtX').onclick = () => { tbl.co = null; renderTable(); };
+  $('#pgPrev').onclick = () => { tbl.page--; renderTable(); }; $('#pgNext').onclick = () => { tbl.page++; renderTable(); };
+  $$('.tbl th').forEach(th => th.onclick = () => { const k = th.dataset.k; tbl.dir = tbl.sort === k ? -tbl.dir : (k === 'd' ? -1 : 1); tbl.sort = k; renderTable(); });
+  $('#btnCsv').onclick = () => { const R = rows(); const csv = 'Nome,Cargo,Empresa,Conectado em\n' + R.map(c => [c.n, c.position, c.company, c.d ? dkey(c.d) : ''].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'conexoes' + (tbl.co ? '-' + tbl.co : '') + '.csv'; a.click(); };
+  // rail active state
+  const links = $$('.rail a');
+  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+  $$('main section').forEach(s => so.observe(s));
+  const clk = () => $('#clock').textContent = new Date().toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }).toUpperCase();
+  clk(); setInterval(clk, 1000);
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { CN.size && CN.size(); }, 150); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').classList.remove('show'); if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#q').focus(); $('#conexoes').scrollIntoView({ behavior: 'smooth' }); } });
+}
+
+/* ======================= BACKGROUND FX ======================= */
+function bgfx(){
+  if (REDUCED) return; const cv = $('#bgfx'), ctx = cv.getContext('2d'); let W, H; const mouse = { x: -999, y: -999 };
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; }; size(); addEventListener('resize', size);
+  addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  const P = Array.from({ length: Math.min(80, Math.floor(innerWidth / 18)) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3 }));
+  const loop = () => { if (!document.hidden) { ctx.clearRect(0, 0, W, H);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+      const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y); if (dm < 160) { p.x += (mouse.x - p.x) * .004; p.y += (mouse.y - p.y) * .004; }
+      ctx.fillStyle = 'rgba(112,181,249,.5)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.3, 0, 7); ctx.fill(); });
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const d = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y);
+      if (d < 130) { ctx.strokeStyle = 'rgba(55,143,233,' + (.14 * (1 - d / 130)) + ')'; ctx.beginPath(); ctx.moveTo(P[i].x, P[i].y); ctx.lineTo(P[j].x, P[j].y); ctx.stroke(); } }
+    P.forEach(p => { const d = Math.hypot(p.x - mouse.x, p.y - mouse.y); if (d < 160) { ctx.strokeStyle = 'rgba(0,229,255,' + (.25 * (1 - d / 160)) + ')'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); } }); }
+    requestAnimationFrame(loop); };
+  loop();
+}
+
+/* ======================= BOOT ======================= */
+wire(); bgfx();
+const DEF = { connections: [], positions: [], education: [], skills: [], endorse: [], certs: [], langs: [], recs: [], recsGiven: 0, shares: [], comments: [], reactions: [], follows: [], searches: [], learning: [],
+  msgs: { total: 0, sent: 0, recv: 0, convs: 0, byHour: Array(24).fill(0), byWd: Array(7).fill(0), byMonth: {}, top: [], sentDays: {} }, inv: { in: 0, out: 0, byMonth: {} } };
+const LD = window.LINKEDIN_DATA ? Object.assign({}, DEF, window.LINKEDIN_DATA, { demo: false }) : null;
+const stored = load();
+M = (stored && (!LD || (stored.at || 0) >= (LD.at || 0))) ? stored : (LD || stored || demo());
+renderAll(); observeReveal();
+setTimeout(() => $$('.reveal').forEach(el => el.classList.add('in')), 4000);
+if (M.demo) setTimeout(() => toast('Modo demonstração — clique em “Importar dados” para carregar o seu LinkedIn'), 1200);
+})();
+</script>
+</body>
+</html>
