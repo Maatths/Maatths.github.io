@@ -154,11 +154,11 @@
 
   /* Atuação */
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
-  .filter {
+  .filter, .gfilter {
     background: var(--card); border: 1px solid var(--border); color: var(--muted);
     padding: 8px 16px; border-radius: 999px; font-size: 14px; cursor: pointer; font-family: inherit;
   }
-  .filter.active, .filter:hover { color: var(--text); border-color: var(--accent); }
+  .filter.active, .filter:hover, .gfilter.active, .gfilter:hover { color: var(--text); border-color: var(--accent); }
   .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
   .project {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -185,15 +185,19 @@
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
   .shot { margin: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, border-color .2s; }
   .shot:hover { transform: translateY(-4px); border-color: var(--accent); }
-  .shot button { all: unset; cursor: zoom-in; display: block; background: #0b0f17; aspect-ratio: 16 / 9; overflow: hidden; }
+  .shot button { all: unset; cursor: zoom-in; display: grid; place-items: center; box-sizing: border-box; padding: 12px; background: radial-gradient(120% 90% at 50% 0%, #121a28, #0b0f17); aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
   .shot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .shot img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .3s; }
+  .shot:hover img { transform: scale(1.03); }
+  .shot.hide { display: none; }
+  .shot .gtag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .lightbox .lb-count { font-size: 13px; color: var(--muted); align-self: center; padding: 0 4px; font-variant-numeric: tabular-nums; }
   .shot figcaption { padding: 14px 16px 16px; }
   .shot figcaption b { display: block; font-size: 15px; margin-bottom: 4px; }
   .shot figcaption span { color: var(--muted); font-size: 14px; }
   .lightbox { border: 0; padding: 0; background: transparent; max-width: min(1200px, 94vw); width: 100%; }
   .lightbox::backdrop { background: rgba(5, 8, 14, .88); }
-  .lightbox img { width: 100%; height: auto; max-height: 78vh; object-fit: contain; border-radius: 10px; background: #fff; display: block; }
+  .lightbox img { width: 100%; height: auto; max-height: 78vh; object-fit: contain; border-radius: 10px; background: #0b0f17; display: block; }
   .lightbox .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--text); }
   .lightbox .lb-cap b { display: block; }
   .lightbox .lb-cap span { color: var(--muted); font-size: 14px; }
@@ -582,66 +586,72 @@
   <section id="galeria">
     <div class="wrap">
       <div class="sec-title reveal"><span class="mono">04 · galeria</span><h2>Galeria de dashboards</h2></div>
+      <div class="filters reveal" role="group" aria-label="Filtrar galeria">
+        <button class="gfilter active" data-g="all">Todos <small>(15)</small></button>
+        <button class="gfilter" data-g="corp">Dashboards corporativos <small>(10)</small></button>
+        <button class="gfilter" data-g="pessoal">Projetos pessoais <small>(3)</small></button>
+        <button class="gfilter" data-g="conteudo">Conteúdo <small>(2)</small></button>
+      </div>
       <div class="gallery">
-        <figure class="shot reveal">
-          <button type="button" aria-label="Ampliar Organizador de Spotify por gênero"><img src="imagens/galeria/13-spotify-por-genero.png" alt="Gráfico de barras com a quantidade de músicas em cada playlist por gênero depois da organização" loading="lazy"></button>
-          <figcaption><b>Organizador de Spotify: resultado</b><span>Músicas por playlist depois da organização: 6.920 faixas únicas separadas por gênero com agentes de IA.</span></figcaption>
-        </figure>
-        <figure class="shot reveal">
-          <button type="button" aria-label="Ampliar Benchmark do Organizador de Spotify"><img src="imagens/galeria/14-spotify-benchmark.png" alt="Tabela comparando ferramentas prontas de organização do Spotify com este projeto" loading="lazy"></button>
-          <figcaption><b>Organizador de Spotify: benchmark</b><span>Ferramentas prontas comparadas com a solução própria em escala, gênero, duplicadas, pastas, backup e custo.</span></figcaption>
-        </figure>
-        <figure class="shot reveal">
-          <button type="button" aria-label="Ampliar Painel analítico do LinkedIn"><img src="imagens/galeria/11-painel-linkedin.png" alt="Painel analítico do LinkedIn com perfil, indicadores, insights e crescimento da rede" loading="lazy"></button>
-          <figcaption><b>Painel analítico do LinkedIn</b><span>Perfil, indicadores, insights automáticos, crescimento da rede e senioridade, com atualização semanal automática.</span></figcaption>
-        </figure>
-        <figure class="shot reveal">
-          <button type="button" aria-label="Ampliar Carrossel Meu agente de IA sabe parar"><img src="imagens/galeria/15-carrossel-agente-ia.png" alt="Sete slides do carrossel sobre os limites do agente de IA que atualiza o painel do LinkedIn" loading="lazy"></button>
-          <figcaption><b>Carrossel: meu agente de IA sabe parar</b><span>Bastidor da automação em 7 slides interativos: o que o agente faz, o que ele não faz e por que ele para diante de login ou captcha.</span></figcaption>
-        </figure>
-        <figure class="shot reveal">
-          <button type="button" aria-label="Ampliar Meu LinkedIn em dados"><img src="imagens/galeria/12-linkedin-em-dados.png" alt="Infográfico Meu LinkedIn em dados com conexões por ano, empresas e impressões" loading="lazy"></button>
-          <figcaption><b>Meu LinkedIn em dados</b><span>Infográfico gerado a partir do painel: conexões por ano, empresas mais presentes e o efeito de parar de publicar.</span></figcaption>
-        </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar Dashboard Diretoria"><img src="imagens/galeria/01-dashboard-diretoria.png" alt="Dashboard Diretoria com estratégias e projetos por diretoria, status e prioridade" loading="lazy"></button>
-          <figcaption><b>Dashboard Diretoria</b><span>Portfólio de estratégias e projetos por diretoria, com status, substatus, prioridade, escopo e impacto.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>Dashboard Diretoria</b><span>Portfólio de estratégias e projetos por diretoria, com status, substatus, prioridade, escopo e impacto.</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar Trilha Única"><img src="imagens/galeria/02-trilha-unica-resumo.png" alt="Painel Trilha Única com ações, visitas, oportunidades e receita" loading="lazy"></button>
-          <figcaption><b>Trilha Única | Resumo</b><span>Funil de ações comerciais: visitas, oportunidades, conversão por etapa e receita recorrente e one shot.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>Trilha Única | Resumo</b><span>Funil de ações comerciais: visitas, oportunidades, conversão por etapa e receita recorrente e one shot.</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar Churn Voz"><img src="imagens/galeria/03-churn-voz.png" alt="Painel de churn de voz com faturamento das baixas por mês" loading="lazy"></button>
-          <figcaption><b>Churn | Voz</b><span>Churn e faturamento das baixas mês a mês, com participação por segmento e filtros por gerência e tipo de movimento.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>Churn | Voz</b><span>Churn e faturamento das baixas mês a mês, com participação por segmento e filtros por gerência e tipo de movimento.</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar Vendas de Licenças"><img src="imagens/galeria/04-vendas-licencas.png" alt="Painel de vendas com pedidos, licenças, receita, produtos e provedores" loading="lazy"></button>
-          <figcaption><b>Vendas de Licenças</b><span>Pedidos, licenças, receita e ticket médio por ano, produto, provedor e canal (presencial e online).</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>Vendas de Licenças</b><span>Pedidos, licenças, receita e ticket médio por ano, produto, provedor e canal (presencial e online).</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar SLA de Atendimento"><img src="imagens/galeria/05-sla-atendimento.png" alt="Painel de SLA de atendimento e quality assurance por sistema e torre" loading="lazy"></button>
-          <figcaption><b>SLA de Atendimento</b><span>SLA e quality assurance, demandas por tipo de ação e tempo de atendimento por sistema e por torre.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>SLA de Atendimento</b><span>SLA e quality assurance, demandas por tipo de ação e tempo de atendimento por sistema e por torre.</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar Vivo One MKT Hub"><img src="imagens/galeria/06-vivo-one-mkt-hub.png" alt="Painel MKT Hub com visão de faturamento e linhas por cliente" loading="lazy"></button>
-          <figcaption><b>Vivo One | MKT Hub</b><span>Visão por cliente: faturamento médio, ticket, valor recomendado, aging e quantidade de linhas.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>Vivo One | MKT Hub</b><span>Visão por cliente: faturamento médio, ticket, valor recomendado, aging e quantidade de linhas.</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar Distribuição de Valor"><img src="imagens/galeria/07-distribuicao-valor.png" alt="Painel de distribuição de clientes por faixa de valor" loading="lazy"></button>
-          <figcaption><b>Distribuição de Valor</b><span>Clientes por faixa de valor, com filtros por plano, segmento, subsídio e faixa de linhas.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>Distribuição de Valor</b><span>Clientes por faixa de valor, com filtros por plano, segmento, subsídio e faixa de linhas.</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar Requisições e Incidentes"><img src="imagens/galeria/08-requisicoes-incidentes.png" alt="Painel de volumetria de requisições e incidentes" loading="lazy"></button>
-          <figcaption><b>Requisições e Incidentes</b><span>Volumetria diária e mensal de requisições, tempo médio de reparo, estados e principais motivos.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>Requisições e Incidentes</b><span>Volumetria diária e mensal de requisições, tempo médio de reparo, estados e principais motivos.</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar KPIs de Processos"><img src="imagens/galeria/09-kpis-processos.png" alt="Painel de KPIs de processos testados e incidentes" loading="lazy"></button>
-          <figcaption><b>KPIs de Processos</b><span>Processos testados e processos com incidentes, por mês e por tipo.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>KPIs de Processos</b><span>Processos testados e processos com incidentes, por mês e por tipo.</span></figcaption>
         </figure>
-        <figure class="shot reveal">
+        <figure class="shot reveal" data-g="corp">
           <button type="button" aria-label="Ampliar capa Vivo One"><img src="imagens/galeria/10-vivo-one-capa.png" alt="Capa do relatório Vivo One Acompanhamento Comercial" loading="lazy"></button>
-          <figcaption><b>Vivo One | Acompanhamento Comercial</b><span>Capa e navegação do relatório: funil contra meta e resumo das ações da trilha.</span></figcaption>
+          <figcaption><span class="gtag">Dashboard corporativo</span><b>Vivo One | Acompanhamento Comercial</b><span>Capa e navegação do relatório: funil contra meta e resumo das ações da trilha.</span></figcaption>
+        </figure>
+        <figure class="shot reveal" data-g="pessoal">
+          <button type="button" aria-label="Ampliar Painel analítico do LinkedIn"><img src="imagens/galeria/11-painel-linkedin.png" alt="Painel analítico do LinkedIn com perfil, indicadores, insights e crescimento da rede" loading="lazy"></button>
+          <figcaption><span class="gtag">Projeto pessoal</span><b>Painel analítico do LinkedIn</b><span>Perfil, indicadores, insights automáticos, crescimento da rede e senioridade, com atualização semanal automática.</span></figcaption>
+        </figure>
+        <figure class="shot reveal" data-g="pessoal">
+          <button type="button" aria-label="Ampliar Organizador de Spotify por gênero"><img src="imagens/galeria/13-spotify-por-genero.png" alt="Gráfico de barras com a quantidade de músicas em cada playlist por gênero depois da organização" loading="lazy"></button>
+          <figcaption><span class="gtag">Projeto pessoal</span><b>Organizador de Spotify: resultado</b><span>Músicas por playlist depois da organização: 6.920 faixas únicas separadas por gênero com agentes de IA.</span></figcaption>
+        </figure>
+        <figure class="shot reveal" data-g="pessoal">
+          <button type="button" aria-label="Ampliar Benchmark do Organizador de Spotify"><img src="imagens/galeria/14-spotify-benchmark.png" alt="Tabela comparando ferramentas prontas de organização do Spotify com este projeto" loading="lazy"></button>
+          <figcaption><span class="gtag">Projeto pessoal</span><b>Organizador de Spotify: benchmark</b><span>Ferramentas prontas comparadas com a solução própria em escala, gênero, duplicadas, pastas, backup e custo.</span></figcaption>
+        </figure>
+        <figure class="shot reveal" data-g="conteudo">
+          <button type="button" aria-label="Ampliar Meu LinkedIn em dados"><img src="imagens/galeria/12-linkedin-em-dados.png" alt="Infográfico Meu LinkedIn em dados com conexões por ano, empresas e impressões" loading="lazy"></button>
+          <figcaption><span class="gtag">Conteúdo</span><b>Meu LinkedIn em dados</b><span>Infográfico gerado a partir do painel: conexões por ano, empresas mais presentes e o efeito de parar de publicar.</span></figcaption>
+        </figure>
+        <figure class="shot reveal" data-g="conteudo">
+          <button type="button" aria-label="Ampliar Carrossel Meu agente de IA sabe parar"><img src="imagens/galeria/15-carrossel-agente-ia.png" alt="Sete slides do carrossel sobre os limites do agente de IA que atualiza o painel do LinkedIn" loading="lazy"></button>
+          <figcaption><span class="gtag">Conteúdo</span><b>Carrossel: meu agente de IA sabe parar</b><span>Bastidor da automação em 7 slides interativos: o que o agente faz, o que ele não faz e por que ele para diante de login ou captcha.</span></figcaption>
         </figure>
       </div>
     </div>
@@ -652,6 +662,7 @@
     <div class="lb-bar">
       <div class="lb-cap" id="lbCap"></div>
       <div class="lb-btns">
+        <span class="lb-count" id="lbCount"></span>
         <button type="button" id="lbPrev" aria-label="Imagem anterior">←</button>
         <button type="button" id="lbNext" aria-label="Próxima imagem">→</button>
         <button type="button" id="lbClose" aria-label="Fechar">✕</button>
@@ -834,24 +845,39 @@
   }, { threshold: 0.15 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  // Galeria: ampliar imagem (Esc fecha, setas navegam)
+  // Galeria: ampliar imagem (Esc fecha, setas navegam entre as imagens do filtro ativo)
   const shots = [...document.querySelectorAll('.shot')];
   const lb = document.getElementById('lightbox');
   let atual = 0;
+  const visiveis = () => shots.filter(s => !s.classList.contains('hide'));
   function abrir(i) {
-    atual = (i + shots.length) % shots.length;
-    const img = shots[atual].querySelector('img'), cap = shots[atual].querySelector('figcaption');
+    const v = visiveis();
+    atual = (i + v.length) % v.length;
+    const img = v[atual].querySelector('img'), cap = v[atual].querySelector('figcaption');
     document.getElementById('lbImg').src = img.src;
     document.getElementById('lbImg').alt = img.alt;
     document.getElementById('lbCap').innerHTML = cap.innerHTML;
+    document.getElementById('lbCount').textContent = (atual + 1) + ' / ' + v.length;
     if (!lb.open) lb.showModal();
   }
-  shots.forEach((s, i) => s.querySelector('button').addEventListener('click', () => abrir(i)));
+  shots.forEach(s => s.querySelector('button').addEventListener('click', () => abrir(visiveis().indexOf(s))));
   document.getElementById('lbPrev').addEventListener('click', () => abrir(atual - 1));
   document.getElementById('lbNext').addEventListener('click', () => abrir(atual + 1));
   document.getElementById('lbClose').addEventListener('click', () => lb.close());
   lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') abrir(atual - 1); if (e.key === 'ArrowRight') abrir(atual + 1); });
+
+  // Filtro da galeria
+  document.querySelectorAll('.gfilter').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.gfilter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const g = btn.dataset.g;
+    shots.forEach(s => {
+      const show = g === 'all' || s.dataset.g === g;
+      s.classList.toggle('hide', !show);
+      if (show) s.classList.add('show');
+    });
+  }));
 
   // Filtro da seção de projetos
   document.querySelectorAll('.filter').forEach(btn => btn.addEventListener('click', () => {
