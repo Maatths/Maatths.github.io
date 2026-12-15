@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu agente de IA tem uma regra: saber parar · Matheus Oliveira</title>
+<meta name="description" content="Carrossel interativo: o bastidor de uma automação real com agente de IA e os limites que ela respeita.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--li:#0A66C2;--li2:#378FE9;--li3:#70B5F9;--cy:#00E5FF;--pk:#F06BA8;--tx:#E8F1FB;--mu:#8CA3BF;--bg:#03070D}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:Inter,sans-serif;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,rgba(10,102,194,.25),transparent 60%),var(--bg)}
+a{color:inherit}
+
+/* topo */
+.top{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:20}
+.top .back{font:600 14px 'JetBrains Mono';color:var(--li3);text-decoration:none;opacity:.85}
+.top .back:hover{opacity:1}
+.tools{display:flex;gap:8px}
+.btn{height:38px;min-width:38px;padding:0 14px;border-radius:12px;border:1px solid rgba(112,181,249,.28);background:rgba(10,24,42,.75);color:var(--tx);font:600 13px Inter;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:.2s}
+.btn:hover{border-color:var(--cy);box-shadow:0 0 18px rgba(0,229,255,.25)}
+.btn.on{background:var(--cy);color:#03070D;border-color:var(--cy)}
+.btn svg{width:16px;height:16px}
+
+/* palco */
+.stage{position:fixed;inset:64px 0 86px}
+.viewport{width:1080px;height:1350px;position:absolute;left:50%;top:50%;transform-origin:center center;transform:translate(-50%,-50%);border-radius:34px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(112,181,249,.18);touch-action:pan-y}
+.track{display:flex;height:100%;transition:transform .7s cubic-bezier(.65,0,.25,1)}
+.s{flex:0 0 1080px;height:1350px;position:relative;overflow:hidden;
+  background:radial-gradient(900px 650px at 88% -6%,rgba(10,102,194,.48),transparent 60%),radial-gradient(700px 520px at -12% 108%,rgba(0,229,255,.13),transparent 60%),linear-gradient(160deg,#03070D,#06111F)}
+.s::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(112,181,249,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(112,181,249,.05) 1px,transparent 1px);background-size:48px 48px;animation:grid 30s linear infinite}
+@keyframes grid{to{background-position:48px 48px,48px 48px}}
+.in{position:absolute;inset:0;padding:90px 84px 210px;display:flex;flex-direction:column;justify-content:center}
+.tag{font:600 22px 'JetBrains Mono';color:var(--li3);letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:88px;font-weight:800;line-height:1.06;letter-spacing:-.025em;margin-top:22px}
+h2{font-size:74px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:22px}
+.g{background:linear-gradient(90deg,var(--li3),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{font-size:38px;line-height:1.4;color:#b9cbe0;margin-top:34px;max-width:880px}
+.foot{position:absolute;left:84px;right:84px;bottom:64px;display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid rgba(112,181,249,.18);padding-top:26px}
+.who{font-size:26px;font-weight:700}.who small{display:block;font-size:20px;font-weight:500;color:var(--mu);margin-top:3px}
+.pg{font:600 22px 'JetBrains Mono';color:#5B7290}
+.swipe{font:700 26px 'JetBrains Mono';color:var(--cy);animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(10px)}}
+.card{background:rgba(10,24,42,.72);border:1.5px solid rgba(112,181,249,.22);border-radius:28px}
+
+/* animação de entrada genérica */
+.a{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.s.act .a{opacity:1;transform:none}
+.s.act .d1{transition-delay:.15s}.s.act .d2{transition-delay:.3s}.s.act .d3{transition-delay:.45s}.s.act .d4{transition-delay:.6s}.s.act .d5{transition-delay:.75s}.s.act .d6{transition-delay:.9s}
+
+/* 1 capa */
+.stop{position:absolute;right:84px;top:760px;width:250px;height:250px;border-radius:50%;border:3px solid rgba(240,107,168,.6);display:grid;place-items:center;cursor:pointer}
+.stop::before,.stop::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid rgba(240,107,168,.5);animation:ring 2.4s ease-out infinite}
+.stop::after{animation-delay:1.2s}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.6);opacity:0}}
+.stop i{width:104px;height:104px;border-radius:18px;background:linear-gradient(135deg,var(--pk),#b8336f);transition:transform .25s}
+.stop:hover i{transform:scale(.88)}
+.stop span{position:absolute;bottom:-56px;font:700 20px 'JetBrains Mono';color:var(--pk);letter-spacing:.1em;opacity:0;transition:.3s}
+.stop.hit span{opacity:1}
+
+/* 2 painel */
+.shot{margin-top:70px;position:relative}
+.shot img{display:block;width:100%;border-radius:26px;border:1.5px solid rgba(112,181,249,.3);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.seal{position:absolute;right:24px;top:-34px;font:700 26px 'JetBrains Mono';color:#03070D;background:var(--cy);border-radius:40px;padding:12px 24px;box-shadow:0 0 30px rgba(0,229,255,.6);transform:scale(0) rotate(-12deg);transition:transform .6s cubic-bezier(.3,1.6,.5,1) .9s}
+.s.act .seal{transform:scale(1) rotate(0)}
+.scan{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--cy),transparent);box-shadow:0 0 20px var(--cy);border-radius:26px;opacity:0}
+.s.act .scan{animation:scan 2.6s ease-in-out 1.2s infinite}
+@keyframes scan{0%{top:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+
+/* 3 fluxo */
+.flow{margin-top:64px;display:flex;flex-direction:column;gap:22px;position:relative}
+.st{display:flex;align-items:center;gap:32px;padding:38px 38px;cursor:pointer;transition:border-color .25s,background .25s}
+.st:hover{border-color:rgba(0,229,255,.55)}
+.n{flex:none;width:86px;height:86px;border-radius:22px;display:grid;place-items:center;font:700 32px 'JetBrains Mono';background:linear-gradient(135deg,var(--li),#06223f);border:1.5px solid rgba(112,181,249,.4);transition:.3s}
+.st.lit .n{background:linear-gradient(135deg,#00B8D4,var(--li));box-shadow:0 0 30px rgba(0,229,255,.55)}
+.st b{font-size:44px;font-weight:700;display:block}
+.st small{display:block;font-size:28px;color:#9fb6d0;font-weight:500;max-height:0;overflow:hidden;transition:max-height .35s ease,margin .35s;margin-top:0}
+.st.open small{max-height:90px;margin-top:8px}
+.hint{font:600 20px 'JetBrains Mono';color:#5B7290;margin-top:18px}
+
+/* 4 nao faz */
+.no{margin-top:60px;display:flex;flex-direction:column;gap:22px}
+.no div{display:flex;align-items:center;gap:30px;font-size:54px;font-weight:700;padding:38px 40px}
+.no s{text-decoration:none;color:#cfe2f7;background:linear-gradient(var(--pk),var(--pk)) no-repeat 0 55%/0% 5px;transition:background-size .6s ease}
+.s.act .no s{background-size:100% 5px}
+.s.act .no div:nth-child(1) s{transition-delay:.6s}.s.act .no div:nth-child(2) s{transition-delay:.9s}.s.act .no div:nth-child(3) s{transition-delay:1.2s}
+.no em{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:34px;color:var(--pk);border:2.5px solid var(--pk)}
+.alert{margin-top:34px;padding:34px 40px;border-radius:28px;background:linear-gradient(90deg,rgba(0,229,255,.16),rgba(10,102,194,.12));border:2px solid rgba(0,229,255,.5)}
+.s.act .alert{animation:glow 2s ease-in-out 1.6s infinite}
+@keyframes glow{50%{box-shadow:0 0 40px rgba(0,229,255,.35)}}
+.alert b{display:block;font:700 22px 'JetBrains Mono';color:var(--cy);letter-spacing:.1em;text-transform:uppercase}
+.alert span{display:block;font-size:46px;font-weight:700;margin-top:12px;line-height:1.25}
+
+/* 5 quote */
+.q{margin-top:150px;position:relative;padding-left:20px}
+.q .mk{position:absolute;left:-14px;top:-110px;font:800 260px Georgia,serif;color:rgba(0,229,255,.28);line-height:1}
+.q p{font-size:72px;font-weight:800;line-height:1.18;letter-spacing:-.015em}
+.q p em{font-style:normal;color:var(--pk)}
+.q .w{display:inline-block;opacity:0;transform:translateY(24px);transition:opacity .45s,transform .45s}
+.s.act .q .w{opacity:1;transform:none}
+
+/* 6 numero */
+.big{margin-top:30px;display:flex;align-items:baseline;gap:34px}
+.big .a1{font:700 150px 'JetBrains Mono';color:var(--pk)}
+.big .ar{font:700 100px Inter;color:#5B7290}
+.big .b1{font:700 230px 'JetBrains Mono';color:var(--cy);text-shadow:0 0 50px rgba(0,229,255,.45);letter-spacing:-.04em;min-width:520px}
+.bars{display:flex;align-items:flex-end;gap:70px;height:320px;margin-top:40px;padding-left:10px}
+.bars div{width:160px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bars i{display:block;width:100%;border-radius:14px 14px 4px 4px;height:0;transition:height 1.4s cubic-bezier(.2,.8,.2,1) .4s}
+.bars .x i{background:var(--pk)}
+.bars .y i{background:linear-gradient(var(--cy),var(--li));box-shadow:0 0 30px rgba(0,229,255,.45)}
+.s.act .bars .x i{height:8px}.s.act .bars .y i{height:300px}
+.bars span{font:600 22px 'JetBrains Mono';color:var(--mu);margin-top:14px}
+.src{font:500 22px 'JetBrains Mono';color:#5B7290;margin-top:30px}
+
+/* 7 cta */
+.icons{margin-top:80px;display:flex;gap:30px}
+.icons a{flex:1;padding:50px 40px;display:flex;align-items:center;gap:28px;font-size:44px;font-weight:700;text-decoration:none;transition:.25s}
+.icons a:hover{border-color:var(--cy);transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,229,255,.15)}
+.icons svg{flex:none;width:74px;height:74px}
+.cta{margin-top:44px;font-size:40px;color:#b9cbe0;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--cy);color:#03070D;font:700 14px Inter;padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* rodapé de navegação */
+.nav{position:fixed;left:0;right:0;bottom:0;height:86px;display:flex;align-items:center;justify-content:center;gap:18px;z-index:20}
+.arrow{width:50px;height:50px;border-radius:50%;border:1px solid rgba(112,181,249,.3);background:rgba(10,24,42,.8);color:var(--tx);cursor:pointer;display:grid;place-items:center;transition:.2s}
+.arrow:hover:not(:disabled){border-color:var(--cy);box-shadow:0 0 18px rgba(0,229,255,.3)}
+.arrow:disabled{opacity:.3;cursor:default}
+.arrow svg{width:20px;height:20px}
+.dots{display:flex;gap:10px;align-items:center}
+.dot{width:10px;height:10px;border-radius:10px;background:rgba(112,181,249,.3);border:0;cursor:pointer;transition:.3s;padding:0}
+.dot.on{width:34px;background:var(--cy);box-shadow:0 0 12px rgba(0,229,255,.6)}
+.count{font:600 13px 'JetBrains Mono';color:var(--mu);min-width:48px;text-align:center}
+.prog{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--li),var(--cy));box-shadow:0 0 12px var(--cy);transition:width .6s ease;z-index:25}
+@media (max-width:640px){.top .back span{display:none}.btn .lbl{display:none}.stage{inset:58px 0 78px}.nav{height:78px;gap:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="top">
+  <a class="back" href="../../../index.html#projetos">← <span>voltar ao portfólio</span></a>
+  <div class="tools">
+    <button class="btn" id="play" title="Reprodução automática (P)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg><span class="lbl">Auto</span></button>
+    <a class="btn" href="carrossel-agente-ia.pdf" download title="Baixar em PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg><span class="lbl">PDF</span></a>
+    <button class="btn" id="fs" title="Tela cheia (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<main class="stage"><div class="viewport" id="vp"><div class="track" id="track">
+
+<section class="s"><div class="in">
+  <div class="tag a">// bastidor de uma automação real</div>
+  <h1 class="a d1" style="font-size:104px;max-width:780px">Meu agente de IA tem uma regra: <span class="g">saber parar</span></h1>
+  <div class="stop a d3" id="stop" title="Clique"><i></i><span>PAROU. AVISOU.</span></div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Dados · Regulatório · Telecom</small></div><div class="swipe">deslize →</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">01 · o que ele faz</div>
+  <h2 class="a d1">O que o <span class="g">agente de IA</span> faz</h2>
+  <p class="sub a d2">Atualiza um painel HTML interativo com meus próprios dados do LinkedIn. Toda segunda, às 8h, sozinho.</p>
+  <div class="shot a d3"><img src="painel.png" alt="Gráficos de crescimento da rede e de senioridade do painel"><div class="seal">seg · 8h</div><div class="scan"></div></div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Dados · Regulatório · Telecom</small></div><div class="pg">2 / 7</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">02 · o roteiro</div>
+  <h2 class="a d1">O roteiro é <span class="g">sempre o mesmo</span></h2>
+  <div class="flow">
+    <div class="st card a d2"><div class="n">01</div><div><b>Faz backup <span style="font-weight:500;color:#9fb6d0">(fica só um)</span></b><small>Guarda a versão anterior antes de mexer em qualquer dado.</small></div></div>
+    <div class="st card a d3"><div class="n">02</div><div><b>Coleta em modo somente leitura</b><small>Perfil, métricas, carreira, publicações e conexões novas.</small></div></div>
+    <div class="st card a d4"><div class="n">03</div><div><b>Valida o arquivo</b><small>Só fecha a semana se a base estiver íntegra.</small></div></div>
+    <div class="st card a d5"><div class="n">04</div><div><b>Abre o painel no navegador</b><small>Os números da semana prontos para analisar.</small></div></div>
+  </div>
+  <div class="hint a d6">toque em um passo para ver o detalhe</div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Dados · Regulatório · Telecom</small></div><div class="pg">3 / 7</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">03 · os limites</div>
+  <h2 class="a d1">O que ele <span style="color:var(--pk)">NÃO</span> faz</h2>
+  <div class="no">
+    <div class="card a d2"><em>✕</em><s>Não curte</s></div>
+    <div class="card a d3"><em>✕</em><s>Não conecta</s></div>
+    <div class="card a d4"><em>✕</em><s>Não envia nada</s></div>
+  </div>
+  <div class="alert a d5"><b>Login ou captcha na tela?</b><span>Ele para e me avisa. Não tenta contornar.</span></div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Dados · Regulatório · Telecom</small></div><div class="pg">4 / 7</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">04 · o porquê</div>
+  <h2 class="a d1">Por que ensinar o agente a <span class="g">parar</span></h2>
+  <div class="q"><span class="mk a d2">“</span><p id="quote">Automação que <em>“dá um jeito”</em> sozinha é a que te coloca em problema sem você perceber.</p></div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Dados · Regulatório · Telecom</small></div><div class="pg">5 / 7</div></div>
+</div></section>
+
+<section class="s" data-count="1"><div class="in">
+  <div class="tag a">05 · o que o painel mostrou</div>
+  <div class="big a d1"><span class="a1">3</span><span class="ar">→</span><span class="b1" id="num">0</span></div>
+  <p class="sub a d2" style="margin-top:10px">Impressões semanais na semana em que voltei a publicar.</p>
+  <div class="bars a d2"><div class="x"><i></i><span>antes</span></div><div class="y"><i></i><span>depois</span></div></div>
+  <div class="src a d3">É o que o painel me mostrou · dados de 14/12/2026</div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Dados · Regulatório · Telecom</small></div><div class="pg">6 / 7</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">// sua vez</div>
+  <h1 class="a d1">Qual limite você deu à <span class="g">sua automação?</span></h1>
+  <div class="icons">
+    <a class="card a d2" href="https://www.linkedin.com/in/matheus-oliveira-06b0b5162/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Me conta no LinkedIn</a>
+    <a class="card a d3" href="#" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="#70B5F9" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Salve este carrossel</a>
+  </div>
+  <p class="cta a d4">Para revisar as regras do seu próximo agente.</p>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Dados · Regulatório · Telecom</small></div><div class="pg">7 / 7</div></div>
+</div></section>
+
+</div></div></main>
+
+<nav class="nav">
+  <button class="arrow" id="prev" aria-label="Slide anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count">1/7</span>
+  <button class="arrow" id="next" aria-label="Próximo slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const vp = $('#vp'), track = $('#track'), slides = $$('.s'), N = slides.length;
+  let i = 0, timer = null;
+
+  // ajusta a escala do slide 1080x1350 à tela
+  function fit(){ const st = $('.stage').getBoundingClientRect(); const k = Math.min(st.width / 1080, st.height / 1350) * .96; vp.style.transform = `translate(-50%,-50%) scale(${k})`; }
+  addEventListener('resize', fit); fit();
+
+  // frase do slide 5 palavra por palavra
+  const q = $('#quote'); let d = 0;
+  const wrap = n => { if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(t => { if (!t.trim()) { f.append(t); return; } const s = document.createElement('span'); s.className = 'w'; s.textContent = t; s.style.transitionDelay = (0.4 + d++ * 0.07) + 's'; f.append(s); }); n.replaceWith(f); } else [...n.childNodes].forEach(wrap); };
+  [...q.childNodes].forEach(wrap);
+
+  const dots = $('#dots');
+  slides.forEach((_, k) => { const b = document.createElement('button'); b.className = 'dot'; b.setAttribute('aria-label', 'Ir para o slide ' + (k + 1)); b.onclick = () => go(k); dots.append(b); });
+
+  function count(){ const el = $('#num'), t0 = performance.now(), dur = 1600; const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(3 + (273 - 3) * e); if (p < 1) requestAnimationFrame(step); }; el.textContent = '3'; setTimeout(() => requestAnimationFrame(step), 350); }
+
+  function go(k){
+    i = Math.max(0, Math.min(N - 1, k));
+    track.style.transform = `translateX(${-i * 1080}px)`;
+    slides.forEach((s, n) => s.classList.toggle('act', n === i));
+    $$('.dot').forEach((b, n) => b.classList.toggle('on', n === i));
+    $('#count').textContent = (i + 1) + '/' + N;
+    $('#prev').disabled = i === 0; $('#next').disabled = i === N - 1;
+    $('#prog').style.width = ((i + 1) / N * 100) + '%';
+    if (slides[i].dataset.count) count();
+    if (i === 2) lightSteps();
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function lightSteps(){ const st = $$('.st'); st.forEach(s => s.classList.remove('lit')); st.forEach((s, n) => setTimeout(() => { if (i === 2) s.classList.add('lit'); }, 900 + n * 450)); }
+
+  $('#prev').onclick = () => { stop(); go(i - 1); };
+  $('#next').onclick = () => { stop(); go(i + 1); };
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stop(); go(i + 1); }
+    if (e.key === 'ArrowLeft') { stop(); go(i - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(N - 1);
+    if (e.key.toLowerCase() === 'p') toggle(); if (e.key.toLowerCase() === 'f') full();
+  });
+
+  // deslizar (toque e mouse)
+  let x0 = null;
+  vp.addEventListener('pointerdown', e => { if (e.target.closest('a,.st,.stop')) return; x0 = e.clientX; });
+  addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { stop(); go(i + (dx < 0 ? 1 : -1)); } });
+
+  // interações
+  $$('.st').forEach(s => s.onclick = () => s.classList.toggle('open'));
+  $('#stop').onclick = () => { const s = $('#stop'); s.classList.add('hit'); setTimeout(() => s.classList.remove('hit'), 1800); };
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
+  $('#share').onclick = async e => { e.preventDefault(); const url = location.href.split('#')[0]; try { if (navigator.share) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); toast('Link copiado'); } } catch (_) {} };
+
+  // reprodução automática
+  function toggle(){ timer ? stop() : play(); }
+  function play(){ $('#play').classList.add('on'); timer = setInterval(() => go(i === N - 1 ? 0 : i + 1), 4200); }
+  function stop(){ $('#play').classList.remove('on'); clearInterval(timer); timer = null; }
+  $('#play').onclick = toggle;
+
+  function full(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  $('#fs').onclick = full;
+  document.addEventListener('fullscreenchange', () => setTimeout(fit, 60));
+
+  addEventListener("hashchange", () => { const n = parseInt(location.hash.slice(1), 10); if (n >= 1 && n <= N && n - 1 !== i) go(n - 1); });
+  const h = parseInt(location.hash.slice(1), 10);
+  requestAnimationFrame(() => go(h >= 1 && h <= N ? h - 1 : 0));
+})();
+</script>
+</body></html>
