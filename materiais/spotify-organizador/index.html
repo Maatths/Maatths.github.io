@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizador de Spotify · 7 mil músicas por gênero com API e agentes de IA · Matheus Oliveira</title>
+<meta name="description" content="Briefing, benchmark e case: 6.920 músicas separadas por gênero, 1.419 artistas classificados por agentes de IA, duplicadas removidas e biblioteca em pastas, com backup e aprovação em cada etapa.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://maatths.github.io/materiais/spotify-organizador/">
+<meta property="og:title" content="Organizador de Spotify com API e agentes de IA">
+<meta property="og:description" content="6.920 músicas por gênero, 1.419 artistas classificados por IA, 3 pastas e backup antes de tudo.">
+<meta property="og:image" content="https://maatths.github.io/materiais/spotify-organizador/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0f17; --card:#141b2a; --border:#232c3f; --text:#e6e9ef; --muted:#8b93a7; --accent:#34d399; --accent-2:#38bdf8; --warn:#f59e0b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  a { color:var(--accent-2); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:960px; margin:0 auto; padding:40px 24px 64px; }
+  .back { font-size:14px; color:var(--muted); }
+  img.capa { width:100%; height:auto; border-radius:16px; margin:20px 0 28px; border:1px solid var(--border); display:block; }
+  h1 { font-size:clamp(28px,5vw,40px); font-weight:800; line-height:1.15; margin-bottom:12px; }
+  h2 { font-size:22px; margin:44px 0 14px; } h2 .n { color:var(--accent); font-size:13px; font-weight:600; letter-spacing:.08em; display:block; text-transform:uppercase; }
+  h3 { font-size:16px; margin-bottom:6px; }
+  p { margin-bottom:12px; } .lead { color:var(--muted); font-size:18px; margin-bottom:24px; }
+  .muted { color:var(--muted); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:8px 0 8px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  .kpi b { display:block; font-size:28px; font-weight:800; color:var(--accent); line-height:1.1; }
+  .kpi span { color:var(--muted); font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+  .card p, .card li { color:var(--muted); font-size:15px; } .card ul { padding-left:18px; }
+  .tbl { overflow-x:auto; border:1px solid var(--border); border-radius:14px; }
+  table { border-collapse:collapse; width:100%; min-width:860px; font-size:14px; }
+  th, td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+  th { background:#10172a; font-weight:600; } td { color:var(--muted); }
+  td.us { color:var(--text); background:rgba(52,211,153,.08); font-weight:600; }
+  .flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; counter-reset:s; }
+  .step { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; position:relative; }
+  .step::before { counter-increment:s; content:counter(s); position:absolute; top:10px; right:12px; color:var(--accent); font-weight:800; }
+  .step b { display:block; margin-bottom:4px; padding-right:18px; } .step span { color:var(--muted); font-size:14px; }
+  .bars { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+  .bar { display:grid; grid-template-columns:170px 1fr 60px; gap:10px; align-items:center; margin:7px 0; font-size:14px; }
+  .trk { height:14px; background:#0f1626; border-radius:99px; overflow:hidden; } .fill { display:block; height:100%; border-radius:99px; }
+  .val { text-align:right; font-variant-numeric:tabular-nums; }
+  .tag { display:inline-block; font-size:12px; padding:2px 10px; border-radius:99px; border:1px solid var(--border); color:var(--muted); margin-left:6px; vertical-align:middle; }
+  .ob { border-left:3px solid var(--warn); }
+  pre { background:#0f1626; border:1px solid var(--border); border-radius:12px; padding:14px; overflow-x:auto; font-size:13px; color:#cbd5e1; }
+  .stack { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .stack span { font-size:13px; padding:5px 12px; border-radius:999px; border:1px solid var(--border); color:var(--muted); }
+  .notes { font-size:13px; color:var(--muted); } .notes li { margin:4px 0 4px 18px; }
+  @media (max-width:560px) { .wrap { padding:28px 16px 48px; } .bar { grid-template-columns:110px 1fr 46px; font-size:12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../#projetos">← Voltar ao portfólio</a>
+  <img class="capa" src="capa.png" alt="Capa do projeto Organizador de Spotify: 6.920 músicas separadas por gênero com API e agentes de IA" width="1200" height="627">
+  <h1>Organizador de Spotify: 6.920 músicas por gênero com API e agentes de IA</h1>
+  <p class="lead">Minha biblioteca tinha uma playlist única com quase 7 mil músicas misturadas. Em um fim de semana, transformei isso em playlists por gênero, pastas e uma biblioteca sem duplicadas, com backup antes de tudo e minha aprovação em cada etapa.</p>
+  <div class="kpis">
+    <div class="kpi"><b>6.920</b><span>músicas únicas organizadas</span></div>
+    <div class="kpi"><b>1.419</b><span>artistas classificados por IA</span></div>
+    <div class="kpi"><b>8</b><span>playlists novas por gênero</span></div>
+    <div class="kpi"><b>3</b><span>pastas, com 48 playlists seguidas</span></div>
+    <div class="kpi"><b>53</b><span>cópias duplicadas removidas</span></div>
+    <div class="kpi"><b>100%</b><span>das músicas conferidas no destino</span></div>
+  </div>
+
+  <h2><span class="n">01 · briefing</span>O problema e o objetivo</h2>
+  <div class="grid">
+    <div class="card"><h3>Contexto</h3><p>Anos adicionando tudo em uma playlist só: samba, rap, gospel, MPB e R&amp;B no mesmo lugar, 9.453 faixas entre todas as playlists, 47 playlists na biblioteca e nenhuma pasta. Achar "o que ouvir agora" virou rolagem infinita.</p></div>
+    <div class="card"><h3>Objetivo</h3><ul><li>Separar a playlist principal por gênero.</li><li>Limpar duplicadas sem perder a ordem.</li><li>Organizar tudo em pastas.</li><li>Não perder nenhuma música no caminho.</li></ul></div>
+    <div class="card"><h3>Restrições</h3><ul><li>Sem ferramenta paga e sem entregar senha a terceiros.</li><li>Playlist original intacta.</li><li>Nada apagado sem aprovação.</li><li>Dados pessoais fora de qualquer publicação.</li></ul></div>
+    <div class="card"><h3>Critérios de sucesso</h3><ul><li>Soma das playlists novas = músicas únicas da original.</li><li>Amostra aleatória de 20 músicas no gênero certo.</li><li>Backup completo antes da primeira alteração.</li></ul></div>
+  </div>
+  <p class="muted" style="margin-top:14px"><b>Escopo:</b> playlists próprias, Curtidas e organização da biblioteca. <b>Fora:</b> playlists de outras pessoas (só foram para uma pasta), mixes automáticos do Spotify e recomendações.</p>
+
+  <h2><span class="n">02 · benchmark</span>Por que não usar uma ferramenta pronta</h2>
+  <p>Antes de construir, comparei o que existe hoje para organizar uma biblioteca grande do Spotify. O ponto decisivo: em fevereiro de 2026 a API do Spotify deixou de entregar o gênero dos artistas para apps pessoais, o que tirou de cena a base de quase todo classificador automático.³</p>
+  <div class="tbl"><table>
+<tr><th>Critério</th><th>Manual no app</th><th>Recursos nativos</th><th>Soundiiz / TuneMyMusic</th><th>Classificadores por gênero</th><th>Removedores de duplicadas</th><th>Este projeto</th></tr>
+<tr><td>Separar ~7 mil músicas por gênero</td><td>Inviável (horas de cliques)</td><td>Só filtra, não cria playlist¹</td><td>Não oferece por gênero²</td><td>Dependiam do gênero da API, cortado em 2026³</td><td>Não se aplica</td><td class=us>Sim, 8 playlists</td></tr>
+<tr><td>Funciona com a API de 2026</td><td>Não usa API</td><td>Recurso do app</td><td>Sim</td><td>Em risco³</td><td>Sim</td><td class=us>Sim, adaptado ao corte</td></tr>
+<tr><td>Remove duplicadas</td><td>À mão</td><td>Não entre playlists⁴</td><td>Manual²</td><td>Não</td><td>Sim, dentro da playlist</td><td class=us>Sim, mantendo a ordem</td></tr>
+<tr><td>Pastas e playlists seguidas</td><td>Sim, uma a uma</td><td>Sim, à mão</td><td>Não</td><td>Não</td><td>Não</td><td class=us>Sim, 3 pastas e 48 seguidas</td></tr>
+<tr><td>Backup antes de mexer</td><td>Não</td><td>Não</td><td>Não é o foco</td><td>Não</td><td>Não</td><td class=us>Sim, planilha com 9.453 linhas</td></tr>
+<tr><td>Aprovação humana por etapa</td><td>—</td><td>—</td><td>Não</td><td>Não</td><td>Não</td><td class=us>Sim, checklist antes de cada fase</td></tr>
+<tr><td>Disponível no Brasil</td><td>Sim</td><td>Filtro só em alguns países¹</td><td>Sim</td><td>Varia</td><td>Sim</td><td class=us>Sim</td></tr>
+<tr><td>Custo</td><td>Tempo</td><td>Grátis</td><td>Grátis com limites / planos pagos</td><td>Grátis / pago</td><td>Grátis</td><td class=us>Grátis (API pessoal)</td></tr>
+  </table></div>
+  <ol class="notes" style="margin-top:10px">
+    <li value="1">Spotify adicionou filtros de gênero e humor nas Curtidas, mas eles não viram playlist e saíram só em alguns países (<a href="https://www.phonearena.com/news/spotify-organize-liked-songs-mood-genre_id130374" target="_blank" rel="noopener">PhoneArena</a>, <a href="https://www.macrumors.com/how-to/sort-songs-spotify-genre-filter/amp/" target="_blank" rel="noopener">MacRumors</a>).</li>
+    <li value="2">Soundiiz e TuneMyMusic focam em transferir, mesclar, dividir e sincronizar playlists; não encontrei separação por gênero, e a detecção de duplicadas do TuneMyMusic é descrita como manual (<a href="https://soundiiz.com/features" target="_blank" rel="noopener">Soundiiz</a>, <a href="https://freeyourmusic.com/blog/music-playlist-duplication-migration-tips-2026" target="_blank" rel="noopener">FreeYourMusic</a>).</li>
+    <li value="3">Relatos de desenvolvedores sobre as mudanças da Web API de fevereiro de 2026: gênero e popularidade fora do objeto de artista e endpoint de artistas em lote removido no modo de desenvolvimento (<a href="https://github.com/ramsayleung/rspotify/issues/550" target="_blank" rel="noopener">rspotify #550</a>, <a href="https://github.com/marcelmarais/spotify-mcp-server/issues/73" target="_blank" rel="noopener">spotify-mcp-server #73</a>). Confirmei na prática: o campo veio vazio.</li>
+    <li value="4">Não há opção nativa para remover duplicadas entre playlists; ferramentas como o <a href="https://github.com/JMPerez/spotify-dedup" target="_blank" rel="noopener">Spotify Dedup</a> tratam duplicadas dentro de uma playlist.</li>
+  </ol>
+  <p class="muted">Conclusão: nenhuma opção cobria gênero + duplicadas + pastas com backup e controle. O caminho foi um app pessoal na API oficial, com a classificação feita por agentes de IA.</p>
+
+  <h2><span class="n">03 · solução</span>Como foi construído</h2>
+  <div class="flow">
+    <div class="step"><b>Login seguro</b><span>App pessoal na API oficial, login PKCE (sem senha nem client secret), token fora da nuvem.</span></div>
+    <div class="step"><b>Backup</b><span>Planilha com as 9.453 faixas de todas as playlists antes de qualquer mudança.</span></div>
+    <div class="step"><b>Classificação por IA</b><span>1.419 artistas divididos entre 4 agentes de IA em paralelo, com categoria, confiança e "A revisar" na dúvida.</span></div>
+    <div class="step"><b>Revisão humana</b><span>Planilha artista → gênero conferida por amostragem; correções manuais antes de criar qualquer playlist.</span></div>
+    <div class="step"><b>Criação</b><span>8 playlists novas; gospel completou as playlists que já existiam (2.013 já estavam lá).</span></div>
+    <div class="step"><b>2ª passada</b><span>As 455 músicas sem gênero foram reanalisadas música a música; 258 ganharam destino.</span></div>
+    <div class="step"><b>Duplicadas</b><span>53 cópias removidas mantendo a primeira ocorrência na posição original.</span></div>
+    <div class="step"><b>Pastas</b><span>Por gênero, Gospel e Seguidas (48 playlists de outras pessoas), montadas no app web.</span></div>
+    <div class="step"><b>Conferência</b><span>Soma por playlist, nenhuma faixa faltando no destino e amostra de 20 músicas.</span></div>
+  </div>
+
+  <h2><span class="n">04 · decisões</span>Obstáculos e como resolvi</h2>
+  <div class="grid">
+    <div class="card ob"><h3>A API parou de dar gênero</h3><p>Em vez de desistir para "separar por década", os artistas foram classificados por agentes de IA com uma regra clara: na dúvida, vai para "A revisar". Depois, uma pista extra ajudou: músicas adicionadas lado a lado costumam ser do mesmo estilo.</p></div>
+    <div class="card ob"><h3>Bloqueio de 24 horas</h3><p>Um excesso de requisições travou o app por um dia. Conferi que nada tinha mudado pela metade e reescrevi os scripts para parar na hora num bloqueio e anotar a música "em trânsito", recolocando-a antes de qualquer outra coisa na volta.</p></div>
+    <div class="card ob"><h3>Menu que muda de playlist para playlist</h3><p>Mover 48 playlists por cliques em posição fixa falhou porque playlists colaborativas têm um menu diferente. Troquei para arrastar até a pasta, que é igual para todas, e conferi a contagem a cada lote.</p></div>
+    <div class="card ob"><h3>Nunca perder uma música</h3><p>Ordem segura em toda alteração: adicionar no destino, conferir, e só então tirar da origem. Os scripts podem rodar de novo sem duplicar nada, e a playlist original ficou intacta.</p></div>
+  </div>
+  <pre># trecho: a regra que impede perder músicas na revisão
+for destino, faixas in mover.items():
+    adicionar(destino, faixas_que_faltam)          # 1. entra no destino
+    garantidas |= faixas_confirmadas_no(destino)   # 2. confere
+remover_da_origem(garantidas &amp; faixas_da_origem)  # 3. só então sai da origem</pre>
+
+  <h2><span class="n">05 · resultado</span>A biblioteca depois <span class="tag">Números finais</span></h2>
+  <div class="bars">
+<div class="bar"><span class="lbl">Worship Praise</span><span class="trk"><span class="fill" style="width:100.0%;background:#a78bfa"></span></span><span class="val">2.298</span></div>
+<div class="bar"><span class="lbl">Samba &amp; Pagode</span><span class="trk"><span class="fill" style="width:64.7%;background:#f59e0b"></span></span><span class="val">1.486</span></div>
+<div class="bar"><span class="lbl">Rap &amp; Trap Nacional</span><span class="trk"><span class="fill" style="width:53.9%;background:#38bdf8"></span></span><span class="val">1.238</span></div>
+<div class="bar"><span class="lbl">MPB</span><span class="trk"><span class="fill" style="width:23.3%;background:#34d399"></span></span><span class="val">535</span></div>
+<div class="bar"><span class="lbl">Gospel Trap</span><span class="trk"><span class="fill" style="width:22.9%;background:#c084fc"></span></span><span class="val">526</span></div>
+<div class="bar"><span class="lbl">R&amp;B &amp; Black Music</span><span class="trk"><span class="fill" style="width:20.1%;background:#f472b6"></span></span><span class="val">463</span></div>
+<div class="bar"><span class="lbl">Internacional</span><span class="trk"><span class="fill" style="width:16.2%;background:#60a5fa"></span></span><span class="val">373</span></div>
+<div class="bar"><span class="lbl">A revisar</span><span class="trk"><span class="fill" style="width:8.6%;background:#64748b"></span></span><span class="val">198</span></div>
+<div class="bar"><span class="lbl">Funk</span><span class="trk"><span class="fill" style="width:7.5%;background:#fb7185"></span></span><span class="val">172</span></div>
+<div class="bar"><span class="lbl">Outros</span><span class="trk"><span class="fill" style="width:4.0%;background:#94a3b8"></span></span><span class="val">91</span></div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>Antes</h3><ul><li>1 playlist principal com 6.943 faixas misturadas</li><li>47 playlists soltas, 0 pastas</li><li>53 cópias repetidas</li></ul></div>
+    <div class="card"><h3>Depois</h3><ul><li>8 playlists por gênero + 2 de gospel completadas</li><li>3 pastas: Por gênero, Gospel e Seguidas</li><li>Original intacta como acervo, sem duplicadas</li></ul></div>
+  </div>
+
+  <h2><span class="n">06 · aprendizados</span>O que levo deste projeto</h2>
+  <div class="grid">
+    <div class="card"><h3>IA com regra de dúvida</h3><p>Classificação boa não é a que acerta tudo, é a que sabe dizer "não sei". A categoria "A revisar" evitou chutes e virou uma segunda passada dirigida.</p></div>
+    <div class="card"><h3>Checklist antes de executar</h3><p>Cada fase começou com insumos, riscos, decisões e validação aprovados. Isso pegou a mudança de plano quando a API cortou o gênero.</p></div>
+    <div class="card"><h3>APIs mudam</h3><p>Ferramentas prontas quebraram com a mudança de 2026. Código pequeno, com fallback e conferência, se adapta em minutos.</p></div>
+  </div>
+
+  <h2><span class="n">07 · stack</span>Ferramentas</h2>
+  <div class="stack"><span>Python</span><span>Spotify Web API</span><span>OAuth PKCE</span><span>Agentes de IA (Claude)</span><span>openpyxl</span><span>Automação de navegador</span><span>Tarefas agendadas</span><span>Planilhas de conferência</span><span>Privacidade por padrão</span></div>
+  <p class="notes" style="margin-top:24px">Projeto pessoal, sem vínculo com o Spotify. Nenhum dado de conta, identificador ou lista de músicas pessoal é publicado; os números são agregados.</p>
+</div>
+</body>
+</html>

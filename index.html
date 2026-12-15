@@ -416,6 +416,21 @@
       </div>
       <div class="projects">
         <!-- Para adicionar um projeto, copie um bloco <article> e altere os textos e o data-cat (reg, bi, ia, estudos; acrescente "demo" se tiver link online) -->
+        <article class="project reveal" data-cat="ia">
+          <div class="thumb" style="height: auto; aspect-ratio: 1200 / 627; background: #0b0f17 url('materiais/spotify-organizador/capa.png') center / cover;" role="img" aria-label="Capa do Organizador de Spotify, com playlists por gênero e indicadores do projeto"></div>
+          <div class="project-body">
+            <div class="where mono">Projeto pessoal · Dados &amp; IA <span class="badge">novo</span></div>
+            <h3>Organizador de Spotify: 7 mil músicas por gênero com API e agentes de IA</h3>
+            <p style="flex: none">Uma playlist com quase 7 mil músicas misturadas virou uma biblioteca por gênero, sem duplicadas e em pastas, usando a API oficial e agentes de IA, com backup e aprovação em cada etapa.</p>
+            <ul class="case-list">
+              <li><strong>Desafio:</strong> em 2026 a API do Spotify parou de informar o gênero dos artistas, e as ferramentas prontas não cobriam gênero, duplicadas e pastas juntos.</li>
+              <li><strong>Solução:</strong> 1.419 artistas classificados por 4 agentes de IA em paralelo, segunda passada música a música e scripts que nunca tiram uma faixa da origem antes de confirmá-la no destino.</li>
+              <li><strong>Resultado:</strong> 6.920 músicas em 8 playlists novas, 53 duplicadas removidas e 3 pastas, com briefing e benchmark documentados.</li>
+            </ul>
+            <div class="chips"><span class="chip">Python</span><span class="chip">Spotify Web API</span><span class="chip">OAuth PKCE</span><span class="chip">Agentes de IA</span><span class="chip">Automação</span><span class="chip">Privacidade</span></div>
+            <a class="repo" href="materiais/spotify-organizador/" target="_blank" rel="noopener">Ver briefing, benchmark e case →</a>
+          </div>
+        </article>
         <article class="project reveal" data-cat="bi demo">
           <div class="thumb" style="height: auto; aspect-ratio: 1200 / 627; background: #05060A url('materiais/painel-instagram/capa.png') center / cover;" role="img" aria-label="Capa do Painel do Instagram, com indicadores do perfil e evolução de seguidores"></div>
           <div class="project-body">
@@ -567,6 +582,14 @@
     <div class="wrap">
       <div class="sec-title reveal"><span class="mono">04 · galeria</span><h2>Galeria de dashboards</h2></div>
       <div class="gallery">
+        <figure class="shot reveal">
+          <button type="button" aria-label="Ampliar Organizador de Spotify por gênero"><img src="imagens/galeria/13-spotify-por-genero.png" alt="Gráfico de barras com a quantidade de músicas em cada playlist por gênero depois da organização" loading="lazy"></button>
+          <figcaption><b>Organizador de Spotify: resultado</b><span>Músicas por playlist depois da organização: 6.920 faixas únicas separadas por gênero com agentes de IA.</span></figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <button type="button" aria-label="Ampliar Benchmark do Organizador de Spotify"><img src="imagens/galeria/14-spotify-benchmark.png" alt="Tabela comparando ferramentas prontas de organização do Spotify com este projeto" loading="lazy"></button>
+          <figcaption><b>Organizador de Spotify: benchmark</b><span>Ferramentas prontas comparadas com a solução própria em escala, gênero, duplicadas, pastas, backup e custo.</span></figcaption>
+        </figure>
         <figure class="shot reveal">
           <button type="button" aria-label="Ampliar Painel analítico do LinkedIn"><img src="imagens/galeria/11-painel-linkedin.png" alt="Painel analítico do LinkedIn com perfil, indicadores, insights e crescimento da rede" loading="lazy"></button>
           <figcaption><b>Painel analítico do LinkedIn</b><span>Perfil, indicadores, insights automáticos, crescimento da rede e senioridade, com atualização semanal automática.</span></figcaption>
