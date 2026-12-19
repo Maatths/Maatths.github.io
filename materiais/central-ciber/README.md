@@ -5,7 +5,7 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 | Função | Módulo | Status |
 |---|---|---|
 | GV · Governar | Conformidade regulatória: autoavaliação, cobertura por norma e plano de ação | ✅ Fase 1 |
-| DE · Detectar | Mini-SOC: logs sintéticos e regras mapeadas ao MITRE ATT&CK | Fase 2 |
+| DE · Detectar | Mini-SOC: logs sintéticos e regras mapeadas ao MITRE ATT&CK | ✅ Fase 2 |
 | ID · Identificar | Monitor de vulnerabilidades (catálogo KEV da CISA) | Fase 3 |
 | RS · Responder | Analisador de phishing | Fase 4 |
 | PR · Proteger | Auditor de cabeçalhos de segurança | Fase 5 |
@@ -19,7 +19,17 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 - Obrigação da Res. 740 abaixo do nível 2 é sinalizada como possível não conformidade.
 - Exporta e importa JSON e imprime o relatório em PDF.
 
+## Módulo Detectar (Mini-SOC)
+- Gerador de logs de autenticação (VPN e SSO) com semente: a mesma semente gera sempre o mesmo dia. Usuários, empresa e IPs são fictícios; os IPs vêm das faixas de documentação da RFC 5737.
+- Ruído realista: erros de digitação, MFA negado por engano, usuário que esqueceu a senha, viagem doméstica e plantão de administrador.
+- Ataques injetados com gabarito: força bruta, password spraying, sucesso após falhas, sessão roubada, fadiga de MFA e conta privilegiada de madrugada.
+- 6 regras com limites ajustáveis, mapeadas ao MITRE ATT&CK (T1110.001, T1110.003, T1110, T1078, T1621, T1078.002), com verdadeiros e falsos positivos e ataques perdidos por regra.
+- Modo ao vivo que reproduz o dia com alertas disparando, fila com triagem, gaveta de investigação com resposta sugerida e destaque do que entra e sai ao ajustar uma regra.
+- Importa um CSV próprio (lido só no navegador) e exporta o cenário.
+- Validação: 45 cenários (15 sementes × 50, 300 e 1.000 usuários) com os limites padrão, 315 de 315 ataques detectados pela regra principal e 0 falso positivo.
+- Sugere o nível do controle DE-3 no Governar, sem alterar as respostas.
+
 ## Arquitetura
-HTML, CSS e JavaScript puro, sem dependências nem servidor. As respostas ficam só no `localStorage` do navegador. `assets/controles.js` é a base de controles e cálculo compartilhada pelos módulos.
+HTML, CSS e JavaScript puro, sem dependências nem servidor. As respostas ficam só no `localStorage` do navegador. `assets/controles.js` é a base de controles e cálculo compartilhada pelos módulos; `detectar/gerador.js` e `detectar/regras.js` concentram o gerador e o motor de regras do Mini-SOC.
 
 > O mapeamento entre normas é uma leitura de apoio, com fins educativos, e não substitui parecer jurídico nem o texto vigente de cada norma.

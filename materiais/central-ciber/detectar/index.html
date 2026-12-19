@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detectar · Mini-SOC · Central de Segurança Cibernética</title>
+<meta name="description" content="Mini-SOC no navegador: logs de autenticação sintéticos, 6 regras de detecção mapeadas ao MITRE ATT&CK, gabarito com acertos e falsos positivos e ajuste de limites ao vivo.">
+<link rel="stylesheet" href="../assets/estilo.css?v=3">
+<link rel="stylesheet" href="detectar.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5.1 13.6 12 15 6.9-1.4 12-7.6 12-15V7z" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Central de Segurança Cibernética
+    </a>
+    <span class="crumbs">/ <b style="color:#fbbf24">DE</b> Detectar</span>
+    <nav><a href="../">Todos os módulos</a><a href="../../../">← Portfólio</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-bottom: 18px">
+    <div class="eyebrow" style="color:#fbbf24">Módulo DE · Detectar</div>
+    <h1>Mini-SOC: detecção de ataques em logs de autenticação</h1>
+    <p class="lead">Um dia simulado de logins de VPN e SSO de uma empresa fictícia, com ataques injetados. Seis regras mapeadas ao <b>MITRE ATT&amp;CK</b> procuram os ataques, e o gabarito mostra o que foi pego, o que escapou e o que foi alarme falso. Mexa nos limites e veja o efeito na hora.</p>
+  </section>
+
+  <div id="bannerArquivo" class="banner-arq no-print" hidden></div>
+
+  <!-- Cenário -->
+  <section class="card cenario no-print" id="cenario">
+    <div class="cen-col">
+      <label class="lbl" for="semente">Semente do cenário</label>
+      <div class="linha-in"><input id="semente" type="text" maxlength="40"><button class="btn small" id="sortear" title="Sortear nova semente">🎲</button></div>
+      <label class="lbl" for="usuarios" style="margin-top:12px">Usuários: <b id="usuariosV"></b></label>
+      <input id="usuarios" type="range" min="50" max="1000" step="50">
+      <small class="mut">A mesma semente gera sempre o mesmo cenário.</small>
+    </div>
+    <div class="cen-col">
+      <span class="lbl">Ataques injetados</span>
+      <div class="ataques-cfg" id="ataquesCfg"></div>
+    </div>
+    <div class="cen-col cen-acoes">
+      <button class="btn primary" id="gerar">Gerar cenário</button>
+      <label class="btn small" for="arquivo">Analisar meu CSV</label>
+      <input id="arquivo" type="file" accept=".csv,text/csv" hidden>
+      <button class="btn small" id="baixar">Baixar CSV</button>
+      <button class="btn small ghost" id="modelo">Baixar modelo de CSV</button>
+      <label class="chk"><input type="checkbox" id="gabarito" checked> Mostrar gabarito</label>
+    </div>
+  </section>
+
+  <nav class="abas no-print" role="tablist">
+    <button role="tab" data-aba="visao" class="ativa">1 · Visão geral</button>
+    <button role="tab" data-aba="alertas">2 · Alertas <span class="mono cont" id="contAlertas"></span></button>
+    <button role="tab" data-aba="regras">3 · Regras e ajuste</button>
+    <button role="tab" data-aba="attack">4 · MITRE ATT&amp;CK</button>
+    <button role="tab" data-aba="logs">5 · Logs</button>
+  </nav>
+
+  <!-- Visão geral -->
+  <section id="visao" class="aba">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="cab"><div><h3>Linha do tempo do dia</h3><p class="sub" style="margin:0">Logins a cada 15 minutos. Os triângulos são alertas. Clique numa barra para ver os logs daquele intervalo.</p></div>
+        <div class="leg"><span><i style="background:#38bdf8"></i>sucesso</span><span><i style="background:#f87171"></i>falha</span></div></div>
+      <div class="replay no-print">
+        <button class="btn small primary" id="play">▶ Reproduzir o dia ao vivo</button>
+        <select id="vel" aria-label="Velocidade"><option value="20000">dia em 20 s</option><option value="45000" selected>dia em 45 s</option><option value="90000">dia em 90 s</option></select>
+        <button class="btn small" id="irFim" hidden>⏭ Ir ao fim</button>
+        <span class="relogio mono" id="relogio" hidden></span>
+        <input type="range" id="scrub" min="0" max="1000" value="0" hidden aria-label="Posição no dia">
+      </div>
+      <div class="tl-wrap"><svg id="timeline" viewBox="0 0 1000 230" preserveAspectRatio="none"></svg><div class="tip" id="tipTl" hidden></div></div>
+      <div class="feed" id="feed" hidden aria-live="off"></div>
+    </div>
+    <div class="duo">
+      <div class="card"><h3>Ataques injetados × detectados</h3><p class="sub">Clique num ataque para ver os eventos dele</p><div id="gabaritoLista"></div></div>
+      <div class="card"><h3>IPs com mais falhas</h3><p class="sub">Clique para filtrar os logs</p><div id="topIps"></div></div>
+    </div>
+  </section>
+
+  <!-- Alertas -->
+  <section id="alertas" class="aba" hidden>
+    <div class="card">
+      <div class="cab"><div><h3>Fila de alertas</h3><p class="sub" style="margin:0">Ordenada por severidade. Clique num alerta para investigar e fazer a triagem.</p></div>
+        <div class="filtros" id="filtroStatus">
+          <button class="btn small ativo" data-f="todos">Todos</button><button class="btn small" data-f="novo">Novos</button>
+          <button class="btn small" data-f="investigando">Investigando</button><button class="btn small" data-f="fechado">Fechados</button>
+        </div></div>
+      <div class="tabela-wrap"><table class="fila" id="fila"></table></div>
+    </div>
+  </section>
+
+  <!-- Regras -->
+  <section id="regras" class="aba" hidden>
+    <div class="regras-topo card">
+      <div><b>Ajuste fino</b> · cada limite muda os alertas na hora. Baixe demais e os falsos positivos aparecem; suba demais e os ataques escapam.</div>
+      <button class="btn small" id="restaurar">Restaurar padrões</button>
+      <div class="diff" id="diff" aria-live="polite"></div>
+    </div>
+    <div class="regras" id="listaRegras"></div>
+  </section>
+
+  <!-- ATT&CK -->
+  <section id="attack" class="aba" hidden>
+    <div class="card">
+      <h3>Cobertura no MITRE ATT&amp;CK</h3>
+      <p class="sub">Técnicas de identidade e acesso. Verde: detectada pelo cenário atual; amarelo: regra ativa sem ataque no cenário ou com cobertura parcial; cinza: sem regra (próximos passos).</p>
+      <div class="matriz-attack" id="matrizAttack"></div>
+    </div>
+    <div class="card governar-sug" id="sugestao"></div>
+  </section>
+
+  <!-- Logs -->
+  <section id="logs" class="aba" hidden>
+    <div class="card">
+      <div class="cab"><div><h3>Explorador de eventos</h3><p class="sub" style="margin:0" id="logsInfo"></p></div></div>
+      <div class="filtros-logs no-print">
+        <input id="busca" type="search" placeholder="Usuário, IP ou cidade…">
+        <select id="fResultado"><option value="">Todos os resultados</option><option value="sucesso">Sucesso</option><option value="falha">Falha</option></select>
+        <label class="chk"><input type="checkbox" id="fAtaque"> Só eventos de ataque</label>
+        <span id="fIntervalo"></span>
+      </div>
+      <div class="tabela-wrap"><table class="logs" id="tabLogs"></table></div>
+      <div class="pag no-print" id="pag"></div>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:24px">Projeto de portfólio com fins educativos. Empresa, usuários e eventos são fictícios; os IPs pertencem às faixas reservadas para documentação (RFC 5737) e não identificam ninguém. Um CSV enviado é lido só no seu navegador e não sai do seu computador.</p>
+</main>
+
+<!-- Painel de investigação -->
+<aside class="gaveta" id="gaveta" hidden aria-label="Investigação do alerta">
+  <div class="gaveta-cab"><b id="gTitulo"></b><button class="btn small" id="fecharGaveta" aria-label="Fechar">✕</button></div>
+  <div class="gaveta-corpo" id="gCorpo"></div>
+</aside>
+<div class="veu" id="veu" hidden></div>
+<div class="toasts no-print" id="toasts" aria-live="polite"></div>
+
+<footer>
+  <div class="wrap">
+    <span>Matheus Oliveira · <a href="../../../">maatths.github.io</a></span>
+    <span class="mono">Fase 2 de 6 · MITRE ATT&amp;CK · regras ajustáveis · sem servidor</span>
+  </div>
+</footer>
+
+<script src="../assets/controles.js?v=3"></script>
+<script src="gerador.js?v=2"></script>
+<script src="regras.js?v=3"></script>
+<script src="detectar.js?v=4"></script>
+</body>
+</html>
