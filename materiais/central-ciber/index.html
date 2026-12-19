@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de Segurança Cibernética · Matheus Oliveira</title>
+<meta name="description" content="Plataforma de segurança cibernética organizada pelas 6 funções do NIST CSF 2.0, com conformidade à Resolução Anatel nº 740/2020, LGPD e ISO 27001.">
+<link rel="stylesheet" href="assets/estilo.css">
+<style>
+  .grid-hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 32px; align-items: center; }
+  .wheel { width: 100%; max-width: 380px; margin: 0 auto; display: block; }
+  .wheel .seg { cursor: pointer; transition: opacity .2s; }
+  .wheel .seg:hover { opacity: .85; }
+  .score-box { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; min-width: 150px; }
+  .stat small { color: var(--muted); font-size: 12px; display: block; }
+  .stat b { font: 700 24px var(--mono); }
+  .mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mod { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 210px; border-top: 3px solid var(--c); }
+  .mod .fn { font: 600 12px var(--mono); color: var(--c); letter-spacing: 1px; text-transform: uppercase; }
+  .mod p { color: var(--muted); margin: 0; font-size: 14px; flex: 1; }
+  .mod .status { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mod.off { opacity: .62; }
+  .mod .meter { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .mod .meter i { display: block; height: 100%; background: var(--c); }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .how .n { font: 700 13px var(--mono); color: var(--accent); }
+  @media (max-width: 900px) { .grid-hero { grid-template-columns: 1fr; } .mods, .how { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .mods, .how { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5.1 13.6 12 15 6.9-1.4 12-7.6 12-15V7z" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Central de Segurança Cibernética
+    </a>
+    <nav>
+      <a href="#modulos">Módulos</a>
+      <a href="#como">Como funciona</a>
+      <a href="../../">← Portfólio</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero grid-hero">
+    <div>
+      <div class="eyebrow">Projeto pessoal · Cibersegurança &amp; Regulatório</div>
+      <h1>Segurança cibernética de ponta a ponta, da regulação ao SOC</h1>
+      <p class="lead">Uma plataforma organizada pelas seis funções do <b>NIST CSF 2.0</b>. Cada função vira um módulo prático, e todos alimentam um painel de maturidade que cruza a <b>Resolução Anatel nº 740/2020</b>, a <b>LGPD</b> e a <b>ISO/IEC 27001:2022</b>.</p>
+      <div class="score-box" id="resumo"></div>
+      <div style="margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <a class="btn primary" href="governar/">Fazer a autoavaliação →</a>
+        <a class="btn" href="governar/?exemplo=1">Ver com dados de exemplo</a>
+      </div>
+    </div>
+    <svg class="wheel" id="roda" viewBox="0 0 400 400" role="img" aria-label="Roda das seis funções do NIST CSF 2.0"></svg>
+  </section>
+
+  <section class="section" id="modulos">
+    <h2>Módulos</h2>
+    <p class="sub">Um módulo por função do NIST CSF 2.0. Os módulos são publicados por fases; cada um que fica pronto passa a alimentar o painel de maturidade.</p>
+    <div class="mods" id="mods"></div>
+  </section>
+
+  <section class="section" id="como">
+    <h2>Como funciona</h2>
+    <p class="sub">Tudo roda no navegador: nenhum dado sai do seu computador e não existe servidor.</p>
+    <div class="how">
+      <div class="card"><div class="n">01 · AVALIAR</div><h3>Autoavaliação de maturidade</h3><p class="sub" style="margin:0">27 controles respondidos numa escala de 0 a 4, do inexistente ao otimizado.</p></div>
+      <div class="card"><div class="n">02 · CRUZAR</div><h3>Um controle, quatro referências</h3><p class="sub" style="margin:0">Cada controle aponta a categoria NIST, o controle ISO, o tema da Res. 740 e o artigo da LGPD.</p></div>
+      <div class="card"><div class="n">03 · AGIR</div><h3>Plano de ação priorizado</h3><p class="sub" style="margin:0">As lacunas são ordenadas por distância da meta e peso regulatório, em ondas de 30, 60 e 90 dias.</p></div>
+    </div>
+  </section>
+
+  <p class="note">Projeto de portfólio com fins educativos. O mapeamento entre normas é uma leitura de apoio e não substitui parecer jurídico nem a leitura do texto vigente de cada norma.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Matheus Oliveira · <a href="../../">maatths.github.io</a></span>
+    <span class="mono">NIST CSF 2.0 · ISO/IEC 27001:2022 · Res. Anatel 740/2020 · LGPD</span>
+  </div>
+</footer>
+
+<script src="assets/controles.js"></script>
+<script>
+(function () {
+  var PRONTOS = { governar: true };
+  var estado = null;
+  try { estado = JSON.parse(localStorage.getItem(CC.STORAGE)); } catch (e) {}
+  if (new URLSearchParams(location.search).get('exemplo') === '1') estado = CC.EXEMPLO;
+  var res = estado && estado.respostas && Object.keys(estado.respostas).length ? CC.calcular(estado) : null;
+
+  // Resumo
+  var resumo = document.getElementById('resumo');
+  if (res) {
+    var fx = CC.faixa(res.geral);
+    resumo.innerHTML =
+      '<div class="stat"><small>Sua maturidade geral</small><b style="color:' + fx.cor + '">' + res.geral + '%</b> <span class="tag">' + fx.nome + '</span></div>' +
+      '<div class="stat"><small>Lacunas para a meta</small><b>' + res.lacunas.length + '</b></div>' +
+      '<div class="stat"><small>Possíveis não conformidades Anatel</small><b style="color:' + (res.naoConformes ? 'var(--bad)' : 'var(--ok)') + '">' + res.naoConformes + '</b></div>';
+  } else {
+    resumo.innerHTML =
+      '<div class="stat"><small>Funções do NIST</small><b>6</b></div>' +
+      '<div class="stat"><small>Controles avaliados</small><b>' + CC.CONTROLES.length + '</b></div>' +
+      '<div class="stat"><small>Referências cruzadas</small><b>4</b></div>';
+  }
+
+  // Roda das funções
+  var svg = document.getElementById('roda'), cx = 200, cy = 200, R = 180, r0 = 82, html = '';
+  function pt(rad, ang) { return [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)]; }
+  CC.FUNCOES.forEach(function (f, i) {
+    var a0 = -Math.PI / 2 + i * Math.PI / 3 + 0.02, a1 = a0 + Math.PI / 3 - 0.04;
+    var fpct = res ? res.funcoes[i].pct : 100;
+    var Rf = r0 + (R - r0) * (res ? Math.max(fpct, 4) / 100 : 1);
+    var p = [pt(R, a0), pt(R, a1), pt(r0, a1), pt(r0, a0)];
+    var q = [pt(Rf, a0), pt(Rf, a1)];
+    html += '<a href="' + (PRONTOS[f.modulo] ? f.modulo + '/' : '#modulos') + '" class="seg">' +
+      '<path d="M' + p[0] + ' A' + R + ' ' + R + ' 0 0 1 ' + p[1] + ' L' + p[2] + ' A' + r0 + ' ' + r0 + ' 0 0 0 ' + p[3] + 'Z" fill="' + f.cor + '" fill-opacity=".10" stroke="' + f.cor + '" stroke-opacity=".5"/>' +
+      '<path d="M' + q[0] + ' A' + Rf + ' ' + Rf + ' 0 0 1 ' + q[1] + ' L' + p[2] + ' A' + r0 + ' ' + r0 + ' 0 0 0 ' + p[3] + 'Z" fill="' + f.cor + '" fill-opacity="' + (res ? '.55' : '.22') + '"/>';
+    var am = (a0 + a1) / 2, t = pt((R + r0) / 2, am);
+    html += '<text x="' + t[0] + '" y="' + (t[1] - 4) + '" text-anchor="middle" fill="#e6e9ef" font-size="13" font-weight="700">' + f.nome + '</text>' +
+      '<text x="' + t[0] + '" y="' + (t[1] + 13) + '" text-anchor="middle" fill="' + f.cor + '" font-size="11" font-family="Consolas,monospace">' + (res ? fpct + '%' : f.id) + '</text></a>';
+  });
+  html += '<circle cx="200" cy="200" r="74" fill="#0b111c" stroke="#1f2a3d"/>' +
+    '<text x="200" y="192" text-anchor="middle" fill="#8b93a7" font-size="11" font-family="Consolas,monospace">NIST CSF 2.0</text>' +
+    '<text x="200" y="220" text-anchor="middle" fill="#e6e9ef" font-size="' + (res ? 26 : 18) + '" font-weight="700">' + (res ? res.geral + '%' : '6 funções') + '</text>';
+  svg.innerHTML = html;
+
+  // Cartões de módulo
+  var nomes = {
+    governar: 'Conformidade regulatória', identificar: 'Monitor de vulnerabilidades', proteger: 'Auditor de cabeçalhos de segurança',
+    detectar: 'Mini-SOC: análise de logs', responder: 'Analisador de phishing', recuperar: 'Playbooks de incidente'
+  };
+  var textos = {
+    governar: 'Autoavaliação de maturidade com mapa Anatel × NIST × ISO × LGPD, lacunas e plano de ação priorizado.',
+    identificar: 'Vulnerabilidades exploradas ativamente (catálogo KEV da CISA) com tendências por fabricante e prazos.',
+    proteger: 'Nota de segurança web por site: HTTPS, HSTS, CSP e outros cabeçalhos de proteção.',
+    detectar: 'Logs sintéticos e regras de detecção de força bruta, password spraying e login impossível, mapeadas ao MITRE ATT&CK.',
+    responder: 'Análise de URLs e cabeçalhos de e-mail com sinais de alerta e veredito explicado.',
+    recuperar: 'Roteiros de resposta por tipo de incidente, com prazos de comunicação à Anatel e à ANPD.'
+  };
+  document.getElementById('mods').innerHTML = CC.FUNCOES.map(function (f, i) {
+    var pronto = PRONTOS[f.modulo];
+    var fp = res ? res.funcoes[i].pct : null;
+    return '<div class="card mod' + (pronto ? '' : ' off') + '" style="--c:' + f.cor + '">' +
+      '<div class="fn">' + f.id + ' · ' + f.nome + '</div>' +
+      '<h3>' + nomes[f.modulo] + '</h3><p>' + textos[f.modulo] + '</p>' +
+      (fp !== null ? '<div><small class="mono" style="color:var(--muted)">maturidade da função: ' + fp + '%</small><div class="meter"><i style="width:' + fp + '%"></i></div></div>' : '') +
+      '<div class="status">' + (pronto ? '<span class="tag" style="color:var(--ok);border-color:rgba(52,211,153,.4)">disponível</span><a class="btn small" href="' + f.modulo + '/">Abrir →</a>'
+        : '<span class="tag">em breve</span>') + '</div></div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

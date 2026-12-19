@@ -1,0 +1,85 @@
+/* Central de Segurança Cibernética: estilo compartilhado */
+:root {
+  --bg: #070b12;
+  --bg2: #0b111c;
+  --card: #111827;
+  --card2: #0f1624;
+  --border: #1f2a3d;
+  --text: #e6e9ef;
+  --muted: #8b93a7;
+  --accent: #38bdf8;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --radius: 14px;
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--sans);
+  background-image:
+    radial-gradient(circle at 15% -10%, rgba(56,189,248,.10), transparent 40%),
+    radial-gradient(circle at 100% 0%, rgba(167,139,250,.08), transparent 35%),
+    linear-gradient(rgba(56,189,248,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,.035) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono { font-family: var(--mono); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+/* Topo */
+.topbar { border-bottom: 1px solid var(--border); background: rgba(7,11,18,.85); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; }
+.topbar .wrap { display: flex; align-items: center; gap: 16px; height: 58px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); letter-spacing: .2px; }
+.brand:hover { text-decoration: none; }
+.brand .logo { width: 30px; height: 30px; }
+.crumbs { color: var(--muted); font-size: 13px; }
+.crumbs a { color: var(--muted); }
+.topbar nav { margin-left: auto; display: flex; gap: 18px; font-size: 13px; }
+.topbar nav a { color: var(--muted); }
+.topbar nav a:hover { color: var(--text); text-decoration: none; }
+
+/* Cabeçalho */
+.hero { padding: 48px 0 28px; }
+.eyebrow { font: 600 12px/1 var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: 2px; }
+h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 12px 0 14px; }
+h2 { font-size: 22px; margin: 0 0 6px; }
+h3 { font-size: 16px; margin: 0 0 4px; }
+.lead { color: var(--muted); font-size: 17px; max-width: 760px; margin: 0; }
+.sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+
+/* Cartões e botões */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--sans); padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer; }
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+.btn.primary { background: var(--accent); color: #04121c; border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 6px 11px; font-size: 13px; }
+.tag { display: inline-block; font: 600 11px/1 var(--mono); padding: 4px 7px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+.tag.anatel { color: #c4b5fd; border-color: rgba(167,139,250,.45); background: rgba(167,139,250,.08); }
+.tag.lgpd { color: #6ee7b7; border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.07); }
+.tag.alta { color: var(--bad); border-color: rgba(248,113,113,.45); background: rgba(248,113,113,.08); }
+.tag.media { color: var(--warn); border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.07); }
+.tag.baixa { color: var(--accent); border-color: rgba(56,189,248,.4); background: rgba(56,189,248,.07); }
+.section { padding: 26px 0; }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--warn); padding: 10px 14px; background: rgba(251,191,36,.05); border-radius: 0 8px 8px 0; }
+
+footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media print {
+  body { background: #fff; color: #111; }
+  .topbar, .no-print, footer { display: none !important; }
+  .card { background: #fff; border-color: #ccc; break-inside: avoid; }
+}
+@media (max-width: 640px) {
+  .topbar .crumbs, .topbar nav a:not(:last-child) { display: none; }
+  .brand { font-size: 14px; }
+  .wrap { padding: 0 16px; }
+}

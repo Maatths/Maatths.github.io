@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governar · Conformidade regulatória · Central de Segurança Cibernética</title>
+<meta name="description" content="Autoavaliação de maturidade cibernética cruzando NIST CSF 2.0, ISO 27001, Resolução Anatel nº 740/2020 e LGPD, com plano de ação priorizado.">
+<link rel="stylesheet" href="../assets/estilo.css">
+<link rel="stylesheet" href="governar.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5.1 13.6 12 15 6.9-1.4 12-7.6 12-15V7z" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Central de Segurança Cibernética
+    </a>
+    <span class="crumbs">/ <b style="color:#a78bfa">GV</b> Governar</span>
+    <nav><a href="../">Todos os módulos</a><a href="../../../">← Portfólio</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-bottom: 18px">
+    <div class="eyebrow" style="color:#a78bfa">Módulo GV · Governar</div>
+    <h1>Conformidade regulatória e maturidade cibernética</h1>
+    <p class="lead">Responda 27 controles e veja, na hora, sua maturidade por função do NIST CSF 2.0, a cobertura da Res. Anatel nº 740/2020, da LGPD e da ISO 27001, e um plano de ação priorizado.</p>
+  </section>
+
+  <div id="banner" class="banner no-print" hidden>
+    <span>👁 Você está vendo o exemplo da <b>Operadora Exemplo</b>, uma empresa fictícia. Altere qualquer resposta para começar a sua avaliação a partir dele, ou</span>
+    <button class="btn small" id="sairExemplo">comece do zero</button>
+  </div>
+
+  <!-- Perfil -->
+  <section class="card perfil no-print">
+    <div class="campo">
+      <label for="pNome">Organização</label>
+      <input id="pNome" type="text" placeholder="Nome (opcional)" maxlength="60">
+    </div>
+    <div class="campo">
+      <label for="pPorte">Enquadramento na Anatel</label>
+      <select id="pPorte">
+        <option value="grande">Prestadora de telecom (porte padrão)</option>
+        <option value="pequeno">Prestadora de Pequeno Porte (PPP)</option>
+        <option value="fora">Não é prestadora de telecom</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="pDados">Trata dados pessoais?</label>
+      <select id="pDados"><option value="1">Sim</option><option value="0">Não</option></select>
+    </div>
+    <div class="campo">
+      <label for="pAlvo">Nível-meta</label>
+      <select id="pAlvo"><option value="2">2 · Definido</option><option value="3" selected>3 · Gerenciado</option><option value="4">4 · Otimizado</option></select>
+    </div>
+    <div class="acoes">
+      <button class="btn small" id="btnExemplo">Carregar exemplo</button>
+      <button class="btn small" id="btnExportar">Exportar JSON</button>
+      <label class="btn small" for="arquivo">Importar JSON</label>
+      <input id="arquivo" type="file" accept="application/json,.json" hidden>
+      <button class="btn small" id="btnImprimir">Imprimir / PDF</button>
+      <button class="btn small ghost" id="btnLimpar">Limpar</button>
+    </div>
+  </section>
+
+  <!-- Abas -->
+  <nav class="abas no-print" role="tablist">
+    <button role="tab" data-aba="questionario" class="ativa">1 · Questionário <span id="prog" class="mono"></span></button>
+    <button role="tab" data-aba="resultado">2 · Resultado</button>
+    <button role="tab" data-aba="mapa">3 · Mapa de referências</button>
+  </nav>
+
+  <!-- Questionário -->
+  <section id="questionario" class="aba">
+    <div class="escala no-print" id="escala"></div>
+    <div id="perguntas"></div>
+    <div class="fim no-print"><button class="btn primary" data-ir="resultado">Ver resultado →</button></div>
+  </section>
+
+  <!-- Resultado -->
+  <section id="resultado" class="aba" hidden>
+    <div class="print-only" id="printCab"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="duo">
+      <div class="card">
+        <h3>Maturidade por função do NIST CSF 2.0</h3>
+        <p class="sub">Linha tracejada = nível-meta</p>
+        <svg id="radar" viewBox="0 0 420 380" role="img" aria-label="Gráfico radar da maturidade por função"></svg>
+      </div>
+      <div class="card">
+        <h3>Cobertura por referência</h3>
+        <p class="sub">Controles ligados a cada norma que já atingem a meta</p>
+        <div id="frameworks"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="cab-plano">
+        <div><h3>Plano de ação priorizado</h3>
+        <p class="sub" style="margin:0">Prioridade = distância até a meta × peso regulatório (Anatel +2, LGPD +1)</p></div>
+        <div class="filtros no-print" id="filtrosPlano">
+          <button class="btn small ativo" data-p="todas">Todas</button>
+          <button class="btn small" data-p="alta">30 dias</button>
+          <button class="btn small" data-p="media">60 dias</button>
+          <button class="btn small" data-p="baixa">90 dias</button>
+        </div>
+      </div>
+      <div id="plano"></div>
+    </div>
+  </section>
+
+  <!-- Mapa -->
+  <section id="mapa" class="aba" hidden>
+    <div class="card">
+      <div class="cab-plano">
+        <div><h3>Um controle, quatro referências</h3>
+        <p class="sub" style="margin:0">Como cada controle se conecta às normas. Clique no cabeçalho de uma norma para ver só os controles ligados a ela.</p></div>
+        <input id="busca" class="no-print" type="search" placeholder="Buscar controle…">
+      </div>
+      <div class="tabela-wrap"><table id="tabela"></table></div>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:24px">Projeto de portfólio com fins educativos. O mapeamento entre normas é uma leitura de apoio e não substitui parecer jurídico nem a leitura do texto vigente da Res. Anatel nº 740/2020, da LGPD (Lei nº 13.709/2018), do NIST CSF 2.0 e da ISO/IEC 27001:2022. As respostas ficam só no seu navegador.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Matheus Oliveira · <a href="../../../">maatths.github.io</a></span>
+    <span class="mono">Fase 1 de 6 · próximos módulos: Detectar, Identificar, Responder, Proteger, Recuperar</span>
+  </div>
+</footer>
+
+<script src="../assets/controles.js"></script>
+<script src="governar.js"></script>
+</body>
+</html>
