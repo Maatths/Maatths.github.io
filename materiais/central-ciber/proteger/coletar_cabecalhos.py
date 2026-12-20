@@ -24,7 +24,6 @@ DIAS = 30
 
 # id, nome, setor, host
 SITES = [
-    ("portfolio", "Este portfólio (GitHub Pages)", "Este portfólio", "maatths.github.io"),
     ("govbr", "Portal gov.br", "Governo", "www.gov.br"),
     ("bcb", "Banco Central do Brasil", "Governo", "www.bcb.gov.br"),
     ("serpro", "Serpro", "Governo", "www.serpro.gov.br"),
@@ -146,6 +145,9 @@ def main(saida):
         print(f"{sid:12} {p.get('status', p.get('erro'))} tls={p['tls'].get('versao', '-')} cab={len(p.get('h', []))}")
 
     hist = [d for d in (velho["historico"] if velho else []) if d["data"] != hoje]
+    ids = {x[0] for x in SITES}
+    for d in hist:  # site retirado da lista sai também do histórico
+        d["s"] = {k: v for k, v in d["s"].items() if k in ids}
     hist.append({"data": hoje, "s": dia})
     hist = sorted(hist, key=lambda d: d["data"])[-DIAS:]
     # descarta perfis que saíram da janela de 30 dias e renumera

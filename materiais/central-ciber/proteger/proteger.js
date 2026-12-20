@@ -86,9 +86,8 @@
   function auditarVivo() {
     fetch(location.pathname, { cache: 'no-store' }).then(function (r) {
       var h = []; r.headers.forEach(function (v, k) { h.push([k.toLowerCase(), v]); });
-      var p = D && location.hostname === 'maatths.github.io' ? perfil('portfolio') : null;
       $('#colar').value = 'HTTP ' + r.status + '\n' + h.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n');
-      iniciar({ titulo: 'Este site, agora', host: location.host, fonte: 'Lido ao vivo pelo seu navegador' + (p ? ' · TLS e redirecionamento do monitor' : ''), base: { h: h, https: location.protocol === 'https:', http: p ? p.http : null, tls: p && p.tls && !p.tls.erro ? p.tls : null } });
+      iniciar({ titulo: 'Este site, agora', host: location.host, fonte: 'Lido ao vivo pelo seu navegador', base: { h: h, https: location.protocol === 'https:', http: null, tls: null } });
     }).catch(function () { toast('Não consegui ler', 'O navegador bloqueou a leitura dos cabeçalhos.', '#f87171'); });
   }
   $('#btnAuditar').addEventListener('click', function () { $$('.fontes .chip-b').forEach(function (x) { x.classList.remove('sel'); }); auditarTexto(); });
@@ -484,7 +483,7 @@
   function renderRanking(varrer) {
     var l = linhasMon();
     $('#ranking').innerHTML = l.length ? l.map(function (x, i) {
-      var r = x.r, v = x.v, voce = x.s.id === 'portfolio';
+      var r = x.r, v = x.v, voce = false;
       if (!r) { var p = perfil(x.s.id); return '<div class="rk sem"><span class="pos">–</span><span class="g" style="--c:#2a3448;color:var(--muted)">?</span><span class="nm"><b>' + esc(x.s.nome) + '</b><small>' + esc(x.s.host) + '</small></span><span class="mut">Sem leitura: ' + (p && p.erro === 'certificado' ? 'o coletor não conseguiu validar a cadeia do certificado' : p && p.erro === 'tempo' ? 'não respondeu a tempo' : 'o site não respondeu ao coletor') + '</span><span></span></div>'; }
       return '<div class="rk' + (voce ? ' voce' : '') + '" data-site="' + x.s.id + '" style="animation-delay:' + (varrer ? i * 60 : i * 25) + 'ms"><span class="pos">' + (i + 1) + '</span><span class="g" style="--c:' + PT.COR[r.grade] + ';background:' + PT.COR[r.grade] + '">' + r.grade + '</span><span class="nm"><b>' + esc(x.s.nome) + '</b><small>' + esc(x.s.host) + ' · ' + esc(x.s.setor) + '</small></span>' +
         '<div class="barra" style="--c:' + PT.COR[r.grade] + '"><i data-w="' + r.nota + '%"></i></div><span class="var" style="color:' + (v > 0 ? 'var(--ok)' : v < 0 ? 'var(--bad)' : 'var(--muted)') + '" title="Variação desde a leitura anterior">' + (v == null ? r.nota : (v > 0 ? '▲' : v < 0 ? '▼' : '=') + ' ' + r.nota) + '</span></div>';
@@ -536,7 +535,7 @@
   $('#varrer').addEventListener('click', function () { this.disabled = true; renderRanking(true); renderMapa(true); });
   function renderHist() {
     var sel = $('#histSite');
-    if (!sel.options.length) sel.innerHTML = '<option value="">Média dos sites</option>' + D.sites.map(function (s) { return '<option value="' + s.id + '"' + (s.id === 'portfolio' ? '' : '') + '>' + esc(s.nome) + '</option>'; }).join('');
+    if (!sel.options.length) sel.innerHTML = '<option value="">Média dos sites</option>' + D.sites.map(function (s) { return '<option value="' + s.id + '">' + esc(s.nome) + '</option>'; }).join('');
     var id = sel.value, n = D.historico.length;
     var pts = D.historico.map(function (dia, k) {
       if (id) { var r = AV[id][k]; return r ? r.nota : null; }
@@ -599,7 +598,7 @@
   abrirAba(aba0, true);
   carregar().then(function () {
     montarFontes(); renderMud();
-    if (!A) { auditarSite('portfolio'); var b = $('#fonteSites [data-site="portfolio"]'); if (b) b.classList.add('sel'); if (aba0 !== 'auditor') $('#resAud').hidden = false; }
+    if (!A) { var b = $('#fonteEx [data-ex="1"]'); if (b) b.click(); }
     if (!$('#monitor').hidden) renderMonitor(false);
   }).catch(function () { $('#fonteSites').innerHTML = '<span class="mut">Não foi possível carregar o monitor.</span>'; $('#fonteDados').textContent = 'Não foi possível carregar os dados do monitor.'; });
   window.PT_ = { get D() { return D; }, AV: AV, get A() { return A; }, get R() { return R; }, G: G, referer: referer, abrirLab: abrirLab };

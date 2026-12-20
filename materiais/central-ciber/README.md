@@ -42,7 +42,7 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 - Entradas: um site do monitor, três exemplos fictícios, o próprio site lido ao vivo pelo navegador, ou o texto de `curl -IL` ou do DevTools (várias respostas seguidas, formato nome/valor em linhas separadas).
 - "E se" por proteção e por penalidade, gerador de configuração (nginx, Apache, Netlify/Cloudflare Pages, IIS e meta para GitHub Pages) com montador de CSP e nota ao vivo.
 - Laboratório: injeção de script com a CSP real do navegador num frame isolado (sandbox), clickjacking, SSL stripping contra HSTS e preload, MIME sniffing e vazamento pelo Referer calculado com as regras de cada política.
-- Monitor diário: `proteger/coletar_cabecalhos.py` (só biblioteca padrão) faz um acesso à página inicial de 17 sites públicos, guarda só os cabeçalhos de segurança (cookies sem nome nem valor), TLS e validade do certificado, com 30 dias de histórico sem repetir perfis. Roda em `.github/workflows/cabecalhos.yml` e publica na branch `dados-cabecalhos`; a página cai para `proteger/dados/cabecalhos.json` se a fonte automática falhar.
+- Monitor diário: `proteger/coletar_cabecalhos.py` (só biblioteca padrão) faz um acesso à página inicial de 16 sites públicos, guarda só os cabeçalhos de segurança (cookies sem nome nem valor), TLS e validade do certificado, com 30 dias de histórico sem repetir perfis. Roda em `.github/workflows/cabecalhos.yml` e publica na branch `dados-cabecalhos`; a página cai para `proteger/dados/cabecalhos.json` se a fonte automática falhar.
 - Sugere o nível dos controles PR-4 e PR-5 no Governar, sem alterar as respostas.
 
 ## Módulo Responder (analisador de phishing)
