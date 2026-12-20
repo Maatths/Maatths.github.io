@@ -9,7 +9,7 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 | ID · Identificar | Monitor de vulnerabilidades (catálogo KEV da CISA) | ✅ Fase 3 |
 | RS · Responder | Analisador de phishing | ✅ Fase 4 |
 | PR · Proteger | Auditor de cabeçalhos de segurança | ✅ Fase 5 |
-| RC · Recuperar | Playbooks de incidente | Fase 6 |
+| RC · Recuperar | Exercício de crise, plano de recuperação e playbooks | ✅ Fase 6 |
 
 ## Módulo Governar
 - 27 controles, escala de maturidade de 0 a 4 (Inexistente → Otimizado).
@@ -44,6 +44,13 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 - Laboratório: injeção de script com a CSP real do navegador num frame isolado (sandbox), clickjacking, SSL stripping contra HSTS e preload, MIME sniffing e vazamento pelo Referer calculado com as regras de cada política.
 - Monitor diário: `proteger/coletar_cabecalhos.py` (só biblioteca padrão) faz um acesso à página inicial de 16 sites públicos, guarda só os cabeçalhos de segurança (cookies sem nome nem valor), TLS e validade do certificado, com 30 dias de histórico sem repetir perfis. Roda em `.github/workflows/cabecalhos.yml` e publica na branch `dados-cabecalhos`; a página cai para `proteger/dados/cabecalhos.json` se a fonte automática falhar.
 - Sugere o nível dos controles PR-4 e PR-5 no Governar, sem alterar as respostas.
+
+## Módulo Recuperar (exercício de crise e plano de recuperação)
+- Exercício de crise: ransomware na operadora fictícia Telco Exemplo, com 8 decisões em sequência, relógio, sistemas cifrando e voltando, e indicadores de tempo fora do ar, dados perdidos, clientes afetados, reputação e custo. O placar compara a sua condução com não reagir e com o melhor caminho possível (busca em todas as rotas) para o seu plano de recuperação. Pagar o resgate nunca está no melhor caminho.
+- Plano de recuperação: 9 serviços com RTO e RPO alvo, dependências entre eles, estratégia de backup por serviço (semanal, diária, de hora em hora ou replicação contínua), cópia imutável e número de equipes. A ordem de restauração respeita as dependências, e o cronograma animado mostra o que cumpre cada RTO.
+- Testes de restauração: as cópias saem do plano; os testes revelam falhas realistas (cópia corrompida, chave fora do cofre, caixas fora do job, retenção curta, log de transações ausente) e verificam a regra 3-2-1.
+- Playbooks para ransomware, vazamento, DDoS, conta comprometida e falha de fornecedor, com etapas marcadas com horário, relógio da ANPD em 3 dias úteis (Res. CD/ANPD 15/2024, com feriados nacionais), árvore "precisa notificar?" e rascunhos para clientes, imprensa, ANPD, Anatel e colaboradores, exportáveis em Markdown.
+- Sugere o nível dos controles RC-1, RC-2, RC-3 e PR-6 no Governar, sem alterar as respostas.
 
 ## Módulo Responder (analisador de phishing)
 - Leitor de e-mail no navegador: cabeçalhos dobrados, palavras codificadas (RFC 2047), partes múltiplas aninhadas, quoted-printable, base64, charsets como ISO-8859-1 e nomes de anexo codificados; calcula o SHA-256 dos anexos.

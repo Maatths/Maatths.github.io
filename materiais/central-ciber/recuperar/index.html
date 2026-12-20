@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperar · Exercício de crise e plano de recuperação · Central de Segurança Cibernética</title>
+<meta name="description" content="Exercício de crise de ransomware ao vivo, plano de recuperação com RTO, RPO e ordem de restauração, testes de restauração com a regra 3-2-1 e playbooks de incidente com prazos da ANPD e comunicação de crise.">
+<link rel="stylesheet" href="../assets/estilo.css?v=3">
+<link rel="stylesheet" href="recuperar.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5.1 13.6 12 15 6.9-1.4 12-7.6 12-15V7z" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Central de Segurança Cibernética
+    </a>
+    <span class="crumbs">/ <b style="color:#f472b6">RC</b> Recuperar</span>
+    <nav><a href="../">Todos os módulos</a><a href="../../../">← Portfólio</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-bottom: 18px">
+    <div class="eyebrow" style="color:#f472b6">Módulo RC · Recuperar</div>
+    <h1>Exercício de crise e plano de recuperação</h1>
+    <p class="lead">São 03:12 de um sábado e um ransomware começa a cifrar os sistemas da Telco Exemplo, uma operadora fictícia. Conduza a crise decisão por decisão, monte o plano que define em que ordem cada serviço volta, teste se os backups restauram de verdade e use os playbooks para conter, recuperar e comunicar dentro dos prazos da <b>ANPD</b> e da <b>Anatel</b>.</p>
+  </section>
+
+  <nav class="abas no-print" id="abas" role="tablist">
+    <button data-aba="exercicio" class="ativa">1 · Exercício de crise</button>
+    <button data-aba="plano">2 · Plano de recuperação</button>
+    <button data-aba="testes">3 · Testes de restauração <span class="cont" id="contTes" hidden></span></button>
+    <button data-aba="playbooks">4 · Playbooks e comunicação</button>
+  </nav>
+
+  <!-- Exercício -->
+  <section id="exercicio" class="aba">
+    <div class="ex-topo card">
+      <div><h3 id="exTitulo">Ransomware na Telco Exemplo</h3><p class="sub" style="margin:0" id="exSub">8 decisões, cada uma muda o que acontece depois. Não há volta: como numa crise de verdade.</p></div>
+      <div class="acoes"><div class="relogio" id="exRelogio">Sáb 03:12</div><button class="btn ghost small" id="exRecomecar">↺ Recomeçar</button></div>
+    </div>
+    <div class="kpis" id="exKpis"></div>
+    <div class="ex-grid">
+      <div class="card">
+        <div class="cab"><h3>Sistemas</h3><span class="mut" id="exLeg"></span></div>
+        <div class="tiles" id="exTiles"></div>
+        <div class="selos" id="exSelos"></div>
+      </div>
+      <div class="card ex-palco" id="exPalco"></div>
+      <div class="card"><h3>Linha do tempo</h3><div class="feed" id="exFeed"></div></div>
+    </div>
+    <div class="card placar" id="exPlacar" hidden></div>
+  </section>
+
+  <!-- Plano -->
+  <section id="plano" class="aba" hidden>
+    <div class="card">
+      <div class="cab"><div><h3>Cenário: perda total do datacenter principal</h3><p class="sub" style="margin:0">Escolha a estratégia de backup de cada serviço e quantas equipes trabalham em paralelo. A ordem de restauração respeita as dependências: nada volta antes do que ele precisa.</p></div>
+        <div class="acoes"><button class="btn small" data-preset="atual">Estado atual</button><button class="btn small" data-preset="rec">✨ Recomendado</button><button class="btn small primary" id="plSimular">▶ Simular a recuperação</button></div></div>
+      <div class="pl-cfg"><label class="mut">Equipes em paralelo <b id="plEqV" style="color:var(--text)"></b><input type="range" id="plEq" min="1" max="4" step="1"></label></div>
+    </div>
+    <div class="kpis" id="plKpis"></div>
+    <div class="card">
+      <div class="cab"><div><h3>Cronograma de restauração</h3><p class="sub" style="margin:0">Barra: tempo para o serviço voltar. Traço rosa: RTO, o prazo máximo combinado com o negócio.</p></div><span class="relogio" id="plRelogio">T+0h</span></div>
+      <div class="gantt-wrap"><svg id="plGantt" class="gantt"></svg></div>
+    </div>
+    <div class="duo">
+      <div class="card"><h3>Serviços</h3><p class="sub">Estratégia de backup, RPO (quanto dado se perde) e custo</p><div id="plServ"></div></div>
+      <div class="card"><h3>Dependências</h3><p class="sub">Passe o mouse num serviço para ver do que ele depende</p><svg id="plDep" class="dep" viewBox="0 0 520 330"></svg></div>
+    </div>
+  </section>
+
+  <!-- Testes -->
+  <section id="testes" class="aba" hidden>
+    <div class="card">
+      <div class="cab"><div><h3>Backup que nunca foi restaurado é só uma esperança</h3><p class="sub" style="margin:0">As cópias vêm do seu plano de recuperação. Rode os testes, veja o que falha e corrija.</p></div>
+        <div class="acoes"><button class="btn small primary" id="tsTodos">▶ Testar todas as cópias</button><button class="btn small ghost" id="tsZerar">Zerar testes</button></div></div>
+    </div>
+    <div class="kpis" id="tsKpis"></div>
+    <div class="card"><div id="tsLista"></div></div>
+  </section>
+
+  <!-- Playbooks -->
+  <section id="playbooks" class="aba" hidden>
+    <div class="card">
+      <div class="cab"><div><h3>Qual é o incidente?</h3><p class="sub" style="margin:0">Cada tipo traz as etapas de contenção, erradicação e recuperação. Comunicação e lições aprendidas valem para todos.</p></div></div>
+      <div class="tipos" id="pbTipos"></div>
+      <div class="inc"><label><span class="mut">Detectado em</span><input type="datetime-local" id="pbInicio"></label><button class="btn small ghost" id="pbZerar">Começar de novo</button></div>
+    </div>
+    <div class="relogios" id="pbRelogios"></div>
+    <div class="duo">
+      <div class="card"><div class="cab"><h3>Etapas</h3><div class="anel" id="pbAnel"></div></div><div id="pbEtapas"></div></div>
+      <div class="card"><h3>Precisa notificar?</h3><p class="sub">Responda e o caminho se acende.</p><div class="arvore" id="pbArvore"></div></div>
+    </div>
+    <div class="card">
+      <div class="cab"><div><h3>Comunicação de crise</h3><p class="sub" style="margin:0">Rascunhos preenchidos com os dados do incidente. Revise com o jurídico e o encarregado de dados antes de enviar.</p></div>
+        <div class="acoes"><button class="btn small" id="pbCopiar">📋 Copiar</button><button class="btn small primary" id="pbBaixar">⬇ Baixar playbook e mensagens (.md)</button></div></div>
+      <div class="msg-grid">
+        <div class="msg-campos" id="pbCampos"></div>
+        <div><div class="formatos" id="pbPublicos"></div><pre class="codigo msg" id="pbMsg"></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="card governar-sug" id="sugestao"></div>
+
+  <p class="note" style="margin-top:24px">Projeto de portfólio com fins educativos. A Telco Exemplo, seus sistemas, números e clientes são fictícios e as simulações são determinísticas. Prazos: comunicação de incidente com risco ou dano relevante à ANPD e aos titulares em 3 dias úteis (Res. CD/ANPD nº 15/2024; LGPD, art. 48); incidentes relevantes em telecomunicações seguem o procedimento da Anatel (Res. nº 740/2020). As mensagens são rascunhos e não substituem orientação jurídica.</p>
+</main>
+
+<div class="toasts no-print" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+
+<footer>
+  <div class="wrap">
+    <span>Matheus Oliveira · <a href="../../../">maatths.github.io</a></span>
+    <span class="mono">Fase 6 de 6 · NIST CSF RC.RP e RC.CO · ANPD e Anatel · sem servidor</span>
+  </div>
+</footer>
+
+<script src="../assets/controles.js?v=3"></script>
+<script src="recuperar.js?v=1"></script>
+</body>
+</html>

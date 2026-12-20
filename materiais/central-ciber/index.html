@@ -71,6 +71,7 @@
         <a class="btn small" href="identificar/">🎯 Vulnerabilidades</a>
         <a class="btn small" href="proteger/">🛡️ Cabeçalhos</a>
         <a class="btn small" href="responder/">🎣 Phishing</a>
+        <a class="btn small" href="recuperar/">♻️ Recuperação</a>
       </div>
     </div>
     <svg class="wheel" id="roda" viewBox="0 0 400 400" role="img" aria-label="Roda das seis funções do NIST CSF 2.0"></svg>
@@ -105,7 +106,7 @@
 <script src="assets/controles.js?v=3"></script>
 <script>
 (function () {
-  var PRONTOS = { governar: true, detectar: true, identificar: true, proteger: true, responder: true };
+  var PRONTOS = { governar: true, detectar: true, identificar: true, proteger: true, responder: true, recuperar: true };
   var estado = null;
   try { estado = JSON.parse(localStorage.getItem(CC.STORAGE)); } catch (e) {}
   if (new URLSearchParams(location.search).get('exemplo') === '1') estado = CC.EXEMPLO;
@@ -150,7 +151,7 @@
   // Cartões de módulo
   var nomes = {
     governar: 'Conformidade regulatória', identificar: 'Monitor de vulnerabilidades', proteger: 'Auditor de cabeçalhos de segurança',
-    detectar: 'Mini-SOC: análise de logs', responder: 'Analisador de phishing', recuperar: 'Playbooks de incidente'
+    detectar: 'Mini-SOC: análise de logs', responder: 'Analisador de phishing', recuperar: 'Exercício de crise e recuperação'
   };
   var textos = {
     governar: 'Autoavaliação de maturidade com mapa Anatel × NIST × ISO × LGPD, lacunas e plano de ação priorizado.',
@@ -158,7 +159,7 @@
     proteger: 'Nota de segurança web por site: HTTPS, HSTS, CSP e outros cabeçalhos de proteção.',
     detectar: 'Logs sintéticos e regras de detecção de força bruta, password spraying e login impossível, mapeadas ao MITRE ATT&CK.',
     responder: 'Análise de URLs e cabeçalhos de e-mail com sinais de alerta e veredito explicado.',
-    recuperar: 'Roteiros de resposta por tipo de incidente, com prazos de comunicação à Anatel e à ANPD.'
+    recuperar: 'Exercício de ransomware ao vivo, plano de RTO e RPO, testes de restauração e playbooks com prazos da ANPD e da Anatel.'
   };
   document.getElementById('mods').innerHTML = CC.FUNCOES.map(function (f, i) {
     var pronto = PRONTOS[f.modulo];
