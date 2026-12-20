@@ -8,7 +8,7 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 | DE · Detectar | Mini-SOC: logs sintéticos e regras mapeadas ao MITRE ATT&CK | ✅ Fase 2 |
 | ID · Identificar | Monitor de vulnerabilidades (catálogo KEV da CISA) | ✅ Fase 3 |
 | RS · Responder | Analisador de phishing | ✅ Fase 4 |
-| PR · Proteger | Auditor de cabeçalhos de segurança | Fase 5 |
+| PR · Proteger | Auditor de cabeçalhos de segurança | ✅ Fase 5 |
 | RC · Recuperar | Playbooks de incidente | Fase 6 |
 
 ## Módulo Governar
@@ -36,6 +36,14 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 - Inventário editável de uma operadora fictícia; cada falha que afeta um ativo ganha uma nota de 0 a 100 (EPSS 45, ransomware 20, inclusão recente 15, criticidade do ativo 12, exposição à internet 8) e um SLA interno (crítica 7 dias, alta 15, média 30).
 - Mapa de prioridade (EPSS × tempo no catálogo), fila de correção, quadro de SLA com arrastar e soltar e simulador "e se" com aplicar e desfazer. O andamento das correções é simulado.
 - Sugere o nível dos controles ID-3 e ID-4 no Governar, sem alterar as respostas.
+
+## Módulo Proteger (auditor de cabeçalhos de segurança)
+- Nota de A+ a F com peso explicado: HSTS 20, CSP 25, anti-clickjacking 15, nosniff 10, Referrer-Policy 10, Permissions-Policy 10, COOP 5, CORP 5. Penalidades para HTTP sem redirecionar, versão do servidor exposta, cookie sem Secure e TLS antigo; sem HTTPS ou com certificado vencido a nota é F.
+- Entradas: um site do monitor, três exemplos fictícios, o próprio site lido ao vivo pelo navegador, ou o texto de `curl -IL` ou do DevTools (várias respostas seguidas, formato nome/valor em linhas separadas).
+- "E se" por proteção e por penalidade, gerador de configuração (nginx, Apache, Netlify/Cloudflare Pages, IIS e meta para GitHub Pages) com montador de CSP e nota ao vivo.
+- Laboratório: injeção de script com a CSP real do navegador num frame isolado (sandbox), clickjacking, SSL stripping contra HSTS e preload, MIME sniffing e vazamento pelo Referer calculado com as regras de cada política.
+- Monitor diário: `proteger/coletar_cabecalhos.py` (só biblioteca padrão) faz um acesso à página inicial de 17 sites públicos, guarda só os cabeçalhos de segurança (cookies sem nome nem valor), TLS e validade do certificado, com 30 dias de histórico sem repetir perfis. Roda em `.github/workflows/cabecalhos.yml` e publica na branch `dados-cabecalhos`; a página cai para `proteger/dados/cabecalhos.json` se a fonte automática falhar.
+- Sugere o nível dos controles PR-4 e PR-5 no Governar, sem alterar as respostas.
 
 ## Módulo Responder (analisador de phishing)
 - Leitor de e-mail no navegador: cabeçalhos dobrados, palavras codificadas (RFC 2047), partes múltiplas aninhadas, quoted-printable, base64, charsets como ISO-8859-1 e nomes de anexo codificados; calcula o SHA-256 dos anexos.

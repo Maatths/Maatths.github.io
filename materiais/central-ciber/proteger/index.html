@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proteger · Auditor de cabeçalhos de segurança · Central de Segurança Cibernética</title>
+<meta name="description" content="Auditor de cabeçalhos de segurança: nota de A+ a F com peso explicado, simulação 'e se', gerador de configuração para nginx, Apache, Netlify e IIS, laboratório de ataques e monitor diário de sites públicos com TLS e certificado.">
+<link rel="stylesheet" href="../assets/estilo.css?v=3">
+<link rel="stylesheet" href="proteger.css?v=3">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5.1 13.6 12 15 6.9-1.4 12-7.6 12-15V7z" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Central de Segurança Cibernética
+    </a>
+    <span class="crumbs">/ <b style="color:#34d399">PR</b> Proteger</span>
+    <nav><a href="../">Todos os módulos</a><a href="../../../">← Portfólio</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-bottom: 18px">
+    <div class="eyebrow" style="color:#34d399">Módulo PR · Proteger</div>
+    <h1>Auditor de cabeçalhos de segurança</h1>
+    <p class="lead">Cabeçalhos HTTP são as instruções que o servidor dá ao navegador para proteger quem visita o site: só HTTPS, de onde podem vir scripts, quem pode exibir a página num frame. Audite um site, veja a nota subir ligando cada proteção, gere a configuração para o seu servidor e assista a cada ataque acontecer com e sem a proteção.</p>
+  </section>
+
+  <nav class="abas no-print" id="abas" role="tablist">
+    <button data-aba="auditor" class="ativa">1 · Auditor</button>
+    <button data-aba="gerador">2 · Gerador de configuração</button>
+    <button data-aba="lab">3 · Laboratório de ataques</button>
+    <button data-aba="monitor">4 · Monitor diário <span class="cont" id="contMon" hidden></span></button>
+  </nav>
+
+  <!-- Auditor -->
+  <section id="auditor" class="aba">
+    <div class="card">
+      <div class="cab"><div><h3>O que auditar</h3><p class="sub" style="margin:0">Escolha um site do monitor, um exemplo fictício, este próprio site ao vivo, ou cole a saída de <code>curl -IL https://seu.site</code> (ou os cabeçalhos copiados do DevTools, aba Rede).</p></div></div>
+      <div class="fontes">
+        <div><span class="rot">Ao vivo</span><div class="chips" id="fonteVivo"></div></div>
+        <div><span class="rot">Monitor diário</span><div class="chips" id="fonteSites"></div></div>
+        <div><span class="rot">Exemplos fictícios</span><div class="chips" id="fonteEx"></div></div>
+      </div>
+      <textarea id="colar" spellcheck="false" rows="6" placeholder="curl -IL https://seu.site&#10;HTTP/2 200&#10;strict-transport-security: max-age=31536000&#10;content-security-policy: default-src 'self'&#10;…"></textarea>
+      <div class="acoes" style="margin-top:10px">
+        <button class="btn primary" id="btnAuditar">🔍 Auditar</button>
+        <button class="btn ghost" id="btnLimpar">Limpar</button>
+        <span class="mut">🔒 O texto colado é lido só no navegador. Nada é enviado.</span>
+      </div>
+    </div>
+
+    <div id="resAud" hidden>
+      <div class="card nota-card" id="notaCard"></div>
+      <div class="cab" style="margin:18px 0 10px"><div><h3>Proteções</h3><p class="sub" style="margin:0">Ligue "e se" numa proteção que falta para ver quanto a nota sobe com o valor recomendado.</p></div>
+        <div class="acoes"><button class="btn small" id="tudoRec">✨ Aplicar todas as recomendações</button><button class="btn small ghost" id="zerarRec">Voltar ao real</button><button class="btn small primary" id="levarGerador">Gerar a configuração →</button></div></div>
+      <div class="checks" id="checks"></div>
+      <div class="duo">
+        <div class="card"><h3>Penalidades</h3><p class="sub">Descontam pontos ou derrubam a nota</p><div id="penal"></div></div>
+        <div class="card"><h3>Alertas</h3><p class="sub">Não descontam, mas merecem atenção</p><div id="alertas"></div></div>
+      </div>
+      <div class="card governar-sug" id="sugestao"></div>
+    </div>
+  </section>
+
+  <!-- Gerador -->
+  <section id="gerador" class="aba" hidden>
+    <div class="ger-grid">
+      <div class="card">
+        <div class="cab"><div><h3>Cabeçalhos</h3><p class="sub" style="margin:0">Marque e ajuste os valores. A nota ao lado acompanha.</p></div></div>
+        <div id="gerCabs"></div>
+        <h3 style="margin-top:18px">Montador de CSP</h3>
+        <p class="sub">Clique nas fontes permitidas em cada diretiva. Fontes perigosas ficam em vermelho.</p>
+        <div id="cspBuilder"></div>
+        <div id="cspAvisos"></div>
+      </div>
+      <div class="ger-lado">
+        <div class="card nota-mini" id="gerNota"></div>
+        <div class="card">
+          <div class="cab"><h3>Configuração pronta</h3><div class="acoes"><button class="btn small" id="copiarCfg">📋 Copiar</button><button class="btn small" id="baixarCfg">⬇ Baixar</button></div></div>
+          <div class="formatos" id="formatos"></div>
+          <pre class="codigo" id="cfg"></pre>
+          <p class="mut" id="cfgNota" style="margin:8px 0 0"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Laboratório -->
+  <section id="lab" class="aba" hidden>
+    <div class="lab-grid">
+      <div class="lab-menu" id="labMenu"></div>
+      <div class="card lab-palco">
+        <div class="cab"><div><h3 id="labTitulo"></h3><p class="sub" style="margin:0" id="labSub"></p></div>
+          <label class="sw-grande"><input type="checkbox" id="labProt"><span></span><b id="labProtTxt">Proteção desligada</b></label></div>
+        <div id="labPalco"></div>
+        <div class="lab-rodape"><button class="btn primary" id="labRodar">▶ Executar o ataque</button><span class="mut" id="labTipo"></span></div>
+        <div id="labRes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Monitor -->
+  <section id="monitor" class="aba" hidden>
+    <div class="card fonte-dados" id="fonteDados">Carregando os dados…</div>
+    <div class="kpis" id="kpisMon"></div>
+    <div class="card">
+      <div class="cab"><div><h3>Ranking</h3><p class="sub" style="margin:0">Clique num site para abrir a auditoria completa.</p></div>
+        <div class="acoes"><select id="ordem" style="width:auto"><option value="nota">Ordenar pela nota</option><option value="nome">Ordenar pelo nome</option><option value="var">Ordenar pela variação</option></select><button class="btn small primary" id="varrer">▶ Rodar a varredura</button></div></div>
+      <div class="filtros"><div class="chips" id="filtroSetor"></div><div class="chips" id="filtroCab"></div></div>
+      <div id="ranking"></div>
+    </div>
+    <div class="card">
+      <div class="cab"><div><h3>Mapa de proteções</h3><p class="sub" style="margin:0">✓ completa · ~ parcial · ✗ ausente. Passe o mouse para ver o valor; clique num cabeçalho para ver o ataque.</p></div></div>
+      <div class="mapa-wrap"><table class="mapa" id="mapa"></table></div>
+    </div>
+    <div class="duo">
+      <div class="card"><div class="cab"><div><h3>Evolução da nota</h3><p class="sub" style="margin:0" id="histSub"></p></div><select id="histSite" style="width:auto"></select></div><svg id="hist" viewBox="0 0 600 220" class="hist"></svg></div>
+      <div class="card"><h3>O que mudou</h3><p class="sub" id="mudSub">Desde a leitura anterior</p><div id="mudancas"></div></div>
+    </div>
+    <p class="note">Cabeçalho é um sinal de higiene, não uma nota de segurança da organização: um site pode compensar com outras defesas, e a página inicial pode ter regras diferentes do restante. A coleta faz um único acesso diário à página inicial de cada site, como um navegador comum.</p>
+  </section>
+
+  <p class="note" style="margin-top:24px">Projeto de portfólio com fins educativos. As demonstrações do laboratório rodam isoladas dentro desta página e não fazem nenhum acesso a outros sites; a de injeção de script usa a CSP de verdade do seu navegador, as demais são simulações explicadas passo a passo. Os exemplos usam domínios reservados para teste (.example).</p>
+</main>
+
+<div class="toasts no-print" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+
+<footer>
+  <div class="wrap">
+    <span>Matheus Oliveira · <a href="../../../">maatths.github.io</a></span>
+    <span class="mono">Fase 5 de 6 · OWASP Secure Headers · NIST CSF PR.PS e PR.DS · sem servidor</span>
+  </div>
+</footer>
+
+<script src="../assets/controles.js?v=3"></script>
+<script src="regras.js?v=1"></script>
+<script src="proteger.js?v=3"></script>
+</body>
+</html>

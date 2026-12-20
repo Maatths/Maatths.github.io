@@ -69,6 +69,7 @@
         <span class="mono" style="font-size: 12px; color: var(--muted); margin-right: 2px;">Módulos práticos:</span>
         <a class="btn small" href="detectar/">🚨 Mini-SOC</a>
         <a class="btn small" href="identificar/">🎯 Vulnerabilidades</a>
+        <a class="btn small" href="proteger/">🛡️ Cabeçalhos</a>
         <a class="btn small" href="responder/">🎣 Phishing</a>
       </div>
     </div>
@@ -104,7 +105,7 @@
 <script src="assets/controles.js?v=3"></script>
 <script>
 (function () {
-  var PRONTOS = { governar: true, detectar: true, identificar: true, responder: true };
+  var PRONTOS = { governar: true, detectar: true, identificar: true, proteger: true, responder: true };
   var estado = null;
   try { estado = JSON.parse(localStorage.getItem(CC.STORAGE)); } catch (e) {}
   if (new URLSearchParams(location.search).get('exemplo') === '1') estado = CC.EXEMPLO;

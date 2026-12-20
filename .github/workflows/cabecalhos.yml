@@ -1,0 +1,43 @@
+# Lê todo dia os cabeçalhos de segurança de uma lista fixa de sites públicos para o
+# módulo Proteger da Central de Segurança Cibernética. Um único acesso à página
+# inicial de cada site. O resultado (com 30 dias de histórico) vai para a branch
+# "dados-cabecalhos", sempre com um único commit.
+name: Atualizar cabeçalhos (Central Ciber)
+
+on:
+  schedule:
+    - cron: '37 10 * * *'   # 07:37 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cabecalhos
+  cancel-in-progress: true
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: materiais/central-ciber/proteger
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ler os cabeçalhos
+        run: python materiais/central-ciber/proteger/coletar_cabecalhos.py "$RUNNER_TEMP/cabecalhos.json"
+      - name: Publicar na branch dados-cabecalhos
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir pub && cp "$RUNNER_TEMP/cabecalhos.json" pub/ && cd pub
+          printf '# Dados do módulo Proteger\n\nGerado automaticamente por .github/workflows/cabecalhos.yml: cabeçalhos de segurança, TLS e certificado de uma lista fixa de sites públicos, com 30 dias de histórico.\n' > README.md
+          git init -q -b dados-cabecalhos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cabecalhos.json README.md
+          git commit -q -m "Cabeçalhos de $(date -u +%Y-%m-%d)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dados-cabecalhos
