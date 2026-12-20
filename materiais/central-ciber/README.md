@@ -2,6 +2,8 @@
 
 Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada função vira um módulo prático, e todos alimentam um painel de maturidade que cruza a **Resolução Anatel nº 740/2020**, a **LGPD** e a **ISO/IEC 27001:2022**.
 
+Documentação interativa (módulos, arquitetura, fases, matriz de controles, decisões e glossário): [`docs/`](docs/).
+
 | Função | Módulo | Status |
 |---|---|---|
 | GV · Governar | Conformidade regulatória: autoavaliação, cobertura por norma e plano de ação | ✅ Fase 1 |

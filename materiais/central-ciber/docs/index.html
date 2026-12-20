@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentação · Central de Segurança Cibernética</title>
+<meta name="description" content="Documentação interativa da Central de Segurança Cibernética: módulos por função do NIST CSF 2.0, arquitetura sem servidor, fases, matriz de 27 controles cruzando Anatel, LGPD e ISO 27001, decisões de projeto e glossário.">
+<link rel="stylesheet" href="../assets/estilo.css?v=3">
+<link rel="stylesheet" href="docs.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5.1 13.6 12 15 6.9-1.4 12-7.6 12-15V7z" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Central de Segurança Cibernética
+    </a>
+    <span class="crumbs">/ Documentação</span>
+    <nav><a href="../">Todos os módulos</a><a href="../../../">← Portfólio</a></nav>
+  </div>
+</header>
+
+<nav class="indice no-print" id="indice">
+  <a href="#visao">Visão geral</a><a href="#modulos">Módulos</a><a href="#experimente">Experimente</a><a href="#arquitetura">Arquitetura</a><a href="#fases">Fases</a><a href="#controles">Controles</a><a href="#decisoes">Decisões</a><a href="#glossario">Glossário</a><a href="#estrutura">Estrutura</a>
+  <i class="progresso" id="progresso"></i>
+</nav>
+
+<main class="wrap">
+  <section class="hero" id="visao">
+    <div class="eyebrow">Documentação do projeto</div>
+    <h1>Como a Central foi pensada e construída</h1>
+    <p class="lead">Uma plataforma de portfólio que transforma as seis funções do <b>NIST CSF 2.0</b> em módulos práticos, todos ligados a uma autoavaliação que cruza a <b>Res. Anatel nº 740/2020</b>, a <b>LGPD</b> e a <b>ISO/IEC 27001:2022</b>. Tudo roda no navegador, sem servidor, com dados públicos reais onde faz sentido e dados fictícios no resto.</p>
+    <div class="numeros" id="numeros"></div>
+  </section>
+
+  <section class="sec revela" id="modulos">
+    <div class="cab"><div><h2>Os seis módulos</h2><p class="sub">Clique numa função da roda ou deixe o tour mostrar cada uma.</p></div>
+      <button class="btn small" id="tour">▶ Tour pelos módulos</button></div>
+    <div class="mod-grid">
+      <svg class="roda" id="roda" viewBox="0 0 360 360" role="img" aria-label="Roda das seis funções do NIST CSF 2.0"></svg>
+      <article class="card ficha" id="ficha"></article>
+    </div>
+  </section>
+
+  <section class="sec revela" id="experimente">
+    <h2>Experimente</h2>
+    <p class="sub">Descubra qual módulo resolve o seu problema, ou teste o que você já sabe.</p>
+    <div class="duo">
+      <div class="card"><h3>Qual módulo me ajuda?</h3><p class="sub">Escolha a situação.</p><div class="problemas" id="problemas"></div><div id="resposta"></div></div>
+      <div class="card quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="sec revela" id="arquitetura">
+    <div class="cab"><div><h2>Arquitetura sem servidor</h2><p class="sub">Escolha um fluxo para ver os dados andando. Passe o mouse num bloco para os detalhes.</p></div>
+      <div class="fluxos" id="fluxos"></div></div>
+    <div class="card"><svg class="arq" id="arq" viewBox="0 0 960 420"></svg><p class="arq-leg" id="arqLeg"></p></div>
+  </section>
+
+  <section class="sec revela" id="fases">
+    <h2>Fases de construção</h2>
+    <p class="sub">Cada fase foi publicada assim que ficou pronta, com o mesmo método: checklist aprovado, construção, validação e publicação.</p>
+    <div class="metodo" id="metodo"></div>
+    <ol class="linha" id="linha"></ol>
+  </section>
+
+  <section class="sec revela" id="controles">
+    <div class="cab"><div><h2>Matriz de controles</h2><p class="sub">Os 27 controles da autoavaliação e as quatro referências de cada um. Filtre por função, por norma ou procure um termo.</p></div></div>
+    <div class="card">
+      <div class="filtros">
+        <input type="search" id="busca" placeholder="Procurar: backup, MFA, art. 48, 5.24…" aria-label="Procurar controles">
+        <div class="chips-f" id="fFuncao"></div>
+        <div class="chips-f" id="fNorma"></div>
+      </div>
+      <div class="barras-n" id="barrasN"></div>
+      <div class="tabela-wrap"><table class="tabela" id="tabela"><thead><tr><th>Controle</th><th>NIST CSF</th><th>ISO 27001</th><th>Res. 740</th><th>LGPD</th><th>Módulo</th></tr></thead><tbody></tbody></table></div>
+      <p class="mut" id="contagem"></p>
+    </div>
+  </section>
+
+  <section class="sec revela" id="decisoes">
+    <h2>Decisões de projeto e limites</h2>
+    <p class="sub">O que foi escolhido de propósito, e o que o projeto não pretende ser. Clique para abrir.</p>
+    <div class="decisoes" id="listaDec"></div>
+  </section>
+
+  <section class="sec revela" id="glossario">
+    <div class="cab"><div><h2>Glossário</h2><p class="sub">Os termos técnicos ficam em inglês, como no dia a dia da área.</p></div>
+      <input type="search" id="buscaG" class="busca-g" placeholder="Procurar termo…" aria-label="Procurar termo no glossário"></div>
+    <div class="letras" id="letras"></div>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <section class="sec revela" id="estrutura">
+    <h2>Estrutura e como rodar</h2>
+    <div class="duo">
+      <div class="card"><h3>Pastas</h3><p class="sub">Clique numa pasta para abrir.</p><div class="arvore" id="arvore"></div></div>
+      <div class="card"><h3>Rodar localmente</h3>
+        <p class="sub">Não há build nem dependências. Basta servir a pasta do portfólio:</p>
+        <pre class="codigo"><button class="copiar" data-copia="python -m http.server 8765">📋</button>python -m http.server 8765</pre>
+        <p class="sub">e abrir <code>http://localhost:8765/materiais/central-ciber/</code>. Para testar as coletas:</p>
+        <pre class="codigo"><button class="copiar" data-copia="python materiais/central-ciber/identificar/coletar_kev.py&#10;python materiais/central-ciber/proteger/coletar_cabecalhos.py">📋</button>python materiais/central-ciber/identificar/coletar_kev.py
+python materiais/central-ciber/proteger/coletar_cabecalhos.py</pre>
+        <h3 style="margin-top:18px">Parâmetros úteis</h3>
+        <ul class="params">
+          <li><code>governar/?exemplo=1</code> carrega uma autoavaliação de exemplo.</li>
+          <li><code>identificar/?fonte=local</code> e <code>proteger/?fonte=local</code> forçam a cópia local dos dados.</li>
+          <li><code>#aba</code> no endereço abre direto uma aba, como <code>recuperar/#playbooks</code>.</li>
+          <li>Cada módulo guarda o próprio estado no <code>localStorage</code>, com chaves <code>centralCiber.*</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:24px">Projeto pessoal de portfólio com fins educativos. Empresas, pessoas, logs, e-mails e inventários são fictícios; os dados públicos (catálogo KEV da CISA, EPSS da FIRST e cabeçalhos HTTP de sites públicos) são lidos como estão. A autoavaliação e os módulos não substituem auditoria nem orientação jurídica.</p>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+<div class="toasts no-print" id="toasts" aria-live="polite"></div>
+
+<footer>
+  <div class="wrap">
+    <span>Matheus Oliveira · <a href="../../../">maatths.github.io</a></span>
+    <span class="mono">Documentação · 6 de 6 fases no ar · NIST CSF 2.0 · Anatel 740 · LGPD · ISO 27001</span>
+  </div>
+</footer>
+
+<script src="../assets/controles.js?v=3"></script>
+<script src="docs.js?v=1"></script>
+</body>
+</html>
