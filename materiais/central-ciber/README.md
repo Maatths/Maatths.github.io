@@ -6,7 +6,7 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 |---|---|---|
 | GV · Governar | Conformidade regulatória: autoavaliação, cobertura por norma e plano de ação | ✅ Fase 1 |
 | DE · Detectar | Mini-SOC: logs sintéticos e regras mapeadas ao MITRE ATT&CK | ✅ Fase 2 |
-| ID · Identificar | Monitor de vulnerabilidades (catálogo KEV da CISA) | Fase 3 |
+| ID · Identificar | Monitor de vulnerabilidades (catálogo KEV da CISA) | ✅ Fase 3 |
 | RS · Responder | Analisador de phishing | Fase 4 |
 | PR · Proteger | Auditor de cabeçalhos de segurança | Fase 5 |
 | RC · Recuperar | Playbooks de incidente | Fase 6 |
@@ -28,6 +28,14 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 - Importa um CSV próprio (lido só no navegador) e exporta o cenário.
 - Validação: 45 cenários (15 sementes × 50, 300 e 1.000 usuários) com os limites padrão, 315 de 315 ataques detectados pela regra principal e 0 falso positivo.
 - Sugere o nível do controle DE-3 no Governar, sem alterar as respostas.
+
+## Módulo Identificar (monitor de vulnerabilidades)
+- Dados reais: catálogo KEV (Known Exploited Vulnerabilities) da CISA, enriquecido com o EPSS da FIRST (chance de exploração em 30 dias).
+- Coleta automática: `identificar/coletar_kev.py` (só biblioteca padrão do Python) roda todo dia no GitHub Actions (`.github/workflows/kev.yml`) e grava o resultado na branch `dados-kev`, sempre com um único commit. A página lê de lá e, se a fonte falhar, usa a cópia em `identificar/dados/kev.json`.
+- Panorama do catálogo com filtros cruzados (mês, fabricante, CWE, ransomware, EPSS), explorador paginado e a "corrida do catálogo", que reproduz 2021 até hoje.
+- Inventário editável de uma operadora fictícia; cada falha que afeta um ativo ganha uma nota de 0 a 100 (EPSS 45, ransomware 20, inclusão recente 15, criticidade do ativo 12, exposição à internet 8) e um SLA interno (crítica 7 dias, alta 15, média 30).
+- Mapa de prioridade (EPSS × tempo no catálogo), fila de correção, quadro de SLA com arrastar e soltar e simulador "e se" com aplicar e desfazer. O andamento das correções é simulado.
+- Sugere o nível dos controles ID-3 e ID-4 no Governar, sem alterar as respostas.
 
 ## Arquitetura
 HTML, CSS e JavaScript puro, sem dependências nem servidor. As respostas ficam só no `localStorage` do navegador. `assets/controles.js` é a base de controles e cálculo compartilhada pelos módulos; `detectar/gerador.js` e `detectar/regras.js` concentram o gerador e o motor de regras do Mini-SOC.

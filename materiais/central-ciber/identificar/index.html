@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identificar · Monitor de vulnerabilidades · Central de Segurança Cibernética</title>
+<meta name="description" content="Monitor de vulnerabilidades exploradas: catálogo KEV da CISA com EPSS da FIRST, atualizado todo dia, cruzado com o inventário de uma operadora fictícia, com priorização, SLA e simulador.">
+<link rel="stylesheet" href="../assets/estilo.css?v=3">
+<link rel="stylesheet" href="identificar.css?v=3">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5.1 13.6 12 15 6.9-1.4 12-7.6 12-15V7z" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Central de Segurança Cibernética
+    </a>
+    <span class="crumbs">/ <b style="color:#38bdf8">ID</b> Identificar</span>
+    <nav><a href="../">Todos os módulos</a><a href="../../../">← Portfólio</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-bottom: 18px">
+    <div class="eyebrow">Módulo ID · Identificar</div>
+    <h1>Monitor de vulnerabilidades exploradas</h1>
+    <p class="lead">O catálogo <b>KEV</b> da CISA lista as falhas que já foram usadas em ataques reais. Aqui ele chega atualizado todo dia, enriquecido com o <b>EPSS</b> (a chance de cada falha ser explorada nos próximos 30 dias) e cruzado com o inventário de uma operadora fictícia, para responder à pergunta que importa: <i>o que eu corrijo primeiro?</i></p>
+  </section>
+
+  <div class="fonte-bar" id="fonteBar"><span class="pulso-dot"></span><span id="fonteTxt">Carregando o catálogo…</span></div>
+
+  <nav class="abas no-print" id="abas" role="tablist">
+    <button data-aba="panorama" class="ativa">1 · Panorama do catálogo</button>
+    <button data-aba="prioridade">2 · Prioridade da operadora <span class="cont" id="contAbertas"></span></button>
+    <button data-aba="sla">3 · Quadro de SLA</button>
+    <button data-aba="inventario">4 · Inventário</button>
+  </nav>
+
+  <div id="carregando" class="card carregando"><div class="spinner"></div>Baixando o catálogo KEV e as notas EPSS…</div>
+
+  <!-- Panorama -->
+  <section id="panorama" class="aba" hidden>
+    <div class="kpis" id="kpisCat"></div>
+
+    <div class="card corrida-card">
+      <div class="cab">
+        <div><h3>A corrida do catálogo</h3><p class="sub" style="margin:0">Fabricantes com mais falhas exploradas, mês a mês, desde a criação do KEV em novembro de 2021.</p></div>
+        <div class="replay no-print">
+          <button class="btn small primary" id="playCorrida">▶ Reproduzir de 2021 até hoje</button>
+          <select id="velCorrida" aria-label="Velocidade"><option value="15000">em 15 s</option><option value="30000" selected>em 30 s</option><option value="60000">em 60 s</option></select>
+        </div>
+      </div>
+      <div class="corrida-topo"><span class="mono data-corrida" id="dataCorrida"></span><span class="mut">falhas no catálogo: <b class="mono" id="totCorrida">0</b></span></div>
+      <div class="corrida" id="corrida"></div>
+      <input type="range" id="scrubCorrida" min="0" max="1000" value="1000" aria-label="Posição no tempo">
+      <div class="ticker mono" id="ticker"></div>
+    </div>
+
+    <div class="filtros-ativos" id="filtrosAtivos"></div>
+
+    <div class="card">
+      <div class="cab"><div><h3>Inclusões por mês</h3><p class="sub" style="margin:0">Clique numa barra para filtrar o mês. Roxo: falhas ligadas a campanhas de ransomware.</p></div>
+        <div class="legenda"><span><i style="background:#38bdf8"></i>sem ransomware conhecido</span><span><i style="background:#a78bfa"></i>usada por ransomware</span></div></div>
+      <div class="graf-wrap"><svg id="grafMes" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg><div class="tip" id="tip" hidden></div></div>
+    </div>
+
+    <div class="trio">
+      <div class="card"><h3>Fabricantes</h3><p class="sub">Clique para filtrar</p><div class="barras" id="grafFab"></div></div>
+      <div class="card"><h3>Tipos de falha (CWE)</h3><p class="sub">As fraquezas de código por trás das falhas</p><div class="barras" id="grafCwe"></div></div>
+      <div class="card"><h3>Ransomware e EPSS</h3><p class="sub">Clique num bloco para filtrar</p><div id="grafRw"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="cab"><div><h3>Explorador do catálogo</h3><p class="sub" style="margin:0" id="infoTab"></p></div>
+        <div class="filtros-logs no-print"><input id="busca" type="search" placeholder="CVE, fabricante, produto…"><select id="ordem"><option value="inc">Mais recentes</option><option value="epss">Maior EPSS</option><option value="cve">CVE</option></select></div></div>
+      <div class="tabela-wrap"><table class="tab" id="tabCat"></table></div>
+      <div class="pag no-print" id="pag"></div>
+    </div>
+  </section>
+
+  <!-- Prioridade -->
+  <section id="prioridade" class="aba" hidden>
+    <div class="kpis" id="kpisOp"></div>
+    <div class="card">
+      <div class="cab"><div><h3>Mapa de prioridade</h3><p class="sub" style="margin:0">Cada ponto é uma falha do catálogo que afeta o inventário. Em cima, maior chance de exploração; à esquerda, entrou há pouco no catálogo. Clique num ponto para ver o detalhe.</p></div>
+        <label class="chk no-print"><input type="checkbox" id="verCorrigidas"> Mostrar corrigidas</label></div>
+      <div class="legenda" style="margin:6px 0 0"><span><b style="color:#f87171">▲</b> Crítica · SLA 7 dias</span><span><b style="color:#fb923c">◆</b> Alta · 15 dias</span><span><b style="color:#fbbf24">●</b> Média · 30 dias</span><span><b style="color:#8b93a7">○</b> Corrigida</span></div>
+      <div class="graf-wrap"><svg id="dispersao" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+    <div class="card">
+      <h3>Fila de correção</h3>
+      <p class="sub">As 15 falhas abertas com a maior nota. A nota (0 a 100) soma o EPSS, o uso por ransomware, há quanto tempo a falha entrou no catálogo e quão crítico e exposto é o ativo.</p>
+      <div id="ranking"></div>
+    </div>
+  </section>
+
+  <!-- SLA -->
+  <section id="sla" class="aba" hidden>
+    <div class="card simulador">
+      <div><h3>E se…?</h3><p class="sub" style="margin:0">Escolha um esforço de correção e veja quanto a exposição da operadora cai antes de aplicar.</p></div>
+      <div class="sim-botoes no-print" id="simBotoes">
+        <button class="btn small" data-sim="top10">Corrigir as 10 de maior nota</button>
+        <button class="btn small" data-sim="rw">Corrigir todas usadas por ransomware</button>
+        <button class="btn small" data-sim="internet">Corrigir as expostas à internet</button>
+        <button class="btn small" data-sim="atrasadas">Zerar as atrasadas</button>
+      </div>
+      <div class="sim-res" id="simRes"></div>
+    </div>
+    <div class="kanban" id="kanban"></div>
+    <div class="card governar-sug" id="sugestao"></div>
+  </section>
+
+  <!-- Inventário -->
+  <section id="inventario" class="aba" hidden>
+    <div class="card">
+      <div class="cab"><div><h3>Inventário da operadora fictícia</h3><p class="sub" style="margin:0">Cada linha liga um fabricante a palavras do nome do produto (separe alternativas com |). Mude a criticidade ou a exposição e veja as prioridades mudarem.</p></div>
+        <button class="btn small" id="restaurarInv">Restaurar exemplo</button></div>
+      <div class="tabela-wrap"><table class="tab inv" id="tabInv"></table></div>
+      <form class="add-inv no-print" id="formInv">
+        <input id="invNome" type="text" placeholder="Nome do ativo (ex.: VPN das lojas)" maxlength="60" required>
+        <input id="invFab" type="text" list="listaFab" placeholder="Fabricante" maxlength="60" required>
+        <input id="invProd" type="text" list="listaProd" placeholder="Produto (ex.: FortiOS)" maxlength="80" required>
+        <select id="invCrit"><option value="alta">Criticidade alta</option><option value="media" selected>Criticidade média</option><option value="baixa">Criticidade baixa</option></select>
+        <label class="chk"><input type="checkbox" id="invNet"> Exposto à internet</label>
+        <button class="btn small primary" type="submit">Adicionar</button>
+        <datalist id="listaFab"></datalist><datalist id="listaProd"></datalist>
+      </form>
+      <p class="mut" id="previaInv"></p>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:24px">Projeto de portfólio com fins educativos. Fontes: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA Known Exploited Vulnerabilities Catalog</a> e <a href="https://www.first.org/epss/" target="_blank" rel="noopener">EPSS da FIRST</a>, coletados todo dia por um GitHub Action. A operadora, o inventário e o andamento das correções são fictícios. O prazo da CISA vale para órgãos federais dos EUA; aqui o prazo é o SLA interno da operadora fictícia.</p>
+</main>
+
+<aside class="gaveta" id="gaveta" hidden aria-label="Detalhe da vulnerabilidade">
+  <div class="gaveta-cab"><b id="gTitulo"></b><button class="btn small" id="fecharGaveta" aria-label="Fechar">✕</button></div>
+  <div class="gaveta-corpo" id="gCorpo"></div>
+</aside>
+<div class="veu" id="veu" hidden></div>
+<div class="toasts no-print" id="toasts" aria-live="polite"></div>
+
+<footer>
+  <div class="wrap">
+    <span>Matheus Oliveira · <a href="../../../">maatths.github.io</a></span>
+    <span class="mono">Fase 3 de 6 · CISA KEV + FIRST EPSS · atualização diária · sem servidor</span>
+  </div>
+</footer>
+
+<script src="../assets/controles.js?v=3"></script>
+<script src="identificar.js?v=3"></script>
+</body>
+</html>

@@ -63,8 +63,9 @@
       <div class="score-box" id="resumo"></div>
       <div style="margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap;">
         <a class="btn primary" href="governar/">Fazer a autoavaliação →</a>
-        <a class="btn" href="governar/?exemplo=1">Ver com dados de exemplo</a>
-        <a class="btn" href="detectar/">Abrir o Mini-SOC 🚨</a>
+        <a class="btn" href="governar/?exemplo=1">Ver exemplo</a>
+        <a class="btn" href="detectar/">Mini-SOC 🚨</a>
+        <a class="btn" href="identificar/">Vulnerabilidades 🎯</a>
       </div>
     </div>
     <svg class="wheel" id="roda" viewBox="0 0 400 400" role="img" aria-label="Roda das seis funções do NIST CSF 2.0"></svg>
@@ -99,7 +100,7 @@
 <script src="assets/controles.js?v=3"></script>
 <script>
 (function () {
-  var PRONTOS = { governar: true, detectar: true };
+  var PRONTOS = { governar: true, detectar: true, identificar: true };
   var estado = null;
   try { estado = JSON.parse(localStorage.getItem(CC.STORAGE)); } catch (e) {}
   if (new URLSearchParams(location.search).get('exemplo') === '1') estado = CC.EXEMPLO;

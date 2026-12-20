@@ -1,0 +1,43 @@
+# Atualiza todo dia o catálogo KEV (CISA) + EPSS (FIRST) usado pelo módulo
+# Identificar da Central de Segurança Cibernética. O resultado vai para a branch
+# "dados-kev", sempre com um único commit, para não encher o histórico da main
+# nem refazer o site a cada atualização.
+name: Atualizar KEV (Central Ciber)
+
+on:
+  schedule:
+    - cron: '17 10 * * *'   # 07:17 em Brasília, depois da publicação diária da CISA
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kev
+  cancel-in-progress: true
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: materiais/central-ciber/identificar
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Coletar KEV e EPSS
+        run: python materiais/central-ciber/identificar/coletar_kev.py "$RUNNER_TEMP/kev.json"
+      - name: Publicar na branch dados-kev
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir pub && cp "$RUNNER_TEMP/kev.json" pub/ && cd pub
+          printf '# Dados do módulo Identificar\n\nGerado automaticamente por .github/workflows/kev.yml. Fontes: CISA KEV e FIRST EPSS.\n' > README.md
+          git init -q -b dados-kev
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kev.json README.md
+          git commit -q -m "Dados KEV + EPSS de $(date -u +%Y-%m-%d)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dados-kev
