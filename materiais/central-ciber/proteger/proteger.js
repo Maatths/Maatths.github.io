@@ -57,7 +57,6 @@
   var R = null, Rreal = null;
   function fichaGrade(g) { return '<span class="g" style="--c:' + PT.COR[g] + '">' + g + '</span>'; }
   function montarFontes() {
-    $('#fonteVivo').innerHTML = '<button class="chip-b" data-vivo="1">🌐 Este site, agora</button>';
     $('#fonteEx').innerHTML = PT.EXEMPLOS.map(function (x, i) { return '<button class="chip-b" data-ex="' + i + '" style="animation-delay:' + i * 40 + 'ms">' + esc(x.titulo) + ' <small class="mut">' + x.host + '</small></button>'; }).join('');
     if (!D) { $('#fonteSites').innerHTML = '<span class="mut">Carregando…</span>'; return; }
     $('#fonteSites').innerHTML = D.sites.map(function (s, i) {
@@ -70,7 +69,6 @@
     $$('.fontes .chip-b').forEach(function (x) { x.classList.toggle('sel', x === b); });
     if (b.dataset.site) auditarSite(b.dataset.site);
     else if (b.dataset.ex) { var x = PT.EXEMPLOS[+b.dataset.ex]; $('#colar').value = x.txt; auditarTexto(x.titulo + ' (fictício)', x.host); }
-    else if (b.dataset.vivo) auditarVivo();
   });
   function auditarSite(id) {
     var s = site(id), p = perfil(id);
@@ -82,13 +80,6 @@
     var l = PT.ler($('#colar').value);
     if (!l.h.length) { toast('Nenhum cabeçalho encontrado', 'Cole linhas no formato <code>nome: valor</code>, como a saída de <code>curl -IL</code>.', '#fbbf24'); return; }
     iniciar({ titulo: titulo || 'Cabeçalhos colados', host: host || (l.url || '').replace(/^https?:\/\//, '') || 'site informado', fonte: 'Texto colado · ' + l.h.length + ' cabeçalho(s)' + (l.blocos > 1 ? ' · ' + l.blocos + ' respostas (vale a última)' : ''), base: { h: l.h, https: l.https, http: l.http, tls: null } });
-  }
-  function auditarVivo() {
-    fetch(location.pathname, { cache: 'no-store' }).then(function (r) {
-      var h = []; r.headers.forEach(function (v, k) { h.push([k.toLowerCase(), v]); });
-      $('#colar').value = 'HTTP ' + r.status + '\n' + h.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n');
-      iniciar({ titulo: 'Este site, agora', host: location.host, fonte: 'Lido ao vivo pelo seu navegador', base: { h: h, https: location.protocol === 'https:', http: null, tls: null } });
-    }).catch(function () { toast('Não consegui ler', 'O navegador bloqueou a leitura dos cabeçalhos.', '#f87171'); });
   }
   $('#btnAuditar').addEventListener('click', function () { $$('.fontes .chip-b').forEach(function (x) { x.classList.remove('sel'); }); auditarTexto(); });
   $('#btnLimpar').addEventListener('click', function () { $('#colar').value = ''; $('#resAud').hidden = true; A = null; $$('.fontes .chip-b').forEach(function (x) { x.classList.remove('sel'); }); });
