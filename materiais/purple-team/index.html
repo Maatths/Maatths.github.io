@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório Purple Team · Matheus Oliveira</title>
+<meta name="description" content="Laboratório Purple Team no navegador: plano de emulação de um adversário fictício contra uma operadora de telecom, mapeado ao MITRE ATT&CK atualizado toda semana.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%23a855f7'/%3E%3Cpath d='M16 2v28c7-3 12-8 12-15V7z' fill='%2338bdf8'/%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15z' fill='%23f43f5e' opacity='.85'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="purple.css?v=2">
+</head>
+<body>
+<div id="progresso"></div>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12 12 15V2z" fill="#f43f5e"/><path d="M16 2v28c7-3 12-8 12-15V7z" fill="#38bdf8"/><path d="M16 9l-5 2.2v3.4c0 3 2.1 5.3 5 6.6 2.9-1.3 5-3.6 5-6.6v-3.4z" fill="#a855f7"/></svg>
+      <span>Laboratório <b>Purple Team</b></span>
+    </a>
+    <nav>
+      <a href="#plano">Plano</a><a href="#matriz">Matriz</a><a href="#fases">Fases</a>
+      <a href="../../index.html#projetos" class="volta">← Portfólio</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div class="hero-txt">
+    <div class="olho mono">// projeto pessoal · cibersegurança</div>
+    <h1>Ataque e defesa <span class="grad">na mesma mesa</span></h1>
+    <p class="lead">Um laboratório no navegador em que o time vermelho emula um adversário, o time azul escreve as detecções e o placar mostra o que a defesa enxerga, o que deixa passar e o que melhora a cada rodada.</p>
+    <div class="numeros" id="numeros">
+      <div><b data-n="0" id="nTat">0</b><span>táticas</span></div>
+      <div><b data-n="0" id="nTec">0</b><span>técnicas</span></div>
+      <div><b data-n="0" id="nSub">0</b><span>subtécnicas</span></div>
+      <div><b data-n="0" id="nAdv">0</b><span>passos do adversário</span></div>
+    </div>
+    <div class="base mono" id="base"><span class="ponto"></span>carregando a base do ATT&amp;CK…</div>
+  </div>
+  <div class="ciclo" aria-label="Ciclo purple team: vermelho ataca, azul detecta, roxo mede e melhora">
+    <svg viewBox="-16 -16 332 332">
+      <defs>
+        <linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#f43f5e"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+        <linearGradient id="gB" x1="1" x2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+      </defs>
+      <circle cx="150" cy="150" r="112" class="orbita"/>
+      <circle cx="150" cy="150" r="112" class="trilha" id="trilhaCiclo"/>
+      <g class="no" id="cR" transform="translate(150 38)"><circle r="34" fill="#2a0d18" stroke="#f43f5e"/><text y="-3">Vermelho</text><text y="13" class="s">emula</text></g>
+      <g class="no" id="cB" transform="translate(247 206)"><circle r="34" fill="#0a1d2b" stroke="#38bdf8"/><text y="-3">Azul</text><text y="13" class="s">detecta</text></g>
+      <g class="no" id="cP" transform="translate(53 206)"><circle r="34" fill="#1d0d2e" stroke="#a855f7"/><text y="-3">Roxo</text><text y="13" class="s">mede</text></g>
+      <circle r="6" class="bola" id="bola"/>
+      <text x="150" y="146" class="centro">rodada</text><text x="150" y="172" class="centro n" id="rodada">1</text>
+    </svg>
+  </div>
+</section>
+
+<section class="wrap como revela">
+  <div class="cartao vermelho"><i>1</i><h3>O vermelho emula</h3><p>Segue um plano de emulação com técnicas reais do ATT&amp;CK e gera a telemetria que cada passo deixaria nos logs.</p></div>
+  <div class="cartao azul"><i>2</i><h3>O azul detecta</h3><p>Escreve regras no estilo Sigma e roda contra essa telemetria, medindo acerto, falso positivo e tempo.</p></div>
+  <div class="cartao roxo"><i>3</i><h3>O roxo mede e melhora</h3><p>Marca cada técnica como detectada, parcial ou sem visibilidade e transforma as lacunas em backlog para a próxima rodada.</p></div>
+</section>
+
+<section class="wrap secao revela" id="plano">
+  <div class="cab">
+    <div><div class="olho mono">// plano de emulação</div><h2>O adversário e a cadeia de ataque</h2>
+    <p class="sub">Clique em um passo para abrir a ficha, ou toque a cadeia inteira. Use ← → no teclado.</p></div>
+    <div class="acoes"><button class="btn" id="tocar">▶ Tocar o ataque</button></div>
+  </div>
+
+  <div class="adv" id="adv"></div>
+
+  <div class="filtros" id="filtroTat" role="group" aria-label="Filtrar por tática"></div>
+
+  <div class="trilha-wrap"><ol class="cadeia" id="cadeia"></ol></div>
+
+  <article class="ficha" id="ficha" aria-live="polite"></article>
+</section>
+
+<section class="wrap secao revela" id="matriz">
+  <div class="cab">
+    <div><div class="olho mono">// MITRE ATT&amp;CK Enterprise</div><h2>A matriz completa</h2>
+    <p class="sub">As técnicas do adversário aparecem destacadas com o número do passo. Clique em qualquer técnica para ver fontes de dados e logs.</p></div>
+  </div>
+  <div class="mbar">
+    <input id="busca" type="search" placeholder="Buscar técnica, ID ou fonte de dados (ex.: T1078, lsass, Process Creation)" aria-label="Buscar na matriz">
+    <select id="plat" aria-label="Filtrar por plataforma"><option value="">Todas as plataformas</option></select>
+    <label class="chk"><input type="checkbox" id="soAdv"> só o adversário</label>
+    <span class="mono contagem" id="contagem"></span>
+  </div>
+  <div class="matriz-wrap"><div class="matriz" id="grade"></div></div>
+  <div class="fontes revela" id="fontes"></div>
+</section>
+
+<section class="wrap secao revela" id="fases">
+  <div class="olho mono">// roteiro</div><h2>Como o laboratório vai crescer</h2>
+  <ol class="fases" id="listaFases"></ol>
+</section>
+</main>
+
+<aside class="gaveta" id="gaveta" hidden aria-modal="true" role="dialog" aria-labelledby="gTit">
+  <div class="gaveta-in">
+    <button class="fechar" id="gFechar" aria-label="Fechar">✕</button>
+    <div id="gConteudo"></div>
+  </div>
+</aside>
+
+<footer class="rodape wrap">
+  <p>Projeto educativo de <a href="../../index.html">Matheus Oliveira</a>. O adversário, a operadora, os hosts e a linha do tempo são fictícios; nenhuma técnica traz comando ou código de ataque.</p>
+  <p class="mono">Base: <span id="rodBase">MITRE ATT&amp;CK</span>. MITRE ATT&amp;CK® é marca registrada da The MITRE Corporation. Veja também a <a href="../central-ciber/">Central de Segurança Cibernética</a>.</p>
+</footer>
+
+<script src="adversario.js?v=1"></script>
+<script src="purple.js?v=2"></script>
+</body>
+</html>

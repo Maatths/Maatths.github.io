@@ -1,0 +1,42 @@
+# Atualiza toda semana a base enxuta do MITRE ATT&CK usada pelo Laboratório Purple Team.
+# O resultado vai para a branch "dados-attack", sempre com um único commit, para não
+# encher o histórico da main nem refazer o site a cada atualização.
+name: Atualizar ATT&CK (Purple Team)
+
+on:
+  schedule:
+    - cron: '47 9 * * 1'   # segunda, 06:47 em Brasília (o ATT&CK muda poucas vezes por ano)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: attack
+  cancel-in-progress: true
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: materiais/purple-team
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Coletar ATT&CK
+        run: python materiais/purple-team/coletar_attack.py "$RUNNER_TEMP/attack.json"
+      - name: Publicar na branch dados-attack
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir pub && cp "$RUNNER_TEMP/attack.json" pub/ && cd pub
+          printf '# Dados do Laboratório Purple Team\n\nGerado automaticamente por .github/workflows/attack.yml. Fonte: MITRE ATT&CK Enterprise (attack-stix-data).\n' > README.md
+          git init -q -b dados-attack
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add attack.json README.md
+          git commit -q -m "Base ATT&CK de $(date -u +%Y-%m-%d)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dados-attack
