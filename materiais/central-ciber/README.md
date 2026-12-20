@@ -7,7 +7,7 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 | GV · Governar | Conformidade regulatória: autoavaliação, cobertura por norma e plano de ação | ✅ Fase 1 |
 | DE · Detectar | Mini-SOC: logs sintéticos e regras mapeadas ao MITRE ATT&CK | ✅ Fase 2 |
 | ID · Identificar | Monitor de vulnerabilidades (catálogo KEV da CISA) | ✅ Fase 3 |
-| RS · Responder | Analisador de phishing | Fase 4 |
+| RS · Responder | Analisador de phishing | ✅ Fase 4 |
 | PR · Proteger | Auditor de cabeçalhos de segurança | Fase 5 |
 | RC · Recuperar | Playbooks de incidente | Fase 6 |
 
@@ -36,6 +36,15 @@ Plataforma de portfólio organizada pelas 6 funções do **NIST CSF 2.0**. Cada 
 - Inventário editável de uma operadora fictícia; cada falha que afeta um ativo ganha uma nota de 0 a 100 (EPSS 45, ransomware 20, inclusão recente 15, criticidade do ativo 12, exposição à internet 8) e um SLA interno (crítica 7 dias, alta 15, média 30).
 - Mapa de prioridade (EPSS × tempo no catálogo), fila de correção, quadro de SLA com arrastar e soltar e simulador "e se" com aplicar e desfazer. O andamento das correções é simulado.
 - Sugere o nível dos controles ID-3 e ID-4 no Governar, sem alterar as respostas.
+
+## Módulo Responder (analisador de phishing)
+- Leitor de e-mail no navegador: cabeçalhos dobrados, palavras codificadas (RFC 2047), partes múltiplas aninhadas, quoted-printable, base64, charsets como ISO-8859-1 e nomes de anexo codificados; calcula o SHA-256 dos anexos.
+- Cerca de 30 indicadores com peso explicado (SPF/DKIM/DMARC, Reply-To, domínio parecido e homógrafo, link com texto diferente do destino, IP, encurtador, anexo perigoso, linguagem de urgência, Pix, senha, fraude do falso executivo), nota de 0 a 100 e técnicas do MITRE ATT&CK (T1566, T1598, T1656, T1534).
+- O HTML do e-mail nunca é renderizado: é lido por um DOMParser inerte (sem scripts nem imagens remotas). Nada é enviado nem salvo.
+- 10 exemplos fictícios (7 golpes, 3 legítimos) com marcas e domínios inventados (.example, .test). Validação: todos os golpes acima de 60, todos os legítimos em 0.
+- Campanha ao vivo: 250 e-mails contra a empresa fictícia; as ações (bloquear remetente, remover das caixas, bloquear link, alertar, redefinir senhas) valem a partir do minuto em que são clicadas; placar comparado com não reagir.
+- Treinamento "É phishing?" com cronômetro, roteiro de resposta com árvore de decisão, prazo da ANPD em 3 dias úteis (Res. CD/ANPD 15/2024) e relatório pós-incidente em Markdown.
+- Sugere o nível dos controles PR-3 e RS-4 no Governar, sem alterar as respostas.
 
 ## Arquitetura
 HTML, CSS e JavaScript puro, sem dependências nem servidor. As respostas ficam só no `localStorage` do navegador. `assets/controles.js` é a base de controles e cálculo compartilhada pelos módulos; `detectar/gerador.js` e `detectar/regras.js` concentram o gerador e o motor de regras do Mini-SOC.

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responder · Analisador de phishing · Central de Segurança Cibernética</title>
+<meta name="description" content="Analisador de phishing no navegador: lê o e-mail original, aponta cada indicador com peso e técnica do MITRE ATT&CK, simula uma campanha ao vivo, treina a equipe e guia a resposta ao incidente com os prazos da ANPD e da Anatel.">
+<link rel="stylesheet" href="../assets/estilo.css?v=3">
+<link rel="stylesheet" href="responder.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5.1 13.6 12 15 6.9-1.4 12-7.6 12-15V7z" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Central de Segurança Cibernética
+    </a>
+    <span class="crumbs">/ <b style="color:#f87171">RS</b> Responder</span>
+    <nav><a href="../">Todos os módulos</a><a href="../../../">← Portfólio</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-bottom: 18px">
+    <div class="eyebrow" style="color:#f87171">Módulo RS · Responder</div>
+    <h1>Analisador de phishing e resposta a incidentes</h1>
+    <p class="lead">Cole um e-mail suspeito e veja, indicador por indicador, por que ele é ou não um golpe. Depois enfrente uma campanha de phishing ao vivo contra uma empresa fictícia, treine o olho com o quiz e siga o roteiro de resposta com os prazos da <b>ANPD</b> e da <b>Anatel</b>. Tudo roda no seu navegador: nenhum e-mail sai do seu computador.</p>
+  </section>
+
+  <nav class="abas no-print" id="abas" role="tablist">
+    <button data-aba="analisar" class="ativa">1 · Analisador</button>
+    <button data-aba="campanha">2 · Campanha ao vivo</button>
+    <button data-aba="quiz">3 · Treinamento</button>
+    <button data-aba="roteiro">4 · Roteiro de resposta <span class="cont" id="contRot" hidden></span></button>
+  </nav>
+
+  <!-- Analisador -->
+  <section id="analisar" class="aba">
+    <div class="card entrada">
+      <div class="cab"><div><h3>E-mail para analisar</h3><p class="sub" style="margin:0">Cole a mensagem original com os cabeçalhos ("Mostrar original" ou "Ver código-fonte" no seu e-mail), arraste um arquivo <code>.eml</code> ou escolha um exemplo.</p></div></div>
+      <div class="galeria" id="galeria"></div>
+      <div class="drop" id="drop">
+        <textarea id="bruto" spellcheck="false" placeholder="Return-Path: …&#10;Received: …&#10;From: …&#10;Subject: …&#10;&#10;Corpo do e-mail…"></textarea>
+        <div class="drop-aviso">Solte o arquivo .eml aqui</div>
+      </div>
+      <div class="acoes">
+        <button class="btn primary" id="btnAnalisar">🔍 Analisar</button>
+        <label class="btn" for="arquivo">📂 Abrir .eml</label><input type="file" id="arquivo" accept=".eml,.txt,message/rfc822" hidden>
+        <button class="btn ghost" id="btnLimpar">Limpar</button>
+        <span class="mut">🔒 Analisado só no navegador. Nada é enviado nem salvo.</span>
+      </div>
+    </div>
+
+    <div id="resultado" hidden>
+      <div class="veredito card" id="veredito"></div>
+      <div class="duo">
+        <div class="card">
+          <div class="cab"><h3>O e-mail</h3><span class="mut">Passe o mouse nos trechos marcados</span></div>
+          <div class="email" id="email"><div class="varredura" id="varredura"></div><div id="emailCab"></div><div class="corpo" id="emailCorpo"></div></div>
+        </div>
+        <div class="card">
+          <div class="cab"><h3>Indicadores</h3><span class="mut">Desligue um para ver o efeito na nota</span></div>
+          <div id="indicadores"></div>
+        </div>
+      </div>
+      <div class="trio">
+        <div class="card"><h3>Links</h3><p class="sub">Texto que aparece → destino real</p><div id="links"></div></div>
+        <div class="card"><h3>Rota do e-mail</h3><p class="sub">Servidores por onde passou (cabeçalhos Received)</p><div id="rota"></div></div>
+        <div class="card"><h3>Anexos</h3><p class="sub">Nenhum arquivo é aberto</p><div id="anexos"></div></div>
+      </div>
+      <div class="card">
+        <div class="cab"><div><h3>Indicadores de comprometimento (IOCs)</h3><p class="sub" style="margin:0">Em formato seguro ("defanged"), para bloquear no filtro e no proxy sem virar link clicável.</p></div>
+          <div class="acoes"><button class="btn small" id="copiarIoc">📋 Copiar</button><button class="btn small" id="baixarIoc">⬇ Baixar .txt</button><button class="btn small primary" id="abrirRoteiro">Abrir roteiro de resposta →</button></div></div>
+        <pre class="iocs" id="iocs"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Campanha -->
+  <section id="campanha" class="aba" hidden>
+    <div class="card camp-topo">
+      <div><h3>Uma manhã de ataque à Telco Exemplo (fictícia)</h3>
+        <p class="sub" style="margin:0">Às 09:00 um golpista dispara 250 e-mails "Sua caixa de correio está cheia" para os colaboradores. Assista em tempo real e reaja: cada ação passa a valer no minuto em que você clica. A primeira denúncia costuma chegar em poucos minutos.</p></div>
+      <div class="replay no-print">
+        <button class="btn primary" id="playCamp">▶ Iniciar o ataque</button>
+        <select id="velCamp" aria-label="Velocidade"><option value="60000">manhã em 60 s</option><option value="120000" selected>manhã em 2 min</option><option value="240000">manhã em 4 min</option></select>
+        <button class="btn small" id="reiniciarCamp">↺ Recomeçar</button>
+        <span class="relogio mono" id="relogioCamp">09:00</span>
+      </div>
+    </div>
+    <div class="kpis" id="kpisCamp"></div>
+    <div class="camp-grid">
+      <div class="card">
+        <div class="cab"><h3>Linha do tempo</h3><div class="legenda" id="legCamp"></div></div>
+        <div class="graf-wrap"><svg id="grafCamp" viewBox="0 0 1000 300" preserveAspectRatio="none"></svg></div>
+        <div class="feed mono" id="feedCamp"></div>
+      </div>
+      <div class="card">
+        <h3>Suas ações</h3>
+        <p class="sub">Clique quando achar que deve. A ordem e a hora contam.</p>
+        <div class="acoes-camp" id="acoesCamp"></div>
+      </div>
+    </div>
+    <div class="card placar" id="placar" hidden></div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="aba" hidden>
+    <div class="card quiz" id="quizBox"></div>
+  </section>
+
+  <!-- Roteiro -->
+  <section id="roteiro" class="aba" hidden>
+    <div class="card inc">
+      <div class="inc-campos">
+        <label>Incidente<input type="text" id="incNome" maxlength="80"></label>
+        <label>Detectado em<input type="datetime-local" id="incInicio"></label>
+      </div>
+      <div class="relogios" id="relogios"></div>
+    </div>
+    <div class="duo">
+      <div class="card"><h3>Precisa notificar?</h3><p class="sub">Responda e o caminho se acende.</p><div class="arvore" id="arvore"></div></div>
+      <div class="card"><div class="cab"><h3>Etapas</h3><div class="anel" id="anel"></div></div><div id="etapas"></div></div>
+    </div>
+    <div class="card">
+      <div class="cab"><div><h3>Relatório pós-incidente</h3><p class="sub" style="margin:0">Linha do tempo das etapas, decisões e IOCs, pronto para as lições aprendidas.</p></div>
+        <div class="acoes"><button class="btn small" id="baixarRel">⬇ Baixar relatório (.md)</button><button class="btn small ghost" id="zerarRot">Começar outro incidente</button></div></div>
+      <pre class="iocs" id="previaRel"></pre>
+    </div>
+    <div class="card governar-sug" id="sugestao"></div>
+  </section>
+
+  <p class="note" style="margin-top:24px">Projeto de portfólio com fins educativos. Os exemplos usam empresas, pessoas e domínios inventados (domínios reservados para teste, como .example e .test); qualquer semelhança com marcas reais é usada só para explicar o golpe. A análise é heurística: um resultado "baixo risco" não garante que o e-mail é seguro. Prazos: comunicação de incidente com dados pessoais à ANPD em 3 dias úteis (Res. CD/ANPD nº 15/2024); incidentes relevantes em telecomunicações seguem o procedimento da Anatel (Res. nº 740/2020).</p>
+</main>
+
+<div class="toasts no-print" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" hidden></div>
+
+<footer>
+  <div class="wrap">
+    <span>Matheus Oliveira · <a href="../../../">maatths.github.io</a></span>
+    <span class="mono">Fase 4 de 6 · MITRE ATT&amp;CK T1566 · ANPD e Anatel · sem servidor</span>
+  </div>
+</footer>
+
+<script src="../assets/controles.js?v=3"></script>
+<script src="analisador.js?v=1"></script>
+<script src="responder.js?v=1"></script>
+</body>
+</html>
