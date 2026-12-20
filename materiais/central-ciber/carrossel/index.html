@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformei o NIST CSF em 6 laboratórios · Matheus Oliveira</title>
+<meta name="description" content="Carrossel interativo: os bastidores da Central de Segurança Cibernética, uma plataforma que cruza Anatel, LGPD, NIST e ISO e roda inteira no navegador.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--li:#0A66C2;--li2:#378FE9;--li3:#70B5F9;--cy:#00E5FF;--pk:#F06BA8;--ok:#34D399;--tx:#E8F1FB;--mu:#8CA3BF;--bg:#03070D}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:Inter,sans-serif;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,rgba(10,102,194,.25),transparent 60%),var(--bg)}
+a{color:inherit}
+.top{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:20}
+.top .back{font:600 14px 'JetBrains Mono';color:var(--li3);text-decoration:none;opacity:.85}
+.top .back:hover{opacity:1}
+.tools{display:flex;gap:8px}
+.btn{height:38px;min-width:38px;padding:0 14px;border-radius:12px;border:1px solid rgba(112,181,249,.28);background:rgba(10,24,42,.75);color:var(--tx);font:600 13px Inter;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:.2s}
+.btn:hover{border-color:var(--cy);box-shadow:0 0 18px rgba(0,229,255,.25)}
+.btn.on{background:var(--cy);color:#03070D;border-color:var(--cy)}
+.btn svg{width:16px;height:16px}
+.stage{position:fixed;inset:64px 0 86px}
+.viewport{width:1080px;height:1350px;position:absolute;left:50%;top:50%;transform-origin:center center;transform:translate(-50%,-50%);border-radius:34px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(112,181,249,.18);touch-action:pan-y}
+.track{display:flex;height:100%;transition:transform .7s cubic-bezier(.65,0,.25,1)}
+.s{flex:0 0 1080px;height:1350px;position:relative;overflow:hidden;
+  background:radial-gradient(900px 650px at 88% -6%,rgba(10,102,194,.48),transparent 60%),radial-gradient(700px 520px at -12% 108%,rgba(0,229,255,.13),transparent 60%),linear-gradient(160deg,#03070D,#06111F)}
+.s::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(112,181,249,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(112,181,249,.05) 1px,transparent 1px);background-size:48px 48px;animation:grid 30s linear infinite}
+@keyframes grid{to{background-position:48px 48px,48px 48px}}
+.in{position:absolute;inset:0;padding:90px 84px 210px;display:flex;flex-direction:column;justify-content:center}
+.tag{font:600 22px 'JetBrains Mono';color:var(--li3);letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:92px;font-weight:800;line-height:1.06;letter-spacing:-.025em;margin-top:22px}
+h2{font-size:72px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:22px}
+.g{background:linear-gradient(90deg,var(--li3),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{font-size:36px;line-height:1.4;color:#b9cbe0;margin-top:30px;max-width:900px}
+.foot{position:absolute;left:84px;right:84px;bottom:64px;display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid rgba(112,181,249,.18);padding-top:26px}
+.who{font-size:26px;font-weight:700}.who small{display:block;font-size:20px;font-weight:500;color:var(--mu);margin-top:3px}
+.pg{font:600 22px 'JetBrains Mono';color:#5B7290}
+.swipe{font:700 26px 'JetBrains Mono';color:var(--cy);animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(10px)}}
+.card{background:rgba(10,24,42,.72);border:1.5px solid rgba(112,181,249,.22);border-radius:28px}
+.a{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.s.act .a{opacity:1;transform:none}
+.s.act .d1{transition-delay:.15s}.s.act .d2{transition-delay:.3s}.s.act .d3{transition-delay:.45s}.s.act .d4{transition-delay:.6s}.s.act .d5{transition-delay:.75s}.s.act .d6{transition-delay:.9s}.s.act .d7{transition-delay:1.05s}
+
+/* 1 capa: roda */
+.roda{position:absolute;right:80px;top:890px;width:290px;height:290px;cursor:pointer}
+.roda path{opacity:.18;transition:opacity .4s,transform .4s;transform-origin:165px 165px}
+.roda path.on{opacity:.95}
+.roda:hover path.on{transform:scale(1.03)}
+.roda text{font:700 52px 'JetBrains Mono';fill:var(--tx)}
+.roda .rs{font:600 18px 'JetBrains Mono';fill:var(--mu)}
+.roda-hint{position:absolute;right:120px;top:850px;font:600 18px 'JetBrains Mono';color:#5B7290}
+
+/* 2 normas */
+.normas{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.normas div{padding:32px 34px;font-size:38px;font-weight:700;transition:transform .8s cubic-bezier(.5,0,.2,1) 1.2s,border-color .4s 1.2s}
+.normas small{display:block;font:500 24px Inter;color:var(--mu);margin-top:6px}
+.s.act .normas div{border-color:rgba(0,229,255,.55)}
+.s.act .normas div:nth-child(1){transform:translate(14px,14px)}.s.act .normas div:nth-child(2){transform:translate(-14px,14px)}
+.s.act .normas div:nth-child(3){transform:translate(14px,-14px)}.s.act .normas div:nth-child(4){transform:translate(-14px,-14px)}
+.junta{margin-top:40px;display:flex;align-items:center;gap:30px}
+.junta b{font:700 140px 'JetBrains Mono';color:var(--cy);text-shadow:0 0 40px rgba(0,229,255,.45);min-width:220px}
+.junta span{font-size:40px;font-weight:700;line-height:1.25}
+
+/* 3 módulos */
+.mods{margin-top:44px;display:flex;flex-direction:column;gap:14px}
+.st{display:flex;align-items:center;gap:26px;padding:22px 30px;cursor:pointer;transition:border-color .25s,background .25s}
+.st:hover{border-color:rgba(0,229,255,.55)}
+.n{flex:none;width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font:700 24px 'JetBrains Mono';color:#03070D;background:var(--c);transition:.3s;opacity:.55}
+.st.lit .n{opacity:1;box-shadow:0 0 26px var(--c)}
+.st b{font-size:36px;font-weight:700;display:block}
+.st small{display:block;font-size:25px;color:#9fb6d0;font-weight:500;max-height:0;overflow:hidden;transition:max-height .35s ease,margin .35s;margin-top:0}
+.st.open small{max-height:80px;margin-top:6px}
+.hint{font:600 20px 'JetBrains Mono';color:#5B7290;margin-top:16px}
+
+/* 4 arquitetura */
+.fluxo{margin-top:60px;display:flex;flex-direction:column;gap:0;position:relative}
+.no-a{padding:30px 36px;display:flex;align-items:center;gap:26px;font-size:40px;font-weight:700}
+.no-a em{flex:none;font:700 26px 'JetBrains Mono';font-style:normal;width:72px;height:72px;border-radius:18px;display:grid;place-items:center;color:#03070D;background:linear-gradient(135deg,var(--cy),var(--li2))}
+.no-a small{display:block;font:500 24px Inter;color:var(--mu);margin-top:4px}
+.liga{height:60px;margin-left:70px;width:4px;background:rgba(112,181,249,.2);position:relative;overflow:hidden}
+.liga i{position:absolute;left:-4px;width:12px;height:12px;border-radius:50%;background:var(--cy);box-shadow:0 0 16px var(--cy);top:-14px}
+.s.act .liga i{animation:desce 1.4s linear infinite}
+.s.act .liga:nth-of-type(4) i{animation-delay:.7s}
+@keyframes desce{to{top:64px}}
+.seal{position:absolute;right:84px;top:92px;font:700 26px 'JetBrains Mono';color:#03070D;background:var(--cy);border-radius:40px;padding:12px 24px;box-shadow:0 0 30px rgba(0,229,255,.6);transform:scale(0) rotate(-12deg);transition:transform .6s cubic-bezier(.3,1.6,.5,1) 1s}
+.s.act .seal{transform:scale(1) rotate(0)}
+.zero{margin-top:40px;display:flex;gap:22px}
+.zero div{flex:1;padding:26px 30px}
+.zero b{display:block;font:700 70px 'JetBrains Mono';color:var(--cy)}
+.zero span{font-size:26px;color:var(--mu)}
+
+/* 5 número */
+.big{margin-top:40px;display:flex;align-items:baseline;gap:20px}
+.big b{font:700 220px 'JetBrains Mono';color:var(--cy);text-shadow:0 0 50px rgba(0,229,255,.45);letter-spacing:-.04em}
+.big span{font:700 110px 'JetBrains Mono';color:#5B7290}
+.provas{margin-top:34px;display:flex;flex-direction:column;gap:16px}
+.provas div{padding:24px 30px;font-size:34px;font-weight:600;display:flex;gap:20px;align-items:center}
+.provas i{font-style:normal;flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.15);color:var(--ok);border:2.5px solid var(--ok);font-size:28px;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.s.act .provas div:nth-child(1) i{transform:scale(1);transition-delay:1.6s}.s.act .provas div:nth-child(2) i{transform:scale(1);transition-delay:1.85s}.s.act .provas div:nth-child(3) i{transform:scale(1);transition-delay:2.1s}
+
+/* 6 crise */
+.no{margin-top:50px;display:flex;flex-direction:column;gap:18px}
+.no div{display:flex;align-items:center;gap:28px;font-size:44px;font-weight:700;padding:30px 36px}
+.no s{text-decoration:none;color:#cfe2f7;background:linear-gradient(var(--pk),var(--pk)) no-repeat 0 55%/0% 5px;transition:background-size .6s ease}
+.s.act .no s{background-size:100% 5px}
+.s.act .no div:nth-child(1) s{transition-delay:.7s}.s.act .no div:nth-child(2) s{transition-delay:1s}.s.act .no div:nth-child(3) s{transition-delay:1.3s}
+.no em{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:30px;color:var(--pk);border:2.5px solid var(--pk)}
+.alert{margin-top:32px;padding:30px 38px;border-radius:28px;background:linear-gradient(90deg,rgba(0,229,255,.16),rgba(10,102,194,.12));border:2px solid rgba(0,229,255,.5)}
+.s.act .alert{animation:glow 2s ease-in-out 1.6s infinite}
+@keyframes glow{50%{box-shadow:0 0 40px rgba(0,229,255,.35)}}
+.alert b{display:block;font:700 22px 'JetBrains Mono';color:var(--cy);letter-spacing:.1em;text-transform:uppercase}
+.alert span{display:block;font-size:42px;font-weight:700;margin-top:10px;line-height:1.25}
+
+/* 7 resumo */
+.q{margin-top:120px;position:relative;padding-left:20px}
+.q .mk{position:absolute;left:-14px;top:-110px;font:800 260px Georgia,serif;color:rgba(0,229,255,.28);line-height:1}
+.q p{font-size:66px;font-weight:800;line-height:1.18;letter-spacing:-.015em}
+.q p em{font-style:normal;color:var(--pk)}
+.q .w{display:inline-block;opacity:0;transform:translateY(24px);transition:opacity .45s,transform .45s}
+.s.act .q .w{opacity:1;transform:none}
+.licoes{margin-top:56px;display:flex;flex-direction:column;gap:14px}
+.licoes div{font-size:32px;color:#b9cbe0;padding-left:52px;position:relative}
+.licoes div::before{content:"→";position:absolute;left:0;color:var(--cy);font-weight:700}
+
+/* 8 cta */
+.icons{margin-top:70px;display:flex;flex-direction:column;gap:22px}
+.icons a{padding:36px 40px;display:flex;align-items:center;gap:28px;font-size:40px;font-weight:700;text-decoration:none;transition:.25s}
+.icons a:hover{border-color:var(--cy);transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,229,255,.15)}
+.icons svg{flex:none;width:64px;height:64px}
+.icons small{display:block;font:500 24px 'JetBrains Mono';color:var(--mu);margin-top:4px}
+.cta{margin-top:40px;font-size:36px;color:#b9cbe0;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--cy);color:#03070D;font:700 14px Inter;padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.nav{position:fixed;left:0;right:0;bottom:0;height:86px;display:flex;align-items:center;justify-content:center;gap:18px;z-index:20}
+.arrow{width:50px;height:50px;border-radius:50%;border:1px solid rgba(112,181,249,.3);background:rgba(10,24,42,.8);color:var(--tx);cursor:pointer;display:grid;place-items:center;transition:.2s}
+.arrow:hover:not(:disabled){border-color:var(--cy);box-shadow:0 0 18px rgba(0,229,255,.3)}
+.arrow:disabled{opacity:.3;cursor:default}
+.arrow svg{width:20px;height:20px}
+.dots{display:flex;gap:10px;align-items:center}
+.dot{width:10px;height:10px;border-radius:10px;background:rgba(112,181,249,.3);border:0;cursor:pointer;transition:.3s;padding:0}
+.dot.on{width:34px;background:var(--cy);box-shadow:0 0 12px rgba(0,229,255,.6)}
+.count{font:600 13px 'JetBrains Mono';color:var(--mu);min-width:48px;text-align:center}
+.prog{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--li),var(--cy));box-shadow:0 0 12px var(--cy);transition:width .6s ease;z-index:25}
+@media (max-width:640px){.top .back span{display:none}.btn .lbl{display:none}.stage{inset:58px 0 78px}.nav{height:78px;gap:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* captura estática (PNG por slide) e impressão (PDF) */
+.cap .top,.cap .nav,.cap .prog,.cap .roda-hint,.cap .hint{display:none}
+.cap .st small{max-height:80px;margin-top:6px}
+.cap .stage{inset:0}
+.cap *{transition:none!important;animation:none!important}
+.cap .viewport{border-radius:0;box-shadow:none}
+@page{size:1080px 1350px;margin:0}
+@media print{
+  html,body{overflow:visible;height:auto;background:#03070D}
+  .top,.nav,.prog,.toast,.roda-hint,.hint{display:none!important}
+  .stage{position:static}
+  .viewport{position:static;transform:none!important;border-radius:0;box-shadow:none;width:1080px;height:auto;overflow:visible}
+  .track{display:block;transform:none!important}
+  .s{page-break-after:always;break-after:page}
+  *{transition:none!important;animation:none!important}
+  .a,.q .w{opacity:1!important;transform:none!important}
+  .st small{max-height:80px!important;margin-top:6px!important}
+}
+</style></head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="top">
+  <a class="back" href="../../../index.html#projetos">← <span>voltar ao portfólio</span></a>
+  <div class="tools">
+    <button class="btn" id="play" title="Reprodução automática (P)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg><span class="lbl">Auto</span></button>
+    <a class="btn" href="carrossel-central-ciber.pdf" download title="Baixar em PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg><span class="lbl">PDF</span></a>
+    <button class="btn" id="fs" title="Tela cheia (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<main class="stage"><div class="viewport" id="vp"><div class="track" id="track">
+
+<section class="s"><div class="in">
+  <div class="tag a">// projeto de portfólio</div>
+  <h1 class="a d1" style="max-width:860px">Transformei o NIST CSF em <span class="g">6 laboratórios</span> no navegador</h1>
+  <p class="sub a d2" style="max-width:560px">Anatel, LGPD e ISO 27001 no mesmo lugar. Sem servidor.</p>
+  <svg class="roda a d3" id="roda" viewBox="0 0 330 330" aria-label="Roda das 6 funções do NIST CSF"></svg>
+  <div class="roda-hint a d4">clique na roda</div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Regulação · Segurança · Telecom</small></div><div class="swipe">deslize →</div></div>
+</div></section>
+
+<section class="s" data-count="27"><div class="in">
+  <div class="tag a">01 · o problema</div>
+  <h2 class="a d1">4 normas falando <span class="g">4 línguas</span></h2>
+  <div class="normas">
+    <div class="card a d2">Res. Anatel 740<small>segurança em telecom</small></div>
+    <div class="card a d3">LGPD<small>dados pessoais e ANPD</small></div>
+    <div class="card a d4">NIST CSF 2.0<small>6 funções</small></div>
+    <div class="card a d5">ISO 27001<small>Anexo A</small></div>
+  </div>
+  <div class="junta a d6"><b id="n27">0</b><span>controles que cruzam<br>as quatro de uma vez</span></div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Regulação · Segurança · Telecom</small></div><div class="pg">2 / 8</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">02 · a solução</div>
+  <h2 class="a d1">Um módulo por <span class="g">função</span></h2>
+  <div class="mods">
+    <div class="st card a d2" style="--c:#a78bfa"><div class="n">GV</div><div><b>Conformidade</b><small>Autoavaliação com plano de ação em ondas</small></div></div>
+    <div class="st card a d3" style="--c:#38bdf8"><div class="n">ID</div><div><b>Vulnerabilidades reais</b><small>Catálogo KEV da CISA + EPSS, todo dia</small></div></div>
+    <div class="st card a d4" style="--c:#34d399"><div class="n">PR</div><div><b>Nota de A+ a F do site</b><small>Cabeçalhos de segurança e laboratório de ataques</small></div></div>
+    <div class="st card a d5" style="--c:#fbbf24"><div class="n">DE</div><div><b>Mini-SOC</b><small>6 regras mapeadas ao MITRE ATT&amp;CK</small></div></div>
+    <div class="st card a d6" style="--c:#f87171"><div class="n">RS</div><div><b>Analisador de phishing</b><small>Lê o e-mail original e explica cada indício</small></div></div>
+    <div class="st card a d7" style="--c:#f472b6"><div class="n">RC</div><div><b>Crise de ransomware</b><small>8 decisões, RTO/RPO e prazo da ANPD</small></div></div>
+  </div>
+  <div class="hint a d7">toque em um módulo para ver o detalhe</div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Regulação · Segurança · Telecom</small></div><div class="pg">3 / 8</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">03 · o bastidor</div>
+  <h2 class="a d1">Dados reais, <span class="g">zero servidor</span></h2>
+  <div class="seal">todo dia</div>
+  <div class="fluxo">
+    <div class="no-a card a d2"><em>01</em><div>GitHub Actions<small>coleta KEV, EPSS e cabeçalhos de 16 sites</small></div></div>
+    <div class="liga a d3"><i></i></div>
+    <div class="no-a card a d3"><em>02</em><div>Branch de dados<small>um commit por dia, lido pelo navegador</small></div></div>
+    <div class="liga a d4"><i></i></div>
+    <div class="no-a card a d4"><em>03</em><div>Seu navegador<small>todo cálculo acontece aqui</small></div></div>
+  </div>
+  <div class="zero a d5"><div class="card"><b>0</b><span>servidores</span></div><div class="card"><b>0</b><span>dados do visitante enviados</span></div></div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Regulação · Segurança · Telecom</small></div><div class="pg">4 / 8</div></div>
+</div></section>
+
+<section class="s" data-count="315"><div class="in">
+  <div class="tag a">04 · a validação</div>
+  <h2 class="a d1">Cada fase só foi ao ar <span class="g">com números</span></h2>
+  <div class="big a d2"><b id="n315">0</b><span>/315</span></div>
+  <p class="sub a d2" style="margin-top:0">ataques detectados no Mini-SOC, em 45 cenários.</p>
+  <div class="provas">
+    <div class="card a d3"><i>✓</i>0 falso positivo com os limites padrão</div>
+    <div class="card a d4"><i>✓</i>Golpes acima de 60, e-mails legítimos em 0</div>
+    <div class="card a d5"><i>✓</i>Site legado de F para A+ com o gerador</div>
+  </div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Regulação · Segurança · Telecom</small></div><div class="pg">5 / 8</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">05 · a crise</div>
+  <h2 class="a d1">Ransomware às 03:12. O que <span style="color:var(--pk)">nunca</span> vence:</h2>
+  <div class="no">
+    <div class="card a d2"><em>✕</em><s>Esperar o turno da manhã</s></div>
+    <div class="card a d3"><em>✕</em><s>Chamar de "instabilidade"</s></div>
+    <div class="card a d4"><em>✕</em><s>Pagar o resgate</s></div>
+  </div>
+  <div class="alert a d5"><b>O exercício calcula o melhor caminho</b><span>ANPD em 3 dias úteis, backup imutável e ordem de restauração.</span></div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Regulação · Segurança · Telecom</small></div><div class="pg">6 / 8</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">06 · o que fica</div>
+  <div class="q"><span class="mk a d1">“</span><p id="quote">Conformidade no papel não mostra se a empresa <em>sabe reagir.</em></p></div>
+  <div class="licoes">
+    <div class="a d4">Regulação vira controle verificável</div>
+    <div class="a d5">Um GitHub Action substitui muito servidor</div>
+    <div class="a d6">Validar com números muda o projeto</div>
+  </div>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Regulação · Segurança · Telecom</small></div><div class="pg">7 / 8</div></div>
+</div></section>
+
+<section class="s"><div class="in">
+  <div class="tag a">// sua vez</div>
+  <h1 class="a d1" style="font-size:80px">Qual função do NIST é a <span class="g">mais fraca</span> na sua empresa?</h1>
+  <div class="icons">
+    <a class="card a d2" href="https://maatths.github.io/materiais/central-ciber/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg><div>Teste na Central<small>maatths.github.io</small></div></a>
+    <a class="card a d3" href="#" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="#70B5F9" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><div>Salve este carrossel<small>para a próxima auditoria</small></div></a>
+  </div>
+  <p class="cta a d4">Me conta nos comentários.</p>
+  <div class="foot"><div class="who">Matheus Oliveira<small>Regulação · Segurança · Telecom</small></div><div class="pg">8 / 8</div></div>
+</div></section>
+
+</div></div></main>
+
+<nav class="nav">
+  <button class="arrow" id="prev" aria-label="Slide anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count">1/8</span>
+  <button class="arrow" id="next" aria-label="Próximo slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const vp = $('#vp'), track = $('#track'), slides = $$('.s'), N = slides.length;
+  const CAP = /[?&]captura=1/.test(location.search);
+  if (CAP) document.documentElement.classList.add('cap');
+  let i = 0, timer = null, rodaT = [];
+
+  function fit(){ if (CAP) { vp.style.transform = 'translate(-50%,-50%)'; return; } const st = $('.stage').getBoundingClientRect(); const k = Math.min(st.width / 1080, st.height / 1350) * .96; vp.style.transform = `translate(-50%,-50%) scale(${k})`; }
+  addEventListener('resize', fit); fit();
+
+  // roda do NIST
+  const CORES = ['#a78bfa','#38bdf8','#34d399','#fbbf24','#f87171','#f472b6'];
+  const pt = (r, a) => [165 + r * Math.cos(a), 165 + r * Math.sin(a)];
+  $('#roda').innerHTML = CORES.map((c, k) => { const a0 = -Math.PI/2 + k*Math.PI/3 + .03, a1 = -Math.PI/2 + (k+1)*Math.PI/3 - .03; const p1 = pt(160,a0), p2 = pt(160,a1), p3 = pt(88,a1), p4 = pt(88,a0); return `<path d="M${p1} A160 160 0 0 1 ${p2} L${p3} A88 88 0 0 0 ${p4}Z" fill="${c}"/>`; }).join('') + '<text x="165" y="172" text-anchor="middle" id="rodaN">0/6</text><text class="rs" x="165" y="204" text-anchor="middle">NIST CSF</text>';
+  function acenderRoda(){ rodaT.forEach(clearTimeout); const ps = $$('#roda path'); ps.forEach(p => p.classList.remove('on')); $('#rodaN').textContent = '0/6';
+    if (CAP) { ps.forEach(p => p.classList.add('on')); $('#rodaN').textContent = '6/6'; return; }
+    ps.forEach((p, k) => rodaT.push(setTimeout(() => { p.classList.add('on'); $('#rodaN').textContent = (k + 1) + '/6'; }, 700 + k * 260))); }
+  $('#roda').onclick = acenderRoda;
+
+  // citação palavra por palavra
+  const q = $('#quote'); let d = 0;
+  const wrap = n => { if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(t => { if (!t.trim()) { f.append(t); return; } const s = document.createElement('span'); s.className = 'w'; s.textContent = t; s.style.transitionDelay = (0.4 + d++ * 0.08) + 's'; f.append(s); }); n.replaceWith(f); } else [...n.childNodes].forEach(wrap); };
+  [...q.childNodes].forEach(wrap);
+
+  const dots = $('#dots');
+  slides.forEach((_, k) => { const b = document.createElement('button'); b.className = 'dot'; b.setAttribute('aria-label', 'Ir para o slide ' + (k + 1)); b.onclick = () => { stop(); go(k); }; dots.append(b); });
+
+  function contar(el, para){ if (CAP) { el.textContent = para; return; } const t0 = performance.now(), dur = 1500; el.textContent = '0'; const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(para * e); if (p < 1) requestAnimationFrame(step); }; setTimeout(() => requestAnimationFrame(step), 400); }
+
+  function go(k){
+    i = Math.max(0, Math.min(N - 1, k));
+    track.style.transform = `translateX(${-i * 1080}px)`;
+    slides.forEach((s, n) => s.classList.toggle('act', n === i));
+    $$('.dot').forEach((b, n) => b.classList.toggle('on', n === i));
+    $('#count').textContent = (i + 1) + '/' + N;
+    $('#prev').disabled = i === 0; $('#next').disabled = i === N - 1;
+    $('#prog').style.width = ((i + 1) / N * 100) + '%';
+    const c = slides[i].dataset.count; if (c) contar(slides[i].querySelector('[id^="n"]'), +c);
+    if (i === 0) acenderRoda();
+    if (i === 2) acenderMods();
+    history.replaceState(null, '', location.search + '#' + (i + 1));
+  }
+  function acenderMods(){ const st = $$('.st'); st.forEach(s => s.classList.remove('lit')); st.forEach((s, n) => { if (CAP) s.classList.add('lit'); else setTimeout(() => { if (i === 2) s.classList.add('lit'); }, 900 + n * 300); }); }
+
+  $('#prev').onclick = () => { stop(); go(i - 1); };
+  $('#next').onclick = () => { stop(); go(i + 1); };
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stop(); go(i + 1); }
+    if (e.key === 'ArrowLeft') { stop(); go(i - 1); }
+    if (e.key === 'Home') go(0); if (e.key === 'End') go(N - 1);
+    if (e.key.toLowerCase() === 'p') toggle(); if (e.key.toLowerCase() === 'f') full();
+  });
+  let x0 = null;
+  vp.addEventListener('pointerdown', e => { if (e.target.closest('a,.st,.roda')) return; x0 = e.clientX; });
+  addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { stop(); go(i + (dx < 0 ? 1 : -1)); } });
+
+  $$('.st').forEach(s => s.onclick = () => s.classList.toggle('open'));
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
+  $('#share').onclick = async e => { e.preventDefault(); const url = 'https://maatths.github.io/materiais/central-ciber/'; try { if (navigator.share) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); toast('Link da Central copiado'); } } catch (_) {} };
+
+  function toggle(){ timer ? stop() : play(); }
+  function play(){ $('#play').classList.add('on'); timer = setInterval(() => go(i === N - 1 ? 0 : i + 1), 4500); }
+  function stop(){ $('#play').classList.remove('on'); clearInterval(timer); timer = null; }
+  $('#play').onclick = toggle;
+  function full(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  $('#fs').onclick = full;
+  document.addEventListener('fullscreenchange', () => setTimeout(fit, 60));
+  addEventListener('beforeprint', () => { slides.forEach(s => s.classList.add('act')); $$('#roda path').forEach(p => p.classList.add('on')); $('#rodaN').textContent = '6/6'; $('#n27').textContent = 27; $('#n315').textContent = 315; $$('.st').forEach(s => s.classList.add('lit')); });
+  addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (n >= 1 && n <= N && n - 1 !== i) go(n - 1); });
+  const h = parseInt(location.hash.slice(1), 10);
+  requestAnimationFrame(() => go(h >= 1 && h <= N ? h - 1 : 0));
+})();
+</script>
+</body></html>
