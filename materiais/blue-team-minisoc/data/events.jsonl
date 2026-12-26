@@ -1,0 +1,9 @@
+{"timestamp":"2026-12-01T09:00:00-03:00","event_type":"auth_success","src_ip":"10.0.0.21","user":"ana","host":"vpn-01"}
+{"timestamp":"2026-12-01T09:03:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.24","user":"admin","host":"srv-ssh-01"}
+{"timestamp":"2026-12-01T09:04:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.24","user":"root","host":"srv-ssh-01"}
+{"timestamp":"2026-12-01T09:05:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.24","user":"deploy","host":"srv-ssh-01"}
+{"timestamp":"2026-12-01T09:06:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.24","user":"support","host":"srv-ssh-01"}
+{"timestamp":"2026-12-01T09:07:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.24","user":"backup","host":"srv-ssh-01"}
+{"timestamp":"2026-12-01T09:12:00-03:00","event_type":"process_start","host":"ws-fin-07","user":"bruno","command_line":"powershell.exe -NoProfile -EncodedCommand SQBFAFgA"}
+{"timestamp":"2026-12-01T09:14:00-03:00","event_type":"network_connection","host":"ws-fin-07","direction":"outbound","dest_ip":"203.0.113.80","bytes_out":73400320}
+{"timestamp":"2026-12-01T09:20:00-03:00","event_type":"network_connection","host":"ws-fin-02","direction":"outbound","dest_ip":"192.0.2.10","bytes_out":4096}
