@@ -3,7 +3,7 @@
 **Projeto:** Red Team Operations Lab
 **Formato:** painel local, interativo e autocontido em HTML
 **Cenário:** exercício fictício Northstar, com dados sintéticos
-**Demo:** [abrir o painel](./index.html) · [ver o benchmark](./BENCHMARK-DE-COBERTURA.md) · [ler o roteiro](./ROTEIRO-DEMONSTRACAO.md)
+**Demo:** [abrir o painel](./index.html) · [ver o benchmark](./BENCHMARK-DE-COBERTURA.md) · [ler o roteiro](./ROTEIRO-DEMONSTRACAO.md) · [ver carrossel e legenda](./CARROSSEL-LINKEDIN.md)
 
 ## Resumo
 
@@ -37,6 +37,10 @@ O HTML não realiza reconhecimento, varredura, exploração, persistência, movi
 ## Tecnologias e referências
 
 HTML · CSS · JavaScript · NIST SP 800-115 · PTES · MITRE ATT&CK
+
+## Identidade visual
+
+Capa e cinco slides PNG do carrossel estão disponíveis em `assets/` e `carousel/`; o texto alternativo e a legenda estão em [`CARROSSEL-LINKEDIN.md`](CARROSSEL-LINKEDIN.md).
 
 ## Fala curta para entrevista
 

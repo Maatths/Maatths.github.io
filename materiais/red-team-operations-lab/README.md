@@ -34,3 +34,7 @@ O painel usa dados cenográficos e texto de planejamento. Ele não realiza recon
 ## Roteiro de apresentação
 
 Consulte [`ROTEIRO-DEMONSTRACAO.md`](ROTEIRO-DEMONSTRACAO.md) para uma apresentação de 5 a 7 minutos.
+
+## Identidade e LinkedIn
+
+A capa do projeto está em `assets/capa-linkedin-redteam.png`. O carrossel de cinco imagens PNG está em `carousel/`; a legenda e o texto alternativo de cada slide estão em [`CARROSSEL-LINKEDIN.md`](CARROSSEL-LINKEDIN.md).
