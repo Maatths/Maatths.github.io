@@ -6,7 +6,7 @@
 <title>Laboratório Purple Team · Matheus Oliveira</title>
 <meta name="description" content="Laboratório Purple Team no navegador: plano de emulação de um adversário fictício contra uma operadora de telecom, mapeado ao MITRE ATT&CK atualizado toda semana.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%23a855f7'/%3E%3Cpath d='M16 2v28c7-3 12-8 12-15V7z' fill='%2338bdf8'/%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15z' fill='%23f43f5e' opacity='.85'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="purple.css?v=3">
+<link rel="stylesheet" href="purple.css?v=4">
 </head>
 <body>
 <div id="progresso"></div>
@@ -17,7 +17,7 @@
       <span>Laboratório <b>Purple Team</b></span>
     </a>
     <nav>
-      <a href="#plano">Plano</a><a href="#matriz">Matriz</a><a href="#fases">Fases</a><a href="vermelho/">Lado vermelho</a>
+      <a href="#plano">Plano</a><a href="#matriz">Matriz</a><a href="#fases">Fases</a><a href="vermelho/">Lado vermelho</a><a href="azul/">Lado azul</a>
       <a href="../../index.html#projetos" class="volta">← Portfólio</a>
     </nav>
   </div>
@@ -35,7 +35,7 @@
       <div><b data-n="0" id="nSub">0</b><span>subtécnicas</span></div>
       <div><b data-n="0" id="nAdv">0</b><span>passos do adversário</span></div>
     </div>
-    <div class="chamada"><a class="btn on" href="vermelho/">▶ Ver a rodada de ataque</a><a class="btn" href="#plano">Conhecer o plano</a></div>
+    <div class="chamada"><a class="btn on" href="vermelho/">▶ Ver a rodada de ataque</a><a class="btn" href="azul/">🛡 Escrever as detecções</a></div>
     <div class="base mono" id="base"><span class="ponto"></span>carregando a base do ATT&amp;CK…</div>
   </div>
   <div class="ciclo" aria-label="Ciclo purple team: vermelho ataca, azul detecta, roxo mede e melhora">
@@ -111,6 +111,6 @@
 </footer>
 
 <script src="adversario.js?v=1"></script>
-<script src="purple.js?v=3"></script>
+<script src="purple.js?v=4"></script>
 </body>
 </html>

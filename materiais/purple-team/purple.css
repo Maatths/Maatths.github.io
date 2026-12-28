@@ -82,6 +82,7 @@ h3 { font-size: 16px; margin: 0 0 6px; }
 .cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
 .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--sans); padding: 10px 16px; border-radius: 10px; border: 1px solid var(--borda); background: var(--card2); color: var(--txt); cursor: pointer; }
 .btn:hover { border-color: var(--roxo); }
+.btn:disabled { opacity: .45; cursor: default; }
 .btn.on { background: linear-gradient(90deg, rgba(244,63,94,.25), rgba(168,85,247,.25)); border-color: var(--roxo); }
 
 /* adversário */

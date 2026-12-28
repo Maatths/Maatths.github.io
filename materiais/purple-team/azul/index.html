@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lado azul · Laboratório Purple Team</title>
+<meta name="description" content="Lado azul do Laboratório Purple Team: escreva regras de detecção no formato Sigma, rode contra a telemetria do ataque e veja acertos, alarmes falsos e tempo até a detecção.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../purple.css?v=4">
+<link rel="stylesheet" href="azul.css?v=1">
+</head>
+<body>
+<div id="progresso"></div>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="../">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12 12 15V2z" fill="#f43f5e"/><path d="M16 2v28c7-3 12-8 12-15V7z" fill="#38bdf8"/><path d="M16 9l-5 2.2v3.4c0 3 2.1 5.3 5 6.6 2.9-1.3 5-3.6 5-6.6v-3.4z" fill="#a855f7"/></svg>
+      <span>Laboratório <b>Purple Team</b></span>
+    </a>
+    <nav><a href="#bancada">Regras</a><a href="#rodada">Rodada</a><a href="#alertas">Alertas</a><a href="../vermelho/">Lado vermelho</a><a href="../" class="volta">← Laboratório</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="wrap abre">
+  <div class="olho mono">// fase 3 · lado azul</div>
+  <h1>Escreva a regra <span class="grad">e veja o que ela pega</span></h1>
+  <p class="lead">São 12 regras no formato Sigma, uma por passo do ataque. Elas começam cruas e erram bastante. Ajuste, e o resultado muda enquanto você digita.</p>
+</section>
+
+<section class="wrap cena">
+  <div class="grupo"><span class="rot">Furtividade do ataque</span><div class="seg" id="nivel" role="group" aria-label="Nível de furtividade"></div></div>
+  <div class="grupo"><span class="rot">Cenário</span><div class="linha"><b class="mono" id="cenario"></b><button class="btn" id="sortear">🎲 Sortear</button><a class="btn" href="../vermelho/">Montar no lado vermelho</a></div></div>
+</section>
+<p class="wrap alerta-cena" id="avisoCena" hidden></p>
+
+<section class="wrap kpis" id="kpis" aria-label="Resultado das regras ligadas" aria-live="polite"></section>
+
+<section class="wrap secao" id="bancada">
+  <div class="cab">
+    <div><div class="olho mono">// bancada</div><h2>Suas regras</h2><p class="sub">Ligue, edite e compare. Tudo fica salvo neste navegador.</p></div>
+    <div class="acoes"><button class="btn" id="todasAj">✨ Usar todas as ajustadas</button><button class="btn" id="todasCr">↺ Voltar às cruas</button><button class="btn" id="bxTodas">⬇ Exportar ligadas (.yml)</button></div>
+  </div>
+  <div class="bancada">
+    <div class="cx lista"><div class="lista-topo"><label class="rot" for="modelo">Nova regra</label><select id="modelo"></select></div><div id="lista"></div></div>
+    <div class="edita">
+      <div class="cx editor">
+        <div class="ed-topo"><b id="edNome"></b><div class="acoes"><button class="btn p" id="verAj">✨ Ver ajustada</button><button class="btn p" id="dupl">Duplicar</button><button class="btn p" id="volta">Restaurar</button><button class="btn p" id="bxUma">⬇ .yml</button><button class="btn p" id="apaga">Excluir</button></div></div>
+        <div class="cod"><pre class="nums" id="nums" aria-hidden="true"></pre><div class="cod-in"><pre id="cor" aria-hidden="true"></pre><textarea id="txt" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Texto da regra no formato Sigma. Tab insere recuo; Esc sai do editor" aria-describedby="msgs"></textarea></div></div>
+        <div id="msgs" aria-live="polite"></div>
+        <div class="sug" id="sug"></div>
+      </div>
+      <div class="cx result" id="result" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap secao" id="rodada">
+  <div class="cab">
+    <div><div class="olho mono">// rodada azul</div><h2>Do ataque ao alerta</h2><p class="sub">Toque a rodada e veja em que momento cada passo aparece para a defesa.</p></div>
+    <div class="acoes"><button class="btn on" id="tocar">▶ Tocar a rodada</button><button class="btn" id="vel" aria-label="Velocidade">1x</button><button class="btn" id="fim">⏭ Ver o final</button></div>
+  </div>
+  <div class="cx tempo">
+    <div class="relogio mono"><b id="relogio"></b><span id="janela"></span><span id="ultimo"></span></div>
+    <div class="faixas" id="faixas"></div>
+    <input type="range" id="pos" min="0" max="1000" value="1000" aria-label="Posição na rodada">
+  </div>
+  <div class="passos" id="passos"></div>
+</section>
+
+<section class="wrap secao" id="alertas">
+  <div class="olho mono">// fila de alertas</div><h2>O que tocou</h2>
+  <p class="sub">Um alerta conta como certo quando pelo menos metade dos eventos dele é do ataque. Clique para ver os eventos.</p>
+  <div class="mbar"><select id="fTipo" aria-label="Tipo de alerta"><option value="">Todos os alertas</option><option value="certo">Só os certos</option><option value="falso">Só os alarmes falsos</option></select><select id="fRegra" aria-label="Regra"></select><span class="mono contagem" id="contagem"></span></div>
+  <div class="motivos" id="motivos"></div>
+  <div class="tab-wrap"><table class="tab"><thead><tr><th>Hora</th><th>Resultado</th><th>Regra</th><th>Onde</th><th>Eventos</th></tr></thead><tbody id="linhas"></tbody></table></div>
+  <button class="btn mais" id="mais">Mostrar mais</button>
+</section>
+
+<section class="wrap secao">
+  <div class="cx nota"><h3>Como ler estes números</h3>
+  <p>O motor só olha os eventos. O gabarito entra depois, para conferir. As versões ajustadas acertam tudo aqui porque foram escritas conhecendo este cenário; numa rede real, os filtros e limites precisam ser refeitos com os dados de lá.</p>
+  <p>As regras usam o formato Sigma, mas os nomes de campos e parte das fontes são deste laboratório. Para usar em um SIEM é preciso mapear os campos.</p></div>
+</section>
+</main>
+
+<aside class="gaveta" id="gaveta" hidden aria-modal="true" role="dialog" aria-labelledby="gTit"><div class="gaveta-in"><button class="fechar" id="gFechar" aria-label="Fechar">✕</button><div id="gConteudo"></div></div></aside>
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<footer class="rodape wrap">
+  <p>Operadora, pessoas, hosts, IPs e domínios são fictícios. Esta página trata de detecção e não ensina nem executa ataques.</p>
+  <p class="mono">Técnicas: MITRE ATT&amp;CK®, marca registrada da The MITRE Corporation. Formato das regras: projeto Sigma. <a href="../">Voltar ao laboratório</a></p>
+</footer>
+<script src="../adversario.js?v=1"></script>
+<script src="../vermelho/telemetria.js?v=1"></script>
+<script src="motor.js?v=1"></script>
+<script src="regras.js?v=1"></script>
+<script src="azul.js?v=1"></script>
+</body>
+</html>
