@@ -27,7 +27,7 @@
   var CENTRAL = { identificar: 'Identificar (vulnerabilidades)', detectar: 'Detectar (Mini-SOC)', responder: 'Responder (incidentes)', recuperar: 'Recuperar (crise)' };
   var FASES = [
     { t: 'Fundação e plano', d: 'Base do ATT&CK atualizada toda semana, adversário fictício, cadeia de ataque e matriz navegável.', ar: true },
-    { t: 'Lado vermelho', d: 'Telemetria sintética por técnica e uma rodada de ataque rodando ao vivo numa linha do tempo.' },
+    { t: 'Lado vermelho', d: 'Telemetria sintética por técnica e uma rodada de ataque rodando ao vivo numa linha do tempo.', ar: true, url: 'vermelho/' },
     { t: 'Lado azul', d: 'Editor de regras no estilo Sigma, motor que roda as regras na telemetria e gabarito com falsos positivos.' },
     { t: 'Placar purple', d: 'Matriz com detectado, parcial ou sem visibilidade, backlog de lacunas e antes e depois entre rodadas.' },
     { t: 'Fechamento', d: 'Relatório do exercício, ligação com a Central, documentação e briefings.' }
@@ -288,7 +288,7 @@
   /* ---------- fases, revelar, progresso ---------- */
   function montarFases() {
     $('#listaFases').innerHTML = FASES.map(function (f, i) {
-      return '<li class="' + (f.ar ? 'no-ar' : '') + '"><div class="st">fase ' + (i + 1) + ' · ' + (f.ar ? 'no ar' : 'próxima') + '</div><h3>' + esc(f.t) + '</h3><p>' + esc(f.d) + '</p></li>';
+      return '<li class="' + (f.ar ? 'no-ar' : '') + '"><div class="st">fase ' + (i + 1) + ' · ' + (f.ar ? 'no ar' : 'próxima') + '</div><h3>' + esc(f.t) + '</h3><p>' + esc(f.d) + '</p>' + (f.url ? '<a class="abre-fase" href="' + f.url + '">Abrir →</a>' : '') + '</li>';
     }).join('');
   }
   function observar(el, fn) {

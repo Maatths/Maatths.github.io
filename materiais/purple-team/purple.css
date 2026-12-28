@@ -178,6 +178,9 @@ h3 { font-size: 16px; margin: 0 0 6px; }
 .fases .st { font: 11px var(--mono); color: var(--mut); }
 .fases li.no-ar .st { color: var(--ok); }
 .fases p { color: var(--mut); font-size: 13px; margin: 6px 0 0; }
+.abre-fase { display: inline-block; margin-top: 10px; font: 600 13px var(--sans); color: var(--mag); }
+.chamada { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 14px; }
+.chamada .btn:hover { text-decoration: none; }
 
 /* gaveta */
 .gaveta { position: fixed; inset: 0; z-index: 40; background: rgba(4,2,8,.6); backdrop-filter: blur(3px); display: flex; justify-content: flex-end; }
