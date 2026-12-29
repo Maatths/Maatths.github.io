@@ -49,9 +49,10 @@ Os seis hunts executam hipóteses determinísticas no conjunto JSONL ou na simul
 
 ## Cenário
 
-Uma empresa fictícia de telecomunicações acompanha autenticação, execução de processos e tráfego de rede. O conjunto de exemplo mistura atividade normal com três comportamentos que merecem triagem:
+Uma empresa fictícia de telecomunicações acompanha autenticação, execução de processos e tráfego de rede. O conjunto de exemplo mistura atividade normal com quatro comportamentos que merecem triagem:
 
-- várias autenticações SSH malsucedidas originadas do mesmo IP;
+- brute force: cinco falhas para a mesma conta, vindas de uma origem;
+- password spraying: falhas distribuídas por cinco contas distintas, vindas de outra origem;
 - execução de PowerShell com parâmetros frequentemente associados a conteúdo codificado;
 - volume elevado de dados enviado para fora da rede.
 
@@ -72,7 +73,7 @@ O resumo aparece no terminal. `--json-out` grava os mesmos alertas em JSON e cri
 
 | ID | Detecção | Severidade | Lógica | MITRE ATT&CK (referência) |
 |---|---|---:|---|---|
-| AUTH-001 | Rajada de falhas de autenticação | Alta | 5 ou mais falhas do mesmo IP em 10 minutos | T1110 — Brute Force |
+| AUTH-001 | Rajada de falhas de autenticação | Alta | 5 ou mais falhas do mesmo IP para a mesma conta em 10 minutos | T1110 — Brute Force |
 | PROC-001 | PowerShell com conteúdo codificado | Média | Processo PowerShell contém `-enc` ou `-encodedcommand` | T1059.001 — PowerShell |
 | NET-001 | Grande envio para destino externo | Alta | Evento de saída com pelo menos 50 MB | T1041 — Exfiltration Over C2 Channel |
 | AUTH-002 | Password spraying | Alta | 5 ou mais contas distintas atacadas pela mesma origem em 10 minutos | T1110.003 — Password Spraying |

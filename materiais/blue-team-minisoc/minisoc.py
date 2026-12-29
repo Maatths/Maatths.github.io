@@ -41,11 +41,16 @@ def load_events(path: Path) -> list[dict[str, Any]]:
 def detect(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     alerts: list[dict[str, Any]] = []
     auth_by_ip: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    auth_by_account: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     ports_by_ip: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
     for event in events:
         if event["event_type"] == "auth_failure" and event.get("src_ip"):
-            auth_by_ip[str(event["src_ip"])].append(event)
+            src_ip = str(event["src_ip"])
+            auth_by_ip[src_ip].append(event)
+            account = str(event.get("user", "")).strip().casefold()
+            if account:
+                auth_by_account[(src_ip, account)].append(event)
 
         if event["event_type"] == "process_start":
             command = str(event.get("command_line", ""))
@@ -91,7 +96,7 @@ def detect(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if event["event_type"] == "connection_attempt" and event.get("src_ip") and event.get("dest_port") is not None:
             ports_by_ip[str(event["src_ip"])].append(event)
 
-    for src_ip, failures in auth_by_ip.items():
+    for (src_ip, account), failures in auth_by_account.items():
         failures.sort(key=lambda item: item["_time"])
         left = 0
         for right, event in enumerate(failures):
@@ -102,20 +107,22 @@ def detect(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 alerts.append({
                     "rule_id": "AUTH-001", "title": "Rajada de falhas de autenticação",
                     "severity": "Alta", "timestamp": event["timestamp"],
-                    "entity": src_ip, "evidence": f"{count} falhas em até 10 minutos",
+                    "entity": src_ip, "evidence": f"{count} falhas para a conta {account} em até 10 minutos",
                     "mitre": "T1110 — Brute Force",
                     "recommendation": "Verifique se houve autenticação bem-sucedida depois das falhas e revise a origem.",
                 })
                 break
 
+    for src_ip, failures in auth_by_ip.items():
+        failures.sort(key=lambda item: item["_time"])
         spray_left = 0
         for right, event in enumerate(failures):
             while event["_time"] - failures[spray_left]["_time"] > timedelta(minutes=10):
                 spray_left += 1
             users = {
-                str(row.get("user", "")).lower()
+                str(row.get("user", "")).strip().casefold()
                 for row in failures[spray_left:right + 1]
-                if row.get("user")
+                if str(row.get("user") or "").strip()
             }
             if len(users) >= 5:
                 alerts.append({

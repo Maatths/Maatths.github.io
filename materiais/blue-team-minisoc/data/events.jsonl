@@ -1,4 +1,9 @@
 {"timestamp":"2026-12-01T09:00:00-03:00","event_type":"auth_success","src_ip":"10.0.0.21","user":"ana","host":"vpn-01"}
+{"timestamp":"2026-12-01T09:00:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.25","user":"admin","host":"srv-ssh-02"}
+{"timestamp":"2026-12-01T09:01:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.25","user":"admin","host":"srv-ssh-02"}
+{"timestamp":"2026-12-01T09:02:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.25","user":"admin","host":"srv-ssh-02"}
+{"timestamp":"2026-12-01T09:03:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.25","user":"admin","host":"srv-ssh-02"}
+{"timestamp":"2026-12-01T09:04:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.25","user":"admin","host":"srv-ssh-02"}
 {"timestamp":"2026-12-01T09:03:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.24","user":"admin","host":"srv-ssh-01"}
 {"timestamp":"2026-12-01T09:04:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.24","user":"root","host":"srv-ssh-01"}
 {"timestamp":"2026-12-01T09:05:00-03:00","event_type":"auth_failure","src_ip":"198.51.100.24","user":"deploy","host":"srv-ssh-01"}
