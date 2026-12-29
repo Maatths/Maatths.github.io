@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matheus Oliveira · Portfólio</title>
-<meta name="description" content="Matheus Oliveira — Analista de Dados Regulatórios na Vivo. Power BI, SQL, Python e análise regulatória em Telecom.">
+<meta name="description" content="Matheus Oliveira — Analista de Dados Regulatórios na Vivo. Power BI, SQL, Python, análise regulatória em Telecom e projetos de cibersegurança.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -124,6 +124,13 @@
   .live small { color: var(--muted); font-size: 12px; }
   .live em { font-style: normal; font-size: 11px; color: var(--ok); display: flex; align-items: center; gap: 5px; }
   .live em::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  @media (prefers-reduced-motion: no-preference) {
+    .live li { animation: liveIn .5s ease both; }
+    .live li:nth-child(2) { animation-delay: .1s; } .live li:nth-child(3) { animation-delay: .2s; } .live li:nth-child(4) { animation-delay: .3s; } .live li:nth-child(5) { animation-delay: .4s; }
+    .live em.novo::before { animation: livePulse 1.8s ease-in-out infinite; }
+  }
+  @keyframes liveIn { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes livePulse { 50% { box-shadow: 0 0 0 5px rgba(52, 211, 153, .22); } }
   .hl-list { list-style: none; display: grid; gap: 6px; margin-top: 10px; }
   .hl-list li { color: var(--muted); font-size: 15px; padding-left: 18px; position: relative; }
   .hl-list li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); }
@@ -279,7 +286,7 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://maatths.github.io/">
 <meta property="og:title" content="Matheus Oliveira · Portfólio de Dados e BI">
-<meta property="og:description" content="Analista de Dados Regulatórios na Vivo. Projetos de Power BI e análise regulatória em Telecom, com demos online.">
+<meta property="og:description" content="Analista de Dados Regulatórios na Vivo. Projetos de Power BI, análise regulatória em Telecom e cibersegurança, com demos online.">
 <meta property="og:image" content="https://maatths.github.io/imagens/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
@@ -312,7 +319,7 @@
         <div class="tag">Analista de Dados Regulatórios · Vivo</div>
       </div>
       <h1>Olá, eu sou <span class="grad">Matheus Oliveira</span>.<br>Transformo dados em decisões.</h1>
-      <p class="lead">Dashboards, KPIs e análises de impacto regulatório para o setor de Telecomunicações, com Power BI, SQL, Python e Excel.</p>
+      <p class="lead">Dashboards, KPIs e análises de impacto regulatório para o setor de Telecomunicações, com Power BI, SQL, Python e Excel. Também desenvolvo projetos práticos de cibersegurança: Blue Team, Red Team e Purple Team.</p>
       <p class="loc">📍 Guarulhos, São Paulo · Brasil</p>
       <div class="btns">
         <a href="#projetos" class="btn primary">Ver projetos</a>
@@ -324,18 +331,18 @@
 
     <!-- Vitrine: números e links reais dos projetos publicados -->
     <div class="dash">
-      <div class="dash-head"><span class="mono">projetos_no_ar</span><span>dados abertos e sintéticos</span></div>
+      <div class="dash-head"><span class="mono">projetos_no_ar</span><span>dados públicos e sintéticos</span></div>
       <div class="kpis">
-        <div class="kpi"><small>Reclamações</small><b>9 mi</b><span class="up">Anatel, 2021+</span></div>
-        <div class="kpi"><small>Compromissos</small><b>21 mil</b><span class="up">4.313 municípios</span></div>
-        <div class="kpi"><small>Medidas DAX</small><b>50+</b><span class="up">case comercial</span></div>
+        <div class="kpi"><small>Passos de ataque</small><b>12</b><span class="up">MITRE ATT&amp;CK</span></div>
+        <div class="kpi"><small>Controles</small><b>27</b><span class="up">NIST, Anatel, LGPD, ISO</span></div>
+        <div class="kpi"><small>Detecção</small><b>315/315</b><span class="up">ataques simulados</span></div>
       </div>
       <ul class="live">
-        <li><a href="https://maatths.github.io/painel-reclamacoes-anatel/dashboard-web/" target="_blank" rel="noopener"><i>📡</i><span><b>Panorama de Reclamações</b><small>Power BI + dashboard web</small></span><em>online</em></a></li>
-        <li><a href="https://maatths.github.io/painel-compromissos-anatel/" target="_blank" rel="noopener"><i>🗺️</i><span><b>Compromissos Regulatórios</b><small>Editais e obrigações por município</small></span><em>online</em></a></li>
-        <li><a href="https://maatths.github.io/case-powerbi-comercial/" target="_blank" rel="noopener"><i>💼</i><span><b>Dashboard Comercial Executivo</b><small>PBIP, RLS e DAX avançado</small></span><em>online</em></a></li>
-        <li><a href="materiais/agente-conteudo-mkt/Guia-Agente-Conteudo.pdf" target="_blank" rel="noopener"><i>🤖</i><span><b>Agente de IA de Marketing</b><small>12 módulos · ChatGPT, Gemini, Claude</small></span><em>guia</em></a></li>
-        <li><a href="materiais/agente-analista-financeiro/"><i>📈</i><span><b>Agente Analista Financeiro</b><small>Ações, carteiras, quant e economia</small></span><em>novo</em></a></li>
+        <li><a href="materiais/purple-team/" target="_blank" rel="noopener"><i>🟣</i><span><b>Laboratório Purple Team</b><small>Modo Duelo, regras Sigma e placar</small></span><em class="novo">novo</em></a></li>
+        <li><a href="materiais/red-team-operations-lab/" target="_blank" rel="noopener"><i>🔴</i><span><b>Red Team Operations Lab</b><small>Ciclo de operação autorizada, simulado</small></span><em class="novo">novo</em></a></li>
+        <li><a href="materiais/blue-team-minisoc/" target="_blank" rel="noopener"><i>🔵</i><span><b>Mini-SOC de Blue Team</b><small>Alertas, hunts e resposta</small></span><em class="novo">novo</em></a></li>
+        <li><a href="materiais/central-ciber/" target="_blank" rel="noopener"><i>🛡️</i><span><b>Central de Segurança Cibernética</b><small>NIST CSF, Anatel 740 e LGPD</small></span><em>online</em></a></li>
+        <li><a href="materiais/painel-linkedin/" target="_blank" rel="noopener"><i>📊</i><span><b>Painel do meu LinkedIn</b><small>Demo com dados fictícios</small></span><em>online</em></a></li>
       </ul>
     </div>
   </div>
