@@ -6,7 +6,7 @@
 <title>Lado azul · Laboratório Purple Team</title>
 <meta name="description" content="Lado azul do Laboratório Purple Team: escreva regras de detecção no formato Sigma, rode contra a telemetria do ataque e veja acertos, alarmes falsos e tempo até a detecção.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%2338bdf8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../purple.css?v=4">
+<link rel="stylesheet" href="../purple.css?v=5">
 <link rel="stylesheet" href="azul.css?v=1">
 </head>
 <body>
@@ -17,7 +17,7 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12 12 15V2z" fill="#f43f5e"/><path d="M16 2v28c7-3 12-8 12-15V7z" fill="#38bdf8"/><path d="M16 9l-5 2.2v3.4c0 3 2.1 5.3 5 6.6 2.9-1.3 5-3.6 5-6.6v-3.4z" fill="#a855f7"/></svg>
       <span>Laboratório <b>Purple Team</b></span>
     </a>
-    <nav><a href="#bancada">Regras</a><a href="#rodada">Rodada</a><a href="#alertas">Alertas</a><a href="../vermelho/">Lado vermelho</a><a href="../" class="volta">← Laboratório</a></nav>
+    <nav><a href="#bancada">Regras</a><a href="#rodada">Rodada</a><a href="#alertas">Alertas</a><a href="../vermelho/">Lado vermelho</a><a href="../placar/">Placar</a><a href="../" class="volta">← Laboratório</a></nav>
   </div>
 </header>
 
@@ -66,6 +66,7 @@
     <input type="range" id="pos" min="0" max="1000" value="1000" aria-label="Posição na rodada">
   </div>
   <div class="passos" id="passos"></div>
+  <p style="margin-top:14px"><a class="btn on" href="../placar/">📊 Ver no placar</a></p>
 </section>
 
 <section class="wrap secao" id="alertas">
@@ -95,6 +96,6 @@
 <script src="../vermelho/telemetria.js?v=1"></script>
 <script src="motor.js?v=1"></script>
 <script src="regras.js?v=1"></script>
-<script src="azul.js?v=1"></script>
+<script src="azul.js?v=2"></script>
 </body>
 </html>

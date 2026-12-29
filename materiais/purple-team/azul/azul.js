@@ -274,5 +274,9 @@
   $('#nivel').onclick = function (e) { var b = e.target.closest('button'); if (b) { aplicar(); cena.nivel = b.dataset.k; trocarCena(); } };
   $('#sortear').onclick = function () { aplicar(); cena.semente = 'mare-' + Math.random().toString(36).slice(2, 7); trocarCena(); };
   window.PTA_ = { cena: cena, pb: pb, get regras() { return regras; }, get G() { return G; }, irPara: irPara, tsDe: tsDe, posDe: posDe, pacote: pacote, avaliar: avaliar };
+  /* ?passo=5 abre a regra daquele passo (vem do placar) */
+  var pp = +new URLSearchParams(location.search).get('passo'), alvoP = TODOS.indexOf(pp) >= 0 ? regras.filter(function (r) { return r.base === pp; })[0] : null;
+  if (alvoP) sel = alvoP.k;
   montarCena(); tudo();
+  if (alvoP) { salvar(); $('#bancada').scrollIntoView(); var itP = $('.item.sel'); if (itP) $('#lista').scrollTop = itP.offsetTop - $('#lista').offsetTop; }
 })();

@@ -210,6 +210,7 @@ h3 { font-size: 16px; margin: 0 0 6px; }
   .adv dl { grid-template-columns: 1fr 1fr; }
   .ficha { grid-template-columns: 1fr; }
 }
+@media (max-width: 860px) { .topo nav { gap: 12px; font-size: 12px; } .topo nav a[href^="#"] { display: none; } }
 @media (max-width: 700px) {
   .wrap { padding: 0 16px; }
   .topo nav a:not(.volta) { display: none; }
