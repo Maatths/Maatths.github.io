@@ -30,7 +30,7 @@
     { t: 'Lado vermelho', d: 'Telemetria sintética por técnica e uma rodada de ataque rodando ao vivo numa linha do tempo.', ar: true, url: 'vermelho/' },
     { t: 'Lado azul', d: 'Editor de regras no estilo Sigma, motor que roda as regras na telemetria e gabarito com falsos positivos.', ar: true, url: 'azul/' },
     { t: 'Placar purple', d: 'Matriz com detectado, parcial ou sem visibilidade, backlog de lacunas e antes e depois entre rodadas.', ar: true, url: 'placar/' },
-    { t: 'Fechamento', d: 'Relatório do exercício, ligação com a Central, documentação e briefings.' }
+    { t: 'Fechamento', d: 'Relatório do exercício, ligação com a Central e documentação interativa.', ar: true, url: 'relatorio/' }
   ];
 
   var $ = function (s, r) { return (r || document).querySelector(s); };

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório do exercício · Laboratório Purple Team</title>
+<meta name="description" content="Relatório do exercício purple team: resumo executivo, linha do tempo do ataque, cobertura por nível de furtividade, antes e depois, lacunas e ligação com a Central de Segurança Cibernética.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%23a855f7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../purple.css?v=5">
+<link rel="stylesheet" href="relatorio.css?v=1">
+</head>
+<body>
+<div id="progresso"></div>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="../">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12 12 15V2z" fill="#f43f5e"/><path d="M16 2v28c7-3 12-8 12-15V7z" fill="#38bdf8"/><path d="M16 9l-5 2.2v3.4c0 3 2.1 5.3 5 6.6 2.9-1.3 5-3.6 5-6.6v-3.4z" fill="#a855f7"/></svg>
+      <span>Laboratório <b>Purple Team</b></span>
+    </a>
+    <nav><a href="#linha">Linha do tempo</a><a href="#lacunas">Lacunas</a><a href="#central">Central</a><a href="../placar/">Placar</a><a href="../docs/">Documentação</a><a href="../" class="volta">← Laboratório</a></nav>
+  </div>
+</header>
+
+<main class="wrap rel">
+<div class="barra-r nao-imprime">
+  <div class="troca" role="group" aria-label="Dados do relatório"><button class="btn" id="mEx" aria-pressed="false">Exemplo pronto</button><button class="btn" id="mMeu" aria-pressed="false">Minhas rodadas</button></div>
+  <button class="btn on" id="imprimir">🖨 Imprimir ou salvar em PDF</button>
+</div>
+<p class="faixa" id="faixa"></p>
+
+<section class="capa-r">
+  <div class="olho mono">// relatório do exercício</div>
+  <h1 id="titulo"></h1>
+  <p class="lead" id="lead"></p>
+  <p class="mono meta" id="meta"></p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<section class="sec"><h2>Resumo executivo</h2><ul class="resumo" id="resumo"></ul></section>
+
+<section class="sec" id="linha">
+  <div class="cab"><div><h2>Linha do tempo do ataque</h2><p class="sub" id="linhaSub"></p></div>
+    <div class="acoes nao-imprime"><div class="troca" id="niveis" role="group" aria-label="Nível de furtividade"></div><button class="btn" id="tocar">▶ Reproduzir</button></div></div>
+  <ol class="lt" id="lt"></ol>
+</section>
+
+<section class="sec"><h2>Resultado por nível de furtividade</h2><p class="sub">O mesmo ataque, mais discreto a cada nível.</p>
+  <div class="rola"><table class="tab" id="porNivel"></table></div></section>
+
+<section class="sec" id="antes">
+  <div class="cab"><div><h2>Antes e depois</h2></div>
+    <div class="acoes nao-imprime" id="escolha"><label>Antes <select id="selA"></select></label><label>Depois <select id="selB"></select></label></div></div>
+  <div id="comp"></div>
+</section>
+
+<section class="sec" id="lacunas"><h2>Lacunas e próximos passos</h2><div id="lac"></div></section>
+
+<section class="sec" id="central">
+  <h2>Ligação com a Central de Segurança Cibernética</h2>
+  <p class="sub">O exercício serve de apoio para o controle DE-3, que pergunta se as regras são mapeadas ao MITRE ATT&amp;CK e testadas periodicamente.</p>
+  <div class="de3" id="de3"></div>
+</section>
+
+<section class="sec"><h2>Método e limites</h2>
+  <ul class="resumo">
+    <li>O ataque tem 12 passos, um por tática, todos com técnicas reais do MITRE ATT&amp;CK. Os eventos são sintéticos e nenhum sistema real foi testado.</li>
+    <li>Um passo é <b>detectado</b> quando uma mesma regra o pega nos três níveis, sem gerar mais alarmes falsos do que certos. É <b>parcial</b> quando falta algum nível ou sobra ruído.</li>
+    <li>Cobertura = (detectados + metade dos parciais) ÷ passos do cenário. Ela vale para este ataque simulado, não para o ATT&amp;CK inteiro nem para uma rede real.</li>
+    <li>O tempo até detectar vai do início do passo até o primeiro alerta certo.</li>
+  </ul></section>
+</main>
+
+<footer class="rodape wrap">
+  <p>Projeto educativo de <a href="../../../index.html">Matheus Oliveira</a>. Operadora, pessoas, hosts, IPs e domínios são fictícios.</p>
+  <p class="mono">MITRE ATT&amp;CK® é marca registrada da The MITRE Corporation.</p>
+</footer>
+<script src="../adversario.js?v=1"></script>
+<script src="../vermelho/telemetria.js?v=1"></script>
+<script src="../azul/motor.js?v=1"></script>
+<script src="../azul/regras.js?v=1"></script>
+<script src="../placar/calculo.js?v=1"></script>
+<script src="../placar/estado.js?v=1"></script>
+<script src="relatorio.js?v=1"></script>
+</body>
+</html>

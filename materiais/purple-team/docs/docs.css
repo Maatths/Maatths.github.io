@@ -1,0 +1,27 @@
+section[id] { scroll-margin-top: 74px; }
+.abre { padding-top: 40px; } .abre h1 { font-size: clamp(28px, 4vw, 42px); }
+.cx { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px 20px; }
+.btn:focus-visible, .no-f:focus-visible, .ds button:focus-visible { outline: 2px solid var(--mag); outline-offset: 2px; }
+.fluxo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; margin-bottom: 14px; }
+.no-f { all: unset; box-sizing: border-box; cursor: pointer; position: relative; background: var(--card); border: 1px solid var(--borda); border-top: 4px solid var(--c); border-radius: 12px; padding: 14px 12px; min-height: 104px; transition: transform .25s, box-shadow .25s; }
+.no-f:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 40%; color: var(--mut); }
+.no-f small { display: block; font: 11px var(--mono); color: var(--mut); margin-bottom: 6px; } .no-f b { font-size: 14px; line-height: 1.3; }
+.no-f.sel { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--c), 0 10px 26px color-mix(in srgb, var(--c) 25%, transparent); }
+#no h3 { font-size: 18px; } #no p { margin: 6px 0; color: var(--mut); } #no { animation: entra .3s ease; min-height: 130px; }
+.calc { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 26px; align-items: center; margin-top: 14px; } .nota b { display: block; font: 700 56px/1.1 var(--mono); } .nota span { color: var(--mut); font-size: 13px; }
+.ctrl { display: grid; gap: 12px; } .ctrl div { display: grid; grid-template-columns: 170px 36px 40px 36px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 14px; } .ctrl .btn { padding: 5px 0; justify-content: center; } .ctrl output { text-align: center; font: 700 16px var(--mono); }
+.ctrl i { display: block; height: 12px; border-radius: 6px; background: var(--e); transition: width .3s; min-width: 2px; } .ic { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--e); color: #08050f; font: 700 12px/1 var(--mono); margin-right: 8px; }
+.fs, .ds { display: grid; gap: 10px; margin-top: 14px; }
+.fs article { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); gap: 16px; } .fs .n { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--verm), var(--roxo)); color: #fff; font: 700 16px var(--mono); }
+.fs p { margin: 0; color: var(--mut); font-size: 14px; } .fs .teste { border-left: 2px solid var(--ok); padding-left: 14px; } .fs .teste b { display: block; font-size: 12px; color: var(--ok); }
+.ds { grid-template-columns: 1fr 1fr; align-items: start; } .ds article { padding: 0; } .ds button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; padding: 14px 18px; font-weight: 600; display: flex; justify-content: space-between; gap: 10px; } .ds button::after { content: "+"; color: var(--mag); font: 700 18px/1 var(--mono); } .ds button[aria-expanded=true]::after { content: "−"; } .ds p { margin: 0; padding: 0 18px 14px; color: var(--mut); font-size: 14px; } .ds p + p { margin-top: -6px; } .ds p b { color: var(--txt); }
+.lista { padding-left: 38px; } .lista li { margin: 7px 0; }
+#busca { background: var(--card2); color: var(--txt); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; font: 14px var(--sans); max-width: 100%; }
+.gl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; } .gl div { background: var(--card); border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; } .gl dt { font-weight: 600; } .gl dd { margin: 3px 0 0; color: var(--mut); font-size: 14px; }
+.rola { overflow-x: auto; } .tab { width: 100%; border-collapse: collapse; font-size: 14px; } .tab td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--borda); vertical-align: top; } .tab td:first-child { font: 13px var(--mono); white-space: nowrap; }
+@media (max-width: 1000px) { .fluxo { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .fluxo { grid-template-columns: 1fr 1fr; gap: 10px; } .no-f::after { display: none; } .calc, .ds, .gl { grid-template-columns: minmax(0, 1fr); }
+  .fs article { grid-template-columns: 38px minmax(0, 1fr); gap: 12px; } .fs .teste { grid-column: 1 / -1; } .ctrl div { grid-template-columns: minmax(0, 1fr) 36px 34px 36px; } .ctrl i { grid-column: 1 / -1; }
+  .tab td:first-child { white-space: normal; word-break: break-word; }
+}

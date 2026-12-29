@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentação · Laboratório Purple Team</title>
+<meta name="description" content="Documentação interativa do Laboratório Purple Team: caminho dos dados, conta da cobertura, fases com testes, decisões de projeto, limites e glossário.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%23a855f7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../purple.css?v=5">
+<link rel="stylesheet" href="docs.css?v=1">
+</head>
+<body>
+<div id="progresso"></div>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="../">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12 12 15V2z" fill="#f43f5e"/><path d="M16 2v28c7-3 12-8 12-15V7z" fill="#38bdf8"/><path d="M16 9l-5 2.2v3.4c0 3 2.1 5.3 5 6.6 2.9-1.3 5-3.6 5-6.6v-3.4z" fill="#a855f7"/></svg>
+      <span>Laboratório <b>Purple Team</b></span>
+    </a>
+    <nav><a href="#caminho">Caminho dos dados</a><a href="#conta">Conta</a><a href="#fases">Fases</a><a href="#decisoes">Decisões</a><a href="#glossario">Glossário</a><a href="../relatorio/">Relatório</a><a href="../" class="volta">← Laboratório</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="abre">
+  <div class="olho mono">// documentação</div>
+  <h1>Como o laboratório <span class="grad">funciona por dentro</span></h1>
+  <p class="lead">Atacar, detectar, medir e testar de novo. Aqui estão o caminho dos dados, a conta da cobertura, os testes de cada fase e as decisões do projeto.</p>
+</section>
+
+<section class="secao" id="caminho">
+  <div class="cab"><div><h2>O caminho dos dados</h2><p class="sub">Clique num bloco ou toque o caminho inteiro.</p></div><button class="btn" id="tocar">▶ Percorrer</button></div>
+  <div class="fluxo" id="fluxo"></div>
+  <article class="cx" id="no" aria-live="polite"></article>
+</section>
+
+<section class="secao" id="conta">
+  <h2>A conta da cobertura</h2><p class="sub">Mude a situação dos 12 passos e veja a nota mudar.</p>
+  <div class="cx calc"><div class="nota"><b id="cNota"></b><span id="cTexto"></span></div><div class="ctrl" id="ctrl"></div></div>
+</section>
+
+<section class="secao" id="fases">
+  <h2>Cinco fases, cada uma com o seu teste</h2><p class="sub">Toda fase seguiu a mesma ordem: checklist aprovado, construção, teste e publicação.</p>
+  <div class="fs" id="fs"></div>
+</section>
+
+<section class="secao" id="decisoes">
+  <h2>Decisões de projeto</h2><p class="sub">Abra um cartão para ver o motivo e o que ficou de fora.</p>
+  <div class="ds" id="ds"></div>
+</section>
+
+<section class="secao" id="limites">
+  <h2>Limites</h2>
+  <ul class="cx lista">
+    <li>Os logs são sintéticos. Eles seguem o formato e os rastros esperados de cada técnica, mas não vêm de uma rede real.</li>
+    <li>A cobertura mede 12 técnicas de um ataque fictício. Ela não diz quanto do ATT&amp;CK uma empresa cobre.</li>
+    <li>O motor lê uma parte do formato Sigma. Expressão regular fica de fora de propósito, e a página avisa quando uma regra usa algo não aceito.</li>
+    <li>Regras, rodadas e andamento ficam só no navegador. Limpar os dados do site apaga tudo.</li>
+    <li>Não há comando nem código de ataque em nenhuma página.</li>
+  </ul>
+</section>
+
+<section class="secao" id="glossario">
+  <div class="cab"><h2>Glossário</h2><input id="busca" type="search" placeholder="Procurar um termo" aria-label="Procurar no glossário"></div>
+  <dl class="gl" id="gl"></dl>
+</section>
+
+<section class="secao" id="arquivos">
+  <h2>Estrutura do projeto</h2>
+  <div class="cx rola"><table class="tab" id="arq"></table></div>
+</section>
+</main>
+
+<footer class="rodape wrap">
+  <p>Projeto educativo de <a href="../../../index.html">Matheus Oliveira</a>. Operadora, pessoas, hosts, IPs e domínios são fictícios.</p>
+  <p class="mono">MITRE ATT&amp;CK® é marca registrada da The MITRE Corporation.</p>
+</footer>
+<script src="docs.js?v=1"></script>
+</body>
+</html>
