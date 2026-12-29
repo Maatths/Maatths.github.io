@@ -35,11 +35,13 @@
     $('#nome').placeholder = 'Rodada ' + (est.rodadas.filter(function (r) { return !r.ex; }).length + 1);
   }
   function fontes() { $('#fontes').innerHTML = C.CATS.map(function (c) { return '<button class="fonte" data-c="' + c + '" aria-pressed="' + est.fontes[c] + '">' + T.CATS[c] + '</button>'; }).join(''); }
-  $('#fontes').onclick = function (e) { var b = e.target.closest('button'); if (!b || rodando) return; var c = b.dataset.c; est.fontes[c] = !est.fontes[c]; salvar(); tudo(); $('#fontes [data-c="' + c + '"]').focus(); };
+  $('#fontes').onclick = function (e) { var b = e.target.closest('button'); if (!b || rodando) return; var c = b.dataset.c; est.fontes[c] = !est.fontes[c]; salvar(); tudo(); if (window.PT_COMUM && TODOS.some(function (p) { return R.passos[p].estado === 'sem'; })) window.PT_COMUM.feita('escuro'); $('#fontes [data-c="' + c + '"]').focus(); };
+  var estAnt = {};
   function matriz() {
     $('#matriz').innerHTML = ADV.passos.map(function (p, i) {
       var n = i + 1, s = R.passos[n];
-      return '<button class="cp e-' + s.estado + '" data-p="' + n + '"><small>' + esc(TAT[p.tat]) + '</small><b>' + n + '. ' + esc(p.titulo) + '</b><span class="tt mono">' + p.id + '</span><span class="st">' + icone(s.estado) + EST[s.estado].n + '</span><span class="nv">' + C.NIV.map(function (v) { var on = s.niveis[v] && s.niveis[v].length; return '<i class="' + (on ? 'on' : '') + '" title="' + T.NIVEIS[v].nome + ': ' + (on ? 'detectado' : 'não detectado') + '">' + T.NIVEIS[v].nome[0] + '</i>'; }).join('') + '</span></button>';
+      var mu = estAnt[n] && estAnt[n] !== s.estado ? ' mudou' : ''; estAnt[n] = s.estado;
+      return '<button class="cp e-' + s.estado + mu + '" data-p="' + n + '"><small>' + esc(TAT[p.tat]) + '</small><b>' + n + '. ' + esc(p.titulo) + '</b><span class="tt mono">' + p.id + '</span><span class="st">' + icone(s.estado) + EST[s.estado].n + '</span><span class="nv">' + C.NIV.map(function (v) { var on = s.niveis[v] && s.niveis[v].length; return '<i class="' + (on ? 'on' : '') + '" title="' + T.NIVEIS[v].nome + ': ' + (on ? 'detectado' : 'não detectado') + '">' + T.NIVEIS[v].nome[0] + '</i>'; }).join('') + '</span></button>';
     }).join('');
   }
   $('#matriz').onclick = function (e) { var b = e.target.closest('button'); if (b && !rodando) detalhe(+b.dataset.p); };
@@ -131,7 +133,7 @@
       if (i < 12 && !CALMO) { cs[i].classList.remove('espera'); cs[i].classList.add('pula'); i++; setTimeout(prox, 190); return; }
       cs.forEach(function (c) { c.classList.remove('espera'); }); rodando = false; $('#gravar').disabled = false;
       var meus = est.rodadas.filter(function (r) { return !r.ex; }), ant = meus[meus.length - 1], r = resumir(R, cena, est.fontes, $('#nome').value.trim().slice(0, 40) || $('#nome').placeholder, regras.length);
-      est.rodadas.push(r); salvar(); $('#nome').value = ''; topo(); grafico(); opcoes(); $('#selB').value = r.id; $('#selA').value = ant ? ant.id : est.rodadas[Math.max(0, est.rodadas.length - 2)].id; comparar(false); lacunas();
+      est.rodadas.push(r); salvar(); if (window.PT_COMUM) window.PT_COMUM.feita('gravar'); $('#nome').value = ''; topo(); grafico(); opcoes(); $('#selB').value = r.id; $('#selA').value = ant ? ant.id : est.rodadas[Math.max(0, est.rodadas.length - 2)].id; comparar(false); lacunas();
       avisar('"' + r.nome + '" gravada com ' + pct(C.cobertura(r.est)) + ' de cobertura.');
     })();
   };
@@ -143,7 +145,7 @@
   $('#gFechar').onclick = fechar; $('#gaveta').onclick = function (e) { if (e.target.id === 'gaveta') fechar(); };
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#gaveta').hidden) fechar(); });
   var tA; function avisar(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(tA); tA = setTimeout(function () { a.hidden = true; }, 4200); }
-  function tudo() { calcular(); topo(); fontes(); matriz(); grafico(); opcoes(); lacunas(); }
+  function tudo() { calcular(); topo(); fontes(); matriz(); grafico(); opcoes(); lacunas(); if (R.cobertura === 1 && cena.passos.length === 12 && window.PT_COMUM) window.PT_COMUM.feita('cem'); }
   function confere() { if (!rodando && !document.hidden && assinatura !== (localStorage.getItem(CENA) || '') + (localStorage.getItem(AZUL) || '')) { tudo(); avisar('Placar atualizado com as suas regras.'); } }
   addEventListener('focus', confere); document.addEventListener('visibilitychange', confere); addEventListener('pageshow', confere);
   addEventListener('scroll', function () { var h = document.documentElement; $('#progresso').style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; }, { passive: true });

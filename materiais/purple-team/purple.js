@@ -43,7 +43,7 @@
 
   var B = { fonte: null, taticas: [], t: [], porId: {}, subs: {}, versao: '', gerado: '' };
   var est = { passo: 0, tat: '', tocando: null };
-  try { var s0 = JSON.parse(localStorage.getItem(STORE)); if (s0) { est.passo = s0.passo | 0; est.tat = s0.tat || ''; } } catch (e) {}
+  try { var s0 = JSON.parse(localStorage.getItem(STORE)); if (s0) { est.passo = Math.max(0, Math.min(ADV.passos.length - 1, s0.passo | 0)); if (ADV.passos.some(function (p) { return p.tat === s0.tat; })) est.tat = s0.tat; } } catch (e) {}
   function salvar() { try { localStorage.setItem(STORE, JSON.stringify({ passo: est.passo, tat: est.tat })); } catch (e) {} }
 
   /* ---------- carga ---------- */
@@ -267,10 +267,11 @@
       '<h4>Estratégias de detecção no ATT&amp;CK</h4><p>' + t.estr + '</p>' +
       (subs.length ? '<h4>Subtécnicas (' + subs.length + ')</h4><ul class="subs">' + subs.map(function (s) { return '<li><b>' + esc(s.id) + '</b>' + esc(s.nome) + '</li>'; }).join('') + '</ul>' : '') +
       '<h4>Fonte</h4><p><a href="' + urlMitre(t.id) + '" target="_blank" rel="noopener">Abrir no site do MITRE ATT&amp;CK ↗</a></p>';
-    var g = $('#gaveta'); g.hidden = false; $('#gFechar').focus();
+    var g = $('#gaveta'); if (g.hidden) antes = document.activeElement; g.hidden = false; $('.gaveta-in').scrollTop = 0; $('#gFechar').focus();
     $$('#gConteudo [data-passo]').forEach(function (a) { a.onclick = function () { fecharGaveta(); selecionar(+a.dataset.passo); }; });
   }
-  function fecharGaveta() { $('#gaveta').hidden = true; }
+  var antes = null;
+  function fecharGaveta() { $('#gaveta').hidden = true; if (antes && document.contains(antes)) antes.focus({ preventScroll: true }); }
 
   /* ---------- fontes de dados ---------- */
   function montarFontes() {
@@ -280,7 +281,7 @@
     var cobertas = B.t.filter(function (t) { return t.fontes.length; }).length;
     $('#fontes').innerHTML = '<h3>Onde a defesa precisa olhar</h3><p class="sub" style="margin-bottom:12px">Os 10 componentes de dados que mais aparecem nas estratégias de detecção do ATT&amp;CK. ' +
       cobertas + ' de ' + B.t.length + ' técnicas e subtécnicas têm ao menos um. Clique numa barra para filtrar a matriz.</p>' +
-      top.map(function (f) { return '<div class="barra" data-f="' + esc(f) + '"><span>' + esc(f) + '</span><div><i data-w="' + (100 * c[f] / max).toFixed(1) + '"></i></div><b>' + c[f] + '</b></div>'; }).join('');
+      top.map(function (f) { return '<button type="button" class="barra" data-f="' + esc(f) + '"><span>' + esc(f) + '</span><div><i data-w="' + (100 * c[f] / max).toFixed(1) + '"></i></div><b>' + c[f] + '</b></button>'; }).join('');
     $$('#fontes .barra').forEach(function (b) { b.onclick = function () { $('#busca').value = b.dataset.f; filtrarMatriz(); $('#matriz').scrollIntoView({ behavior: 'smooth' }); }; });
     observar($('#fontes'), function () { $$('#fontes i').forEach(function (i) { i.style.width = i.dataset.w + '%'; }); });
   }

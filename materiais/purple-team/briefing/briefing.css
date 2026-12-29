@@ -1,0 +1,21 @@
+/* Briefing de uma página */
+@import url("../docs/docs.css?v=1");
+.barra-r { display: flex; justify-content: flex-end; margin-top: 20px; }
+.bri .abre { padding-top: 8px; } .bri .secao { margin-top: 34px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.b { padding: 18px 20px; border-top: 3px solid var(--borda); } .b.v { border-top-color: var(--verm); } .b.a { border-top-color: var(--azul); } .b.r { border-top-color: var(--roxo); }
+.b h2 { font-size: 19px; margin: 0 0 8px; } .b p { margin: 0; } .b ul { margin: 0; padding-left: 18px; } .b li { margin: 5px 0; }
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+.tres article { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 16px 18px; }
+.tres b.g { display: block; font: 700 44px/1.1 var(--mono); } .tres span { color: var(--mut); font-size: 14px; }
+.tres .tri { height: 8px; border-radius: 6px; background: var(--bg2); overflow: hidden; margin: 10px 0; } .tres .tri i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(var(--v)); background: linear-gradient(90deg, var(--roxo), var(--ok)); animation: enche 1.1s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes enche { from { transform: scaleX(0); } }
+.porem { padding: 14px 18px; margin: 0; border-left: 4px solid var(--aviso); }
+@media (max-width: 760px) { .duas, .tres { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  @page { size: A4; margin: 13mm; }
+  :root { --bg: #fff; --bg2: #eee; --card: #fff; --card2: #fff; --borda: #d5d0e0; --txt: #1b1526; --mut: #574f6b; --mag: #7e22ce; --aviso: #8a5a00; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; }
+  body { background: #fff; font-size: 12px; } .topo, #progresso, .nao-imprime { display: none !important; } .wrap { max-width: none; padding: 0; }
+  .bri .secao { margin-top: 14px; } h1 { font-size: 28px; } .lead { font-size: 14px; } .tres { grid-template-columns: repeat(3, 1fr); } .duas { grid-template-columns: 1fr 1fr; } .b, .tres article { break-inside: avoid; padding: 10px 14px; } .tres b.g { font-size: 30px; } .rodape { margin-top: 14px; padding: 8px 0 0; font-size: 11px; }
+}

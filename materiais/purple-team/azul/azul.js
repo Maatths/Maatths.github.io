@@ -268,7 +268,12 @@
   addEventListener('scroll', function () { var h = document.documentElement; $('#progresso').style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; }, { passive: true });
   addEventListener('pagehide', aplicar);
 
-  function tudo(soNumeros) { parar(); geral(); kpis(); lista(); knots(); faixas(); irPara(1); fila(); if (!soNumeros) abrirEditor(); else if (atual()) detalhes(); }
+  function missoes() {                                   // só conta o que o visitante mudou
+    var K = window.PT_COMUM; if (!K) return;
+    if (cena.passos.length === 12 && Object.keys(G.passos).length === 12) K.feita('doze');
+    if (regras.some(function (r) { if (!r.on || r.k[0] !== 'p' || r.texto === INI[r.base - 1].crua) return false; var m = avaliar(r.texto, cena.nivel).m; return m.passos[r.base] !== undefined && !m.falsos && avaliar(INI[r.base - 1].crua, cena.nivel).m.falsos > 0; })) K.feita('regra');
+  }
+  function tudo(soNumeros) { parar(); geral(); kpis(); lista(); knots(); faixas(); irPara(1); fila(); if (!soNumeros) abrirEditor(); else if (atual()) detalhes(); missoes(); }
 
   $('#nivel').innerHTML = Object.keys(T.NIVEIS).map(function (k) { return '<button type="button" data-k="' + k + '" title="' + esc(T.NIVEIS[k].desc) + '">' + T.NIVEIS[k].nome + '</button>'; }).join('');
   $('#nivel').onclick = function (e) { var b = e.target.closest('button'); if (b) { aplicar(); cena.nivel = b.dataset.k; trocarCena(); } };

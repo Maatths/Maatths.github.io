@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-pagina="vermelho">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lado vermelho · Laboratório Purple Team</title>
 <meta name="description" content="Lado vermelho do Laboratório Purple Team: uma rodada de ataque simulada ao vivo, com telemetria sintética de uma operadora fictícia e gabarito para testar detecções.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Lado vermelho · Laboratório Purple Team">
+<meta property="og:description" content="Lado vermelho do Laboratório Purple Team: uma rodada de ataque simulada ao vivo, com telemetria sintética de uma operadora fictícia e gabarito para testar detecções.">
+<meta property="og:url" content="https://maatths.github.io/materiais/purple-team/vermelho/">
+<meta property="og:image" content="https://maatths.github.io/materiais/purple-team/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%23f43f5e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../purple.css?v=5">
+<link rel="stylesheet" href="../purple.css?v=6">
 <link rel="stylesheet" href="vermelho.css?v=2">
+<link rel="stylesheet" href="../comum.css?v=1">
 </head>
 <body>
 <div id="progresso"></div>
@@ -17,7 +27,7 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12 12 15V2z" fill="#f43f5e"/><path d="M16 2v28c7-3 12-8 12-15V7z" fill="#38bdf8"/><path d="M16 9l-5 2.2v3.4c0 3 2.1 5.3 5 6.6 2.9-1.3 5-3.6 5-6.6v-3.4z" fill="#a855f7"/></svg>
       <span>Laboratório <b>Purple Team</b></span>
     </a>
-    <nav><a href="#rodada">Rodada</a><a href="#rastros">Rastros</a><a href="#logs">Logs</a><a href="../azul/">Lado azul</a><a href="../placar/">Placar</a><a href="../" class="volta">← Laboratório</a></nav>
+    <nav><a href="#rodada">Rodada</a><a href="#rastros">Rastros</a><a href="#logs">Logs</a><a href="../" class="volta">← Laboratório</a></nav>
   </div>
 </header>
 
@@ -85,8 +95,9 @@
   <p>Operadora, pessoas, hosts, IPs e domínios são fictícios. As linhas de comando estão mascaradas: esta página mostra rastros, não ensina nem executa ataques.</p>
   <p class="mono">Técnicas: MITRE ATT&amp;CK®, marca registrada da The MITRE Corporation. <a href="../">Voltar ao laboratório</a></p>
 </footer>
+<script src="../comum.js?v=1"></script>
 <script src="../adversario.js?v=1"></script>
 <script src="telemetria.js?v=1"></script>
-<script src="vermelho.js?v=2"></script>
+<script src="vermelho.js?v=3"></script>
 </body>
 </html>

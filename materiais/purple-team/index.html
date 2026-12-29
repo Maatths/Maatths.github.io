@@ -1,12 +1,23 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-pagina="lab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratório Purple Team · Matheus Oliveira</title>
 <meta name="description" content="Laboratório Purple Team no navegador: plano de emulação de um adversário fictício contra uma operadora de telecom, mapeado ao MITRE ATT&CK atualizado toda semana.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Laboratório Purple Team · Matheus Oliveira">
+<meta property="og:description" content="Laboratório Purple Team no navegador: plano de emulação de um adversário fictício contra uma operadora de telecom, mapeado ao MITRE ATT&CK atualizado toda semana.">
+<meta property="og:url" content="https://maatths.github.io/materiais/purple-team/">
+<meta property="og:image" content="https://maatths.github.io/materiais/purple-team/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%23a855f7'/%3E%3Cpath d='M16 2v28c7-3 12-8 12-15V7z' fill='%2338bdf8'/%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15z' fill='%23f43f5e' opacity='.85'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="purple.css?v=5">
+<link rel="stylesheet" href="purple.css?v=6">
+<link rel="stylesheet" href="comum.css?v=1">
+<link rel="stylesheet" href="duelo.css?v=1">
 </head>
 <body>
 <div id="progresso"></div>
@@ -17,7 +28,7 @@
       <span>Laboratório <b>Purple Team</b></span>
     </a>
     <nav>
-      <a href="#plano">Plano</a><a href="#matriz">Matriz</a><a href="#fases">Fases</a><a href="vermelho/">Lado vermelho</a><a href="azul/">Lado azul</a><a href="placar/">Placar</a><a href="relatorio/">Relatório</a><a href="docs/">Docs</a>
+      <a href="#duelo">Duelo</a><a href="#plano">Plano</a><a href="#matriz">Matriz</a><a href="#fases">Fases</a>
       <a href="../../index.html#projetos" class="volta">← Portfólio</a>
     </nav>
   </div>
@@ -35,7 +46,7 @@
       <div><b data-n="0" id="nSub">0</b><span>subtécnicas</span></div>
       <div><b data-n="0" id="nAdv">0</b><span>passos do adversário</span></div>
     </div>
-    <div class="chamada"><a class="btn on" href="vermelho/">▶ Ver a rodada de ataque</a><a class="btn" href="azul/">🛡 Escrever as detecções</a><a class="btn" href="placar/">📊 Ver o placar</a><a class="btn" href="relatorio/">📄 Ler o relatório</a></div>
+    <div class="chamada"><a class="btn on" href="#duelo">⚔ Ver o duelo</a><a class="btn" href="vermelho/">▶ Rodar o ataque</a><a class="btn" href="azul/">🛡 Escrever as detecções</a><a class="btn" href="placar/">📊 Ver o placar</a><a class="btn" href="relatorio/">📄 Ler o relatório</a></div>
     <div class="base mono" id="base"><span class="ponto"></span>carregando a base do ATT&amp;CK…</div>
   </div>
   <div class="ciclo" aria-label="Ciclo purple team: vermelho ataca, azul detecta, roxo mede e melhora">
@@ -52,6 +63,29 @@
       <circle r="6" class="bola" id="bola"/>
       <text x="150" y="146" class="centro">rodada</text><text x="150" y="172" class="centro n" id="rodada">1</text>
     </svg>
+  </div>
+</section>
+
+<section class="wrap secao revela" id="duelo">
+  <div class="cab">
+    <div><div class="olho mono">// modo duelo</div><h2>O mesmo ataque, três defesas</h2>
+    <p class="sub">O adversário anda pela rede e a defesa responde a cada passo. Os números saem do mesmo motor do placar.</p></div>
+    <div class="acoes" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" id="dTocar">▶ Tocar o duelo</button><button class="btn" id="dProx">⏭ Próxima rodada</button><button class="btn" id="dVel" aria-label="Velocidade do duelo">1x</button></div>
+  </div>
+  <div class="duelo">
+    <div class="d-topo" id="dRod"></div>
+    <div class="d-campo">
+      <div class="d-mapa"><svg id="dMapa" viewBox="0 34 750 346" role="img" aria-label="Mapa da operadora fictícia com o caminho do ataque"></svg>
+        <div class="d-ini" id="dIni"><button class="btn on" id="dComeca">⚔ Começar o duelo</button><p>12 passos, 3 rodadas, menos de um minuto.</p></div></div>
+      <div class="d-lado">
+        <div class="d-num"><div class="c"><b id="dCob">0%</b><span>de cobertura</span></div><div class="f" id="dFalC"><b id="dFal">0</b><span>alarmes falsos</span></div></div>
+        <div class="d-fala" id="dVer"><small>Ataque</small><b>MARÉ CINZA está pronto</b><p>Doze passos, da varredura ao envio dos dados.</p></div>
+        <div class="d-fala a" id="dAzu"><small>Defesa</small><b>Esperando o ataque</b></div>
+      </div>
+    </div>
+    <div class="d-passos" id="dPassos"></div>
+    <div class="d-pe"><span class="leg">✓ detectado &nbsp; ~ parcial &nbsp; ? sem log &nbsp; ✕ não detectado. Clique num passo para ver a resposta da defesa.</span></div>
+    <div class="d-fim" id="dFim" hidden><p><b>De 58% a 100%, com um porém.</b> É uma simulação de 12 passos, e quem ajustou as regras já conhecia o ataque. Agora tente com as suas.</p><a class="btn on" href="azul/">🛡 Escrever as minhas regras</a></div>
   </div>
 </section>
 
@@ -110,7 +144,14 @@
   <p class="mono">Base: <span id="rodBase">MITRE ATT&amp;CK</span>. MITRE ATT&amp;CK® é marca registrada da The MITRE Corporation. Leia a <a href="docs/">documentação</a> e veja também a <a href="../central-ciber/">Central de Segurança Cibernética</a>.</p>
 </footer>
 
+<script src="comum.js?v=1"></script>
 <script src="adversario.js?v=1"></script>
-<script src="purple.js?v=6"></script>
+<script src="purple.js?v=7"></script>
+<script src="vermelho/telemetria.js?v=1"></script>
+<script src="azul/motor.js?v=1"></script>
+<script src="azul/regras.js?v=1"></script>
+<script src="placar/calculo.js?v=1"></script>
+<script src="placar/estado.js?v=1"></script>
+<script src="duelo.js?v=1"></script>
 </body>
 </html>

@@ -45,6 +45,7 @@
     ['Placar purple', 'Cobertura, comparação de rodadas e lista de lacunas.', '90 combinações de cenário, regras e fontes de log bateram com um cálculo independente.'],
     ['Fechamento', 'Relatório do exercício, ligação com a Central e esta documentação.', '198 conferências em 16 cenários e em casos com defeito, sem falha. Os números batem com os do placar e as respostas da Central não mudam.']
   ];
+  FASES.push(['Revisão e interação', 'Modo Duelo, missões, atalhos de teclado, benchmark, briefing e carrossel.', 'Os números do duelo batem com os do placar, e cada atalho e cada missão foi acionado nas páginas.']);
   $('#fs').innerHTML = FASES.map(function (f, i) { return '<article class="cx"><span class="n">' + (i + 1) + '</span><div><h3>' + f[0] + '</h3><p>' + f[1] + '</p></div><p class="teste"><b>Teste</b>' + f[2] + '</p></article>'; }).join('');
 
   var DEC = [
@@ -73,6 +74,10 @@
   function gl() { var t = norm($('#busca').value.trim()), l = GL.filter(function (g) { return norm(g[0] + ' ' + g[1]).indexOf(t) >= 0; }); $('#gl').innerHTML = l.map(function (g) { return '<div><dt>' + g[0] + '</dt><dd>' + g[1] + '</dd></div>'; }).join('') || '<p class="sub">Nenhum termo encontrado.</p>'; }
   $('#busca').oninput = gl; gl();
 
-  $('#arq').innerHTML = [['adversario.js', 'Plano do ataque: 12 passos, rastros e ideia de detecção.'], ['coletar_attack.py · dados/', 'Coleta semanal do ATT&CK e cópia local da base.'], ['vermelho/telemetria.js', 'Gerador de logs e gabarito.'], ['azul/motor.js', 'Leitura das regras Sigma e motor de detecção.'], ['azul/regras.js', 'Regras cruas, ajustadas e modelos.'], ['placar/calculo.js', 'Situação de cada passo, cobertura e comparação.'], ['placar/estado.js', 'Leitura do que foi salvo e texto das lacunas, usados pelo placar e pelo relatório.'], ['relatorio/', 'Relatório do exercício e versão para impressão.'], ['docs/', 'Esta documentação.']].map(function (l) { return '<tr><td>' + l[0] + '</td><td>' + l[1] + '</td></tr>'; }).join('');
+  $('#arq').innerHTML = [['adversario.js', 'Plano do ataque: 12 passos, rastros e ideia de detecção.'], ['coletar_attack.py · dados/', 'Coleta semanal do ATT&CK e cópia local da base.'], ['vermelho/telemetria.js', 'Gerador de logs e gabarito.'], ['azul/motor.js', 'Leitura das regras Sigma e motor de detecção.'], ['azul/regras.js', 'Regras cruas, ajustadas e modelos.'], ['placar/calculo.js', 'Situação de cada passo, cobertura e comparação.'], ['placar/estado.js', 'Leitura do que foi salvo e texto das lacunas, usados pelo placar e pelo relatório.'], ['relatorio/', 'Relatório do exercício e versão para impressão.'], ['duelo.js', 'Modo Duelo: as três rodadas do exemplo, animadas.'], ['comum.js', 'Barra de páginas, atalhos de teclado, ajuda e missões.'], ['benchmark/ · briefing/ · carrossel/', 'Comparação com referências públicas, resumo de uma página e carrossel.'], ['docs/', 'Esta documentação.']].map(function (l) { return '<tr><td>' + l[0] + '</td><td>' + l[1] + '</td></tr>'; }).join('');
+  /* atalhos: a mesma lista que a ajuda usa */
+  function tecla(t) { return '<kbd>' + t + '</kbd>'; }
+  $('#teclas').innerHTML = [[['?', 'H'], 'Abre a ajuda com os atalhos da página aberta. Aperte uma tecla lá dentro para ver o que ela faz.'], [['1', '9'], 'De 1 a 9, vai direto a uma das nove páginas.'], [['J', 'K'], 'Próxima seção e seção anterior.'], [['T'], 'Volta ao topo.'], [['P'], 'Toca ou pausa a animação principal da página.'], [['B', '/'], 'Vai para a busca, onde houver.'], [['M'], 'Abre as missões.'], [['Esc'], 'Fecha a janela aberta ou sai do editor.']].map(function (l) { return '<div><dt>' + l[0].map(tecla).join(' ') + '</dt><dd>' + l[1] + '</dd></div>'; }).join('');
+  $('#abreAj').onclick = function () { window.PT_COMUM.ajuda(); };
   addEventListener('scroll', function () { var h = document.documentElement; $('#progresso').style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; }, { passive: true });
 })();

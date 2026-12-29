@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="briefing">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Briefing · Laboratório Purple Team</title>
+<meta name="description" content="Briefing de uma página do Laboratório Purple Team: problema, solução, resultado, bastidores e limites.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Briefing · Laboratório Purple Team">
+<meta property="og:description" content="Briefing de uma página do Laboratório Purple Team: problema, solução, resultado, bastidores e limites.">
+<meta property="og:url" content="https://maatths.github.io/materiais/purple-team/briefing/">
+<meta property="og:image" content="https://maatths.github.io/materiais/purple-team/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%23a855f7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../purple.css?v=6">
+<link rel="stylesheet" href="briefing.css?v=1">
+<link rel="stylesheet" href="../comum.css?v=1">
+</head>
+<body>
+<div id="progresso"></div>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="../">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12 12 15V2z" fill="#f43f5e"/><path d="M16 2v28c7-3 12-8 12-15V7z" fill="#38bdf8"/><path d="M16 9l-5 2.2v3.4c0 3 2.1 5.3 5 6.6 2.9-1.3 5-3.6 5-6.6v-3.4z" fill="#a855f7"/></svg>
+      <span>Laboratório <b>Purple Team</b></span>
+    </a>
+    <nav><a href="../" class="volta">← Laboratório</a></nav>
+  </div>
+</header>
+
+<main class="wrap bri">
+<div class="barra-r nao-imprime"><button class="btn" id="imprimir">🖨 Imprimir ou salvar em PDF</button></div>
+<section class="abre">
+  <div class="olho mono">// briefing do projeto</div>
+  <h1>Ataque e defesa <span class="grad">no mesmo teste</span></h1>
+  <p class="lead">Um laboratório no navegador para treinar o ciclo purple team: atacar, detectar, medir e melhorar.</p>
+</section>
+<section class="secao duas">
+  <div class="cx b v"><h2>O problema</h2><p>Quem ataca sabe que rastros deixa. Quem defende escreve as regras. Quando os dois não testam juntos, ninguém sabe se a regra funciona ou se só faz barulho.</p></div>
+  <div class="cx b a"><h2>A solução</h2><p>Um adversário fictício percorre 12 passos do MITRE ATT&amp;CK contra uma operadora fictícia. O visitante escreve regras no formato Sigma e vê na hora o que elas pegam, o que erram e o que falta.</p></div>
+</section>
+<section class="secao">
+  <h2>O resultado</h2><p class="sub">O mesmo ataque em três rodadas, no nível normal de furtividade para os alarmes falsos.</p>
+  <div class="tres" id="tres"></div>
+  <p class="cx porem"><b>O porém:</b> os 100% valem só para estes 12 passos simulados, e quem ajustou as regras já conhecia o ataque. O ganho está no método: medir, ajustar e testar de novo.</p>
+</section>
+<section class="secao duas">
+  <div class="cx b r"><h2>O que dá para fazer</h2><ul class="lista"><li>Ver o <a href="../#duelo">Modo Duelo</a> com um clique.</li><li>Procurar o ataque em cerca de 5 mil <a href="../vermelho/">logs sintéticos</a>.</li><li>Escrever e exportar <a href="../azul/">regras Sigma</a>.</li><li>Gravar rodadas e fechar lacunas no <a href="../placar/">placar</a>.</li><li>Gerar o <a href="../relatorio/">relatório</a> em PDF.</li></ul></div>
+  <div class="cx b"><h2>Como foi feito</h2><ul class="lista"><li>HTML, CSS e JavaScript, sem servidor. Nenhum dado do visitante sai do navegador.</li><li>A base do ATT&amp;CK se atualiza toda semana por GitHub Actions.</li><li>O motor não vê o gabarito, que só entra para conferir.</li><li>Cada fase foi ao ar depois de testes automáticos, descritos na <a href="../docs/#fases">documentação</a>.</li></ul></div>
+</section>
+<section class="secao">
+  <h2>Limites</h2>
+  <p class="sub">Os logs são sintéticos, nenhum sistema real foi testado e não há comando de ataque em nenhuma página. O <a href="../benchmark/">benchmark</a> compara o projeto com NIST, MITRE, Sigma e outras referências e mostra o que ele não cobre.</p>
+</section>
+</main>
+
+<footer class="rodape wrap">
+  <p>Projeto educativo de <a href="../../../index.html">Matheus Oliveira</a>. Operadora, pessoas, hosts, IPs e domínios são fictícios.</p>
+  <p class="mono">MITRE ATT&amp;CK® é marca registrada da The MITRE Corporation.</p>
+</footer>
+<script src="../comum.js?v=1"></script>
+<script src="briefing.js?v=1"></script>
+</body>
+</html>

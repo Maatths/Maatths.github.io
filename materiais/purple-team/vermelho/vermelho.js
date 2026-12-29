@@ -59,6 +59,7 @@
     parar(); salvar(); sincronizar();
     D = T.gerar(cfg); D.busca = null;
     if (filtro.rastro && cfg.passos.indexOf(filtro.rastro.p) < 0) filtro.rastro = null;
+    ultimoPasso = -1;                                      // o mapa se refaz mesmo que o passo atual seja o mesmo
     knots(); kpis(); rastros(); filtrar(); linhaDoTempo(); irPara(Math.min(pb.p, 1));
   }
   function marca(e) { return D.gabarito[e.id] || null; }
@@ -251,7 +252,8 @@
   }
   function abrir(id) {
     var e = D.eventos.filter(function (x) { return x.id === id; })[0]; if (!e) return;
-    var m = revelado ? marca(e) : null, g = '';
+    var m = revelado ? marca(e) : null, g = '', mm = marca(e);
+    if (!revelado && mm && mm.passo && window.PT_COMUM) window.PT_COMUM.feita('cacador');
     if (m && m.passo) { var p = ADV.passos[m.passo - 1]; g = '<div class="marca-g atq"><b>Passo ' + m.passo + ': ' + esc(p.titulo) + '</b><br>' + m.rastros.map(function (r) { return esc(p.rastros[r]); }).join('; ') + '.<br><br><b>Ideia de detecção:</b> ' + esc(p.deteccao) + '</div>'; }
     else if (m) g = '<div class="marca-g leg"><b>Legítimo, mas parece ataque</b><br>' + esc(T.LEGITIMOS[m.legitimo]) + '.</div>';
     else if (revelado) g = '<div class="marca-g">Evento de rotina.</div>';

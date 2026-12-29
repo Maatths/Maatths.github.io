@@ -4,6 +4,9 @@ Laboratório no navegador para atacar, detectar, medir e testar de novo. Um adve
 
 - Laboratório: https://maatths.github.io/materiais/purple-team/
 - Documentação interativa: [`docs/`](docs/)
+- Benchmark contra referências públicas: [`benchmark/`](benchmark/)
+- Briefing de uma página: [`briefing/`](briefing/)
+- Carrossel: [`carrossel/`](carrossel/)
 
 | Fase | Pasta | O que faz |
 |---|---|---|
@@ -12,6 +15,8 @@ Laboratório no navegador para atacar, detectar, medir e testar de novo. Um adve
 | 3. Lado azul | `azul/` | Editor de regras no formato Sigma e motor de detecção |
 | 4. Placar | `placar/` | Cobertura, comparação de rodadas e lista de lacunas |
 | 5. Fechamento | `relatorio/`, `docs/` | Relatório do exercício, sugestão para o DE-3 da Central e documentação |
+
+O **Modo Duelo**, na página inicial, mostra as três rodadas do exemplo com um clique. Em qualquer página, `?` abre os atalhos de teclado e `M` abre as missões.
 
 ## Como rodar
 Não há instalação nem build. Sirva a pasta com qualquer servidor de arquivos, por exemplo `python -m http.server`, e abra no navegador.

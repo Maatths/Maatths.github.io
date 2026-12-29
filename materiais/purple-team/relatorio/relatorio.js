@@ -1,4 +1,4 @@
-/* Laboratório Purple Team · fase 5: relatório do exercício. Só lê o que as outras páginas salvaram; não grava nada. */
+/* Laboratório Purple Team · fase 5: relatório do exercício. Só lê o que as outras páginas salvaram; a única coisa que marca é a missão de leitura (comum.js). */
 (function () {
   'use strict';
   var T = window.PT_TEL, M = window.PT_MOTOR, C = window.PT_PLACAR, ADV = window.PT_ADV, E = window.PT_ESTADO;
@@ -128,6 +128,7 @@
     modo = m; x = dados(m); marca = assinar();
     $('#mEx').setAttribute('aria-pressed', m === 'exemplo'); $('#mMeu').setAttribute('aria-pressed', m !== 'exemplo');
     capa(); linha(); porNivel(); opcoes(); lacunas(); central();
+    if (m !== 'exemplo' && x.meus && window.PT_COMUM) window.PT_COMUM.feita('relatorio');
   }
   $('#mEx').onclick = function () { montar('exemplo'); }; $('#mMeu').onclick = function () { montar('meu'); };
   $('#imprimir').onclick = function () { window.print(); };

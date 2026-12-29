@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="benchmark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark · Laboratório Purple Team</title>
+<meta name="description" content="O Laboratório Purple Team comparado com NIST, MITRE ATT&CK, Sigma, TIBER-EU e ferramentas de purple team: o que ele cobre, o que cobre em parte e o que fica de fora.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Benchmark · Laboratório Purple Team">
+<meta property="og:description" content="O Laboratório Purple Team comparado com NIST, MITRE ATT&CK, Sigma, TIBER-EU e ferramentas de purple team: o que ele cobre, o que cobre em parte e o que fica de fora.">
+<meta property="og:url" content="https://maatths.github.io/materiais/purple-team/benchmark/">
+<meta property="og:image" content="https://maatths.github.io/materiais/purple-team/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7 5 12 12 15 7-3 12-8 12-15V7z' fill='%23a855f7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../purple.css?v=6">
+<link rel="stylesheet" href="benchmark.css?v=1">
+<link rel="stylesheet" href="../comum.css?v=1">
+</head>
+<body>
+<div id="progresso"></div>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="../">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12 12 15V2z" fill="#f43f5e"/><path d="M16 2v28c7-3 12-8 12-15V7z" fill="#38bdf8"/><path d="M16 9l-5 2.2v3.4c0 3 2.1 5.3 5 6.6 2.9-1.3 5-3.6 5-6.6v-3.4z" fill="#a855f7"/></svg>
+      <span>Laboratório <b>Purple Team</b></span>
+    </a>
+    <nav><a href="#medido">Medição</a><a href="#itens">Referências</a><a href="#ferramentas">Ferramentas</a><a href="#proximo">Próximo nível</a><a href="../" class="volta">← Laboratório</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="abre">
+  <div class="olho mono">// benchmark</div>
+  <h1>Onde o laboratório <span class="grad">chega e onde para</span></h1>
+  <p class="lead">Uma autoavaliação contra referências públicas, com a fonte de cada item, e uma medição das regras que você mesmo pode repetir. Não é certificado, auditoria nem nota de maturidade.</p>
+  <div class="placar-b" id="placarB"></div>
+</section>
+
+<section class="secao" id="medido">
+  <div class="cab"><div><h2>As regras em 20 cenários novos</h2><p class="sub">Cada ponto é um cenário sorteado agora, com outros logs de rotina. As regras não mudam.</p></div><button class="btn on" id="medir">▶ Medir agora</button></div>
+  <div class="cx med"><div id="graf"></div><p class="sub" id="medTxt" aria-live="polite">Aperte o botão para sortear os cenários e medir as regras cruas e as ajustadas.</p></div>
+</section>
+
+<section class="secao" id="itens">
+  <div class="cab"><div><h2>Comparação por referência</h2><p class="sub">Abra um item para ver a evidência, o que falta e a fonte.</p></div><button class="btn" id="abreTudo">Abrir todos</button></div>
+  <div class="filtro-b" id="filtro" role="group" aria-label="Filtrar por situação"></div>
+  <div class="lista-b" id="lista"></div>
+</section>
+
+<section class="secao" id="ferramentas">
+  <h2>Ao lado das ferramentas conhecidas</h2><p class="sub">Elas resolvem problemas diferentes. O laboratório ensina e mede o ciclo; as outras operam em ambiente de verdade.</p>
+  <div class="cx rola"><table class="tab" id="tabF"></table></div>
+</section>
+
+<section class="secao" id="proximo">
+  <h2>O que levaria ao próximo nível</h2>
+  <ol class="cx lista prox">
+    <li>Rodar os mesmos 12 passos num ambiente isolado e autorizado, com logs reais.</li>
+    <li>Pedir a outra pessoa, que não conheça o gabarito, para escrever ou atacar as regras.</li>
+    <li>Dar nota à qualidade de cada fonte de log, e não só ligado ou desligado.</li>
+    <li>Escrever o plano de resposta de cada alerta.</li>
+  </ol>
+</section>
+</main>
+
+<footer class="rodape wrap">
+  <p>Projeto educativo de <a href="../../../index.html">Matheus Oliveira</a>. Operadora, pessoas, hosts, IPs e domínios são fictícios.</p>
+  <p class="mono">MITRE ATT&amp;CK® é marca registrada da The MITRE Corporation.</p>
+</footer>
+<script src="../comum.js?v=1"></script>
+<script src="../adversario.js?v=1"></script>
+<script src="../vermelho/telemetria.js?v=1"></script>
+<script src="../azul/motor.js?v=1"></script>
+<script src="../azul/regras.js?v=1"></script>
+<script src="../placar/calculo.js?v=1"></script>
+<script src="../placar/estado.js?v=1"></script>
+<script src="benchmark.js?v=1"></script>
+</body>
+</html>
