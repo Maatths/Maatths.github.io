@@ -24,7 +24,7 @@
   function girar(s, alvo) { return function () {             // passa para o próximo filtro e mostra a seção
     var l = $$(s), i = l.findIndex(function (b) { return b.classList.contains('active'); }); if (!l.length) return false;
     l[(i + 1) % l.length].click(); var r = l[0].getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * .6) $(alvo).scrollIntoView({ behavior: SUAVE }); }; }
-  var PROPRIAS = [[['F'], 'Trocar o filtro dos projetos', girar('.filter', '#projetos')], [['G'], 'Trocar o filtro da galeria', girar('.gfilter', '#galeria')], [['←', '→'], 'Imagem anterior ou próxima, com ela ampliada']];
+  var PROPRIAS = [[['P'], 'Iniciar ou pausar o passeio automático', clicar('#btApresentacao')], [['A'], 'Abrir a apresentação sobre mim', clicar('#lkSobre')], [['B', '/'], 'Buscar projeto ou ferramenta', focar('#buscaProjetos')], [['F'], 'Trocar o filtro dos projetos', girar('.filter', '#projetos')], [['G'], 'Trocar o filtro da galeria', girar('.gfilter', '#galeria')], [['←', '→'], 'Parada do passeio ou imagem ampliada']];
   var BOTAO = { classe: 'atj-topo', css: 'nav .links{margin-left:auto}.atj-topo{font:inherit;font-size:14px;margin-left:24px;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 11px;cursor:pointer}.atj-topo:hover{border-color:var(--accent)}@media(max-width:1060px){.atj-topo .atj-n{display:none}}@media(max-width:860px){.atj-topo{margin:0 14px 0 auto;padding:8px 12px}nav .links{margin-left:0}.menu-btn{order:1}}',
     por: function (b) { $('nav .wrap').appendChild(b); } };
 

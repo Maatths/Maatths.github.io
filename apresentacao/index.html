@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matheus Oliveira em 8 slides</title>
+<meta name="description" content="Apresentação interativa de Matheus Oliveira: trajetória, trabalho com dados regulatórios, ferramentas, projetos, formação e contato.">
+<meta property="og:title" content="Matheus Oliveira em 8 slides">
+<meta property="og:description" content="Da manutenção elétrica aos dados regulatórios, em uma apresentação interativa.">
+<meta property="og:image" content="https://maatths.github.io/imagens/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="apresentacao.css?v=1">
+<noscript><style>body { overflow: auto; } .palco, .slide { position: static; } .slide { opacity: 1; visibility: visible; transform: none; min-height: 60vh; } .sobe { opacity: 1; transform: none; } .pe, .ferr { display: none; }</style></noscript>
+</head>
+<body>
+<div class="luz" id="luz" aria-hidden="true"></div>
+<header class="topo">
+  <a class="volta" href="../index.html">← Portfólio</a>
+  <div class="ferr">
+    <button type="button" class="bt" id="auto" aria-pressed="false" title="Avançar sozinho (tecla P)" aria-label="Avançar sozinho"><i aria-hidden="true">▶</i><span>Auto</span></button>
+    <button type="button" class="bt" id="tela" title="Tela cheia (tecla F)" aria-label="Tela cheia">⛶</button>
+  </div>
+</header>
+
+<main class="palco" id="palco">
+  <section class="slide" aria-label="Quem sou">
+    <div class="miolo capa">
+      <div class="retrato sobe">
+        <svg viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="gArco"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><circle cx="150" cy="150" r="142"/><circle cx="150" cy="150" r="142" class="arco"/></svg>
+        <img src="../imagens/foto-perfil.jpg" alt="Foto de Matheus Oliveira" width="240" height="240">
+      </div>
+      <div>
+        <h1 class="sobe">Oi, eu sou <span class="grad">Matheus Oliveira</span>.</h1>
+        <p class="grande sobe"><span id="faceta">Analista de Dados Regulatórios na Vivo.</span></p>
+        <div class="grupo sobe" id="facetas" role="group" aria-label="Lados do meu trabalho"></div>
+        <dl class="fatos sobe">
+          <div><dt>anos de mercado</dt><dd><b data-n="6">6</b>+</dd></div>
+          <div><dt>anos na Vivo</dt><dd><b data-n="2">2</b>,5</dd></div>
+          <div><dt>projetos no portfólio</dt><dd><b data-n="15">15</b></dd></div>
+          <div><dt>certificações</dt><dd><b data-n="5">5</b></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Trajetória">
+    <div class="miolo">
+      <h2 class="sobe">Da manutenção elétrica aos dados regulatórios</h2>
+      <p class="sub sobe">Clique em um degrau para ver o que fiz em cada função.</p>
+      <div class="escada sobe" id="escada" role="group" aria-label="Funções, da primeira à atual"></div>
+      <div class="ficha sobe" id="degrau"></div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="O que faço">
+    <div class="miolo">
+      <h2 class="sobe">Meu trabalho vai da norma à decisão</h2>
+      <p class="sub sobe">O que faço hoje na Vivo, em quatro passos.</p>
+      <ol class="fluxo sobe" id="fluxo"></ol>
+      <div class="cena sobe"><div id="desenho" aria-hidden="true"></div><div id="etapa"></div></div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Ferramentas">
+    <div class="miolo">
+      <h2 class="sobe">As ferramentas que uso, e onde usei</h2>
+      <p class="sub sobe">Escolha uma para ver os projetos. <b id="conta"></b></p>
+      <div class="liga sobe" id="liga">
+        <svg aria-hidden="true"></svg>
+        <div class="ferramentas" id="ferramentas" role="group" aria-label="Ferramentas"></div>
+        <ul class="usos" id="usos"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Cibersegurança">
+    <div class="miolo">
+      <h2 class="sobe">Quatro projetos de cibersegurança, um ciclo</h2>
+      <p class="sub sobe">Os ataques são simulados. Clique em uma etapa.</p>
+      <div class="ciclo sobe">
+        <div class="roda" id="roda" role="group" aria-label="Etapas do ciclo">
+          <svg viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="gRoda"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><circle cx="150" cy="150" r="112"/><circle cx="150" cy="150" r="112" class="volta-c" pathLength="100"/><g class="sinal"><circle cx="150" cy="38" r="5"/></g></svg>
+          <div class="nucleo" id="nucleo"></div>
+        </div>
+        <div id="ciber"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Projetos">
+    <div class="miolo">
+      <h2 class="sobe">Cinco projetos para abrir agora</h2>
+      <p class="sub sobe">Escolha uma capa e abra direto no navegador.</p>
+      <div class="leque sobe" id="leque" role="group" aria-label="Projetos"></div>
+      <div class="legenda sobe" id="legenda"></div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Do que você precisa?">
+    <div class="miolo">
+      <h2 class="sobe">Do que você precisa?</h2>
+      <p class="sub sobe">Escolha, e eu mostro o que já fiz parecido.</p>
+      <div class="pedido sobe">
+        <div class="perguntas" id="perguntas" role="group" aria-label="Necessidades"></div>
+        <div class="provas" id="provas"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Formação e contato">
+    <div class="miolo fim">
+      <div>
+        <h2 class="sobe">Sigo estudando e aberto a conversar</h2>
+        <p class="sub sobe">Dados, BI, regulação em Telecom e novas oportunidades.</p>
+        <div class="contatos sobe">
+          <a class="cta" href="https://www.linkedin.com/in/matheus-oliveira-06b0b5162" target="_blank" rel="noopener">Falar no LinkedIn</a>
+          <a href="mailto:matheusoliveiraizabel@gmail.com">E-mail</a>
+          <a href="https://github.com/Maatths" target="_blank" rel="noopener">GitHub</a>
+          <a href="../curriculo/Curriculo-Matheus-Oliveira.pdf">Currículo (PDF)</a>
+        </div>
+        <button type="button" class="link sobe" id="recomeca">↺ Ver de novo</button>
+      </div>
+      <div class="estudo sobe">
+        <div class="grupo" id="abasEst" role="group" aria-label="Formação ou certificações"></div>
+        <ul id="listaEst"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pe">
+  <button type="button" class="seta" id="ant" aria-label="Slide anterior">‹</button>
+  <div class="pontos" id="pontos"></div>
+  <span class="num" id="num" aria-hidden="true"></span>
+  <button type="button" class="seta" id="prox" aria-label="Próximo slide">›</button>
+  <span class="so-leitor" id="fala" role="status"></span>
+</footer>
+<script src="apresentacao.js?v=1"></script>
+<script src="atalhos.js?v=1"></script>
+</body>
+</html>

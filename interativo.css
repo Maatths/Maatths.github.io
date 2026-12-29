@@ -1,0 +1,75 @@
+/* Portfólio: camada interativa (usada por interativo.js). Sem ela, a página continua completa. */
+
+/* Progresso de leitura e seção atual no menu */
+.leitura { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--accent), var(--accent-2)); pointer-events: none; }
+.links a { position: relative; }
+.links a[aria-current] { color: var(--text); }
+@media (min-width: 861px) {
+  .links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transition: transform .25s ease; }
+  .links a[aria-current]::after { transform: scaleX(1); }
+}
+
+/* Topo: rede de pontos e destaque dos projetos no ar */
+.rede { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.live a { position: relative; overflow: hidden; }
+.live a.foco { border-color: rgba(56, 189, 248, .55); background: color-mix(in srgb, var(--accent) 8%, var(--bg-2)); }
+.live a.foco::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); transform-origin: 0 50%; animation: enche var(--tempo, 3s) linear both; }
+.live:is(:hover, :focus-within) a.foco::after { animation-play-state: paused; }
+@keyframes enche { from { transform: scaleX(0); } }
+
+/* Competências que filtram projetos */
+.skill-card button.chip { font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: border-color .15s, background .15s, transform .15s; }
+.skill-card button.chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.skill-card button.chip[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg-2)); }
+.chip .n { font-size: 11px; font-weight: 700; color: var(--accent); }
+.dica-skill { color: var(--muted); font-size: 14px; margin-top: 18px; }
+
+/* Busca e filtros dos projetos */
+.filter small { opacity: .75; }
+.busca-p { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin: -10px 0 26px; }
+.busca-p input { flex: 0 1 340px; min-width: 0; width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 15px; }
+.busca-p input::placeholder { color: var(--muted); }
+.busca-p output { color: var(--muted); font-size: 14px; }
+.busca-p button, .vazio button { font: inherit; font-size: 14px; color: var(--text); background: color-mix(in srgb, var(--accent) 14%, var(--card)); border: 1px solid var(--accent); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.vazio { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 20px; border: 1px dashed var(--border); border-radius: var(--radius); }
+.vazio button { margin-left: 10px; }
+.project .chip.bate { color: var(--text); background: color-mix(in srgb, var(--accent) 24%, var(--bg-2)); }
+
+/* Inclinação dos cartões */
+.projects .project.reveal.show.inclina { transition: transform .12s ease-out, border-color .2s; transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); }
+.projects .project.reveal.show.volta { transition: transform .35s ease, border-color .2s; }
+
+/* Linha do tempo que se desenha */
+.timeline::after { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--accent), var(--accent-2)); transform-origin: 50% 0; transform: scaleY(var(--traco, 1)); }
+.company::before { z-index: 1; transition: background .3s, box-shadow .3s; }
+.company.aceso::before { background: var(--accent); box-shadow: 0 0 0 5px rgba(56, 189, 248, .18); }
+
+/* Apresentação automática */
+.apres { font: inherit; font-size: 13px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 999px; display: inline-block; padding: 5px 13px; margin: 0 0 6px 10px; cursor: pointer; transition: border-color .15s; }
+.cv-alt a.apres { color: var(--text); text-decoration: none; }
+.apres:hover { border-color: var(--accent); }
+.palco { position: fixed; left: 50%; bottom: 20px; z-index: 55; width: min(680px, calc(100vw - 28px)); transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; align-items: center; padding: 16px 18px 18px; border-radius: 14px; background: rgba(17, 24, 39, .96); border: 1px solid var(--accent); box-shadow: 0 24px 60px -16px rgba(0, 0, 0, .8); overflow: hidden; animation: sobe .3s ease-out; }
+.palco[hidden] { display: none; }
+@keyframes sobe { from { opacity: 0; transform: translate(-50%, 16px); } }
+.palco b { display: block; font-size: 16px; }
+.palco p { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.palco .ctl { display: flex; gap: 6px; }
+.palco .ctl button { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; cursor: pointer; }
+.palco .ctl button:hover { border-color: var(--accent); }
+.palco .fio { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--border); }
+.palco .fio i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform-origin: 0 50%; transform: scaleX(0); }
+
+:is(.busca-p input, .busca-p button, .vazio button, .palco button, .skill-card button.chip, .filter, .gfilter, .btn, .apres, .live a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 560px) {
+  .cv-alt .apres { margin: 8px 6px 0 0; }
+  .palco { grid-template-columns: 1fr; bottom: 12px; padding: 14px 14px 16px; }
+  .palco .ctl { justify-content: space-between; }
+  .palco .ctl button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .project, .shot, .btn, .live a, .links a::after, .company::before { transition: none !important; }
+  .live a.foco::after, .palco, .tag::before { animation: none; }
+}
+@media print { .leitura, .rede, .palco, .busca-p, .dica-skill { display: none !important; } .reveal { opacity: 1; transform: none; } }
